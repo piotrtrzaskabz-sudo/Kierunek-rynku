@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kierunek">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Kierunek rynku</title>
+<meta name="claude:search" content="Pulpit tradera dla futures BTC, ETH i SOL: kierunek LONG, SHORT albo CZEKAJ z interwałów 1h, 2h i 4h, strefy wsparcia i oporu, setup od poziomów i plan pozycji z dźwignią, opłatami i likwidacją. Zawiera test historii z 12 miesięcy z krzywą kapitału, dziennik automatu na 30 dni i edytowalne zasady ryzyka. Biało-czarny układ jak tablica odjazdów, zieleń dla wzrostów, czerwień dla spadków.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rzeczowy pulpit tradera, liczby najpierw, zero ozdobników
+   IDEA: tablica odjazdów – trzy perony (BTC, ETH, SOL), na każdym wielki kierunek; pod spodem raport z jazd próbnych
+   COLOUR and TYPE: biel/czerń, sygnałowa zieleń dla LONG, czerwień dla SHORT, szarość dla CZEKAJ; Archivo szerokie */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#262626);--card:light-dark(#fafafa,#151515);--up:light-dark(#0a8f5a,#2ecc8f);--dn:light-dark(#e4002b,#ff4d5e);--neu:light-dark(#8a8a8a,#8a8a8a);--upz:light-dark(rgba(10,143,90,.12),rgba(46,204,143,.14));--dnz:light-dark(rgba(228,0,43,.10),rgba(255,77,94,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.upd button{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{border-top:6px solid var(--ink);display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;padding-bottom:12px}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-stretch:112%;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,label:focus-within,input:focus-visible,select:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;padding-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sym{font-weight:800;font-size:20px;font-stretch:112%}
+.px{font-size:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{color:var(--mut);font-size:13px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600;white-space:nowrap}
+.chip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap;border:1px solid currentColor}
+.vd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.word{font-size:clamp(36px,5vw,50px);font-weight:800;font-stretch:118%;line-height:1}
+.LONG{color:var(--up)}.SHORT{color:var(--dn)}.CZEKAJ{color:var(--neu)}
+.meter{position:relative;height:10px;background:var(--line);border-radius:5px}
+.meter i{position:absolute;top:0;bottom:0;border-radius:5px}
+.meter::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--mut)}
+.vdi{font-size:13px;color:var(--mut)}
+.tfs{display:grid;gap:6px}
+.tf{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 64px;gap:10px;align-items:center;min-height:44px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Archivo,sans-serif;text-align:left}
+.tf[aria-pressed=true]{border:2px solid var(--ink)}
+.tf .n{font-weight:700}.tf .r{color:var(--mut);font-size:12px;text-align:right;white-space:nowrap}
+.tf .w{font-weight:700;text-align:right}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+h3{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600}
+.box{border-left:4px solid var(--neu);padding:4px 0 4px 12px;font-size:14px}
+.box.LONG{border-color:var(--up);color:var(--ink)}.box.SHORT{border-color:var(--dn);color:var(--ink)}
+.box b.d{font-weight:800}
+ul.why{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+ul.why li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:14px}
+.pl span{color:var(--mut)}.pl b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{font-size:13px;color:var(--dn);margin-top:6px}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--dn);font-size:14px}
+.gate{max-width:640px}.gate p{font-size:17px}
+details{font-size:15px;color:var(--mut);max-width:900px}summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+.sk{height:300px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+#bt,#jr,#cfg{border-top:2px solid var(--ink)}
+.btc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+.btc label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.btc input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.btg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th:first-child{width:26%}
+th{font-weight:600;color:var(--mut);text-align:right;padding:6px 4px;font-size:13px}th:first-child{text-align:left}
+td{border-top:1px solid var(--line);padding:4px 2px;vertical-align:top}
+td:first-child{font-weight:600;padding-top:12px;font-size:13px}
+.cell{width:100%;min-height:52px;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:6px;padding:4px 6px;text-align:right;font:500 13px Archivo,sans-serif;display:block}
+.cell b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell span{color:var(--mut);white-space:nowrap}
+.cell[aria-pressed=true]{border:2px solid var(--ink)}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.eqw{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.eqw .fig{height:260px}
+.sum{font-size:16px;max-width:900px;margin:0}
+.jst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
+.jst>div{border-top:3px solid var(--ink);padding-top:8px}.jst span{display:block}.jst b{font-size:clamp(22px,3vw,30px);font-weight:800;font-stretch:112%;white-space:nowrap}.jst small{font-size:14px;font-weight:500;color:var(--mut)}
+select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;padding:0 10px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.jt td{text-align:right;padding:8px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}.jt td:first-child{text-align:left;font-weight:600;padding-top:8px}.jt th{white-space:nowrap}
+.scroll{overflow-x:auto}
+.prog{height:6px;background:var(--line);border-radius:3px;width:min(260px,100%);overflow:hidden}.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+.cfgf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 20px;margin:14px 0;max-width:1000px}
+.cfgf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.cfgf label span{font-weight:400;color:var(--mut);font-size:13px}
+.cfgf input{width:100%}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0!important;padding-inline-start:9em!important;text-align:start!important;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);font-weight:500}.stack td:empty{display:none}}
+@media(max-width:760px){.eqw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cell{padding:4px 2px}.cell span{white-space:normal;font-size:12px}.cell b{font-size:14px}td:first-child{font-size:12px}.tf{grid-template-columns:36px minmax(0,1fr) 64px}.tf .r{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div><h1>Kierunek rynku</h1><div class="sub" id="status" aria-live="polite">BTC · ETH · SOL – futures USDT-M na Bitget, interwały 1h, 2h i 4h</div></div>
+  <div class="ctl" id="ctl" hidden>
+    <button id="refresh">Odśwież</button>
+    <button id="auto" class="ghost" aria-pressed="false">Auto co 60 s: wył.</button>
+    <button id="notif" class="ghost" hidden>Włącz powiadomienia</button>
+  </div>
+</header>
+<main class="band" style="padding-top:0">
+  <section id="gate" class="gate" hidden></section>
+  <div id="grid" class="grid"></div>
+</main>
+<section id="jr" class="band" hidden>
+  <h2>Dziennik automatu – 30 dni</h2>
+  <p class="sum">Aplikacja zapisuje każdy setup, który pojawi się na świecach zamkniętych po starcie dziennika, i rozlicza go według stopu, celu albo po <span data-c="maxHold"></span> świecach. Automat to wariant, który sam składałby zlecenia: wybrana strategia na wybranym interwale, na BTC, ETH i SOL, z Twoimi limitami (<span data-c="ryzyko"></span> USDT ryzyka, maksymalnie <span data-c="maxTr"></span> transakcje i −<span data-c="maxStrata"></span> USDT dziennie). Nic nie jest wysyłane na giełdę. Gdy aplikacja jest zamknięta, nic nie ginie: po otwarciu dziennik odtworzy brakujące transakcje ze świec (do około 40 dni wstecz). Raport za poprzedni dzień przychodzi jako powiadomienie przy pierwszym otwarciu aplikacji w nowym dniu.</p>
+  <div class="sub" id="jhead"></div>
+  <div class="btc"><label for="jk">Automat gra:</label><select id="jk"><option value="trend">Trend</option><option value="lvl">Poziomy</option><option value="lvlT">Poziomy z trendem</option></select><select id="jtf" aria-label="Interwał automatu"><option>1h</option><option>2h</option><option>4h</option></select></div>
+  <div id="jout"></div>
+</section>
+<section id="bt" class="band" hidden>
+  <h2>Test historii – 12 miesięcy</h2>
+  <p class="sum">Symulacja każdej transakcji na prawdziwych świecach z Bitget według Twoich zasad: <span data-c="ryzyko"></span> USDT ryzyka na transakcję, opłata <span data-c="takerP"></span>% i poślizg <span data-c="slipP"></span>% przy wejściu i wyjściu, maksymalnie <span data-c="maxTr"></span> transakcje i −<span data-c="maxStrata"></span> USDT dziennie, wyjście po <span data-c="maxHold"></span> świecach, jeśli nie trafi stop ani cel.</p>
+  <div class="btc">
+    <button id="btrun">Uruchom test (ok. 30–60 s)</button>
+    <label><input type="checkbox" id="btf"> Filtr fundingu (nie wchodź w stronę przegrzaną)</label>
+    <div class="prog" id="btp" hidden><i></i></div>
+    <span class="note" id="btst" aria-live="polite"></span>
+  </div>
+  <div id="btout"></div>
+</section>
+<section id="cfg" class="band" hidden>
+  <h2>Twoje zasady</h2>
+  <p class="sum">Te liczby trafiają do planu pozycji, testu historii i dziennika. Zmiana nie przelicza transakcji, które dziennik już zamknął i zapisał. Test historii trzeba po zmianie uruchomić ponownie.</p>
+  <form id="cfgform" class="cfgf"></form>
+  <div class="btc"><button id="cfgsave" type="submit" form="cfgform">Zapisz zasady</button><button id="cfgdef" class="ghost" type="button">Przywróć domyślne</button><span class="note" id="cfgmsg" aria-live="polite"></span></div>
+</section>
+<footer class="band">
+  <details>
+    <summary>Jak to jest liczone</summary>
+    <p><b>Kierunek (trend).</b> Na ostatniej zamkniętej świecy aplikacja ocenia siedem rzeczy z wagami: układ EMA20/EMA50 (2), cenę względem EMA200 (1), MACD (1,5), RSI (1), strukturę szczytów i dołków (1,5), wolumen (0,5) i formację świecy (0,5). Wynik mieści się w skali od −100 do +100 i jest osłabiany o 40%, gdy ADX jest poniżej 18. Od +30 jest LONG, od −30 SHORT. Werdykt ogólny to średnia 1h ×1, 2h ×1,5, 4h ×2 z progiem ±25. Jeśli 4h mocno wskazuje przeciwny kierunek, werdykt zmienia się na CZEKAJ.</p>
+    <p><b>Strefy i setup od poziomów.</b> Strefy powstają z lokalnych szczytów i dołków z ostatnich 200 świec. Punkty leżące bliżej siebie niż pół ATR łączą się w jedną strefę, a liczą się strefy dotknięte co najmniej dwa razy. Setup LONG wymaga, żeby świeca zeszła do strefy wsparcia i zamknęła się w górnej części swojego zakresu, czyli ceny niższe zostały odrzucone. Stop jest pod strefą, cel tuż przed następną strefą oporu, maksymalnie 3 R. Jeśli do celu jest mniej niż minimalne R:R z Twoich zasad, setupu nie ma. SHORT działa odwrotnie. „Z trendem” oznacza, że LONG jest brany tylko wtedy, gdy EMA50 jest nad EMA200, a SHORT tylko gdy jest pod nią.</p>
+    <p><b>Wielkość pozycji.</b> Ilość jest tak dobrana, żeby strata ze stopu razem z opłatami i poślizgiem na wejściu i wyjściu wynosiła dokładnie Twoje ryzyko na transakcję. Dźwignia to najmniejsza, która mieści pozycję w marginie. Gdy pozycja nie mieści się w limicie dźwigni i marginu, jest przycinana i ryzyko spada.</p>
+    <p><b>Funding.</b> Bieżąca stawka jest porównywana z ostatnimi 90 odczytami (30 dni). Gdy jest w górnych 10% albo wynosi co najmniej 0,03%, longi są przegrzane: wielu graczy płaci za trzymanie longów i rynek bywa podatny na zrzut. Dolne 10% oznacza przegrzane shorty. Bitget udostępnia historię fundingu tylko za około 3 miesiące, więc w teście filtr działa tylko w tym okresie.</p>
+    <p><b>Test historii i dziennik.</b> Wejście następuje po otwarciu świecy po sygnale, z poślizgiem. Wyjście na stopie i po czasie też ma poślizg. Gdy na jednej świecy trafiony jest i stop, i cel, liczony jest stop (wariant ostrożny). Dzień liczony jest według czasu polskiego, a dzienny limit straty dotyczy strat zrealizowanych w danym dniu. PF (profit factor) to suma zysków podzielona przez sumę strat: powyżej 1 strategia zarabia, poniżej traci. Przy mniej niż 30 transakcjach wynik może być przypadkiem.</p>
+    <p>To narzędzie analityczne. Nie składa zleceń i nie jest poradą inwestycyjną. Przed każdą transakcją sprawdź swoje limity dzienne.</p>
+    <p id="ver"></p>
+  </details>
+</footer>
+
+<script id="engine">
+// ===== Silnik analizy (działa też w Web Workerze i w Node) =====
+const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48};
+const CFG=Object.assign({},CFG_DEF);
+const TFW={'1h':1,'2h':1.5,'4h':2};
+const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
+const STRATS=[['trend','Trend'],['lvl','Poziomy'],['lvlT','Poziomy z trendem']];
+
+function ema(a,n){const k=2/(n+1),o=new Array(a.length).fill(null);let p=null,s=0,c=0;
+  for(let i=0;i<a.length;i++){const x=a[i];if(x==null){continue}if(p===null){s+=x;c++;if(c===n){p=s/n;o[i]=p}}else{p=x*k+p*(1-k);o[i]=p}}return o}
+function sma(a,n){const o=new Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o}
+function wilder(a,n){const o=new Array(a.length).fill(null);let p=null,s=0,c=0;for(let i=0;i<a.length;i++){if(a[i]==null)continue;if(p===null){s+=a[i];c++;if(c===n){p=s/n;o[i]=p}}else{p=(p*(n-1)+a[i])/n;o[i]=p}}return o}
+function rsi(c,n=14){const g=[null],l=[null];for(let i=1;i<c.length;i++){const d=c[i]-c[i-1];g.push(Math.max(d,0));l.push(Math.max(-d,0))}const ag=wilder(g,n),al=wilder(l,n);return c.map((_,i)=>ag[i]===null||al[i]===null?null:al[i]===0?100:100-100/(1+ag[i]/al[i]))}
+function macd(c){const f=ema(c,12),s=ema(c,26),m=c.map((_,i)=>f[i]!==null&&s[i]!==null?f[i]-s[i]:null),sig=ema(m,9);return m.map((v,i)=>v!==null&&sig[i]!==null?v-sig[i]:null)}
+function indicators(K){
+  const n=K.length,c=K.map(k=>k.c),h=K.map(k=>k.h),l=K.map(k=>k.l),v=K.map(k=>k.v);
+  const tr=K.map((k,i)=>i?Math.max(k.h-k.l,Math.abs(k.h-c[i-1]),Math.abs(k.l-c[i-1])):null);
+  const pdm=new Array(n).fill(null),ndm=new Array(n).fill(null);
+  for(let i=1;i<n;i++){const u=h[i]-h[i-1],d=l[i-1]-l[i];pdm[i]=u>d&&u>0?u:0;ndm[i]=d>u&&d>0?d:0}
+  const atr=wilder(tr,14),sp=wilder(pdm,14),sn=wilder(ndm,14);
+  const dx=K.map((_,i)=>{if(!atr[i]||sp[i]===null)return null;const p=100*sp[i]/atr[i],q=100*sn[i]/atr[i];return p+q?100*Math.abs(p-q)/(p+q):0});
+  const adx=wilder(dx,14),mid=sma(c,20);
+  const sd=c.map((_,i)=>{if(mid[i]===null)return null;let s=0;for(let j=i-19;j<=i;j++)s+=(c[j]-mid[i])**2;return Math.sqrt(s/20)});
+  const P=3,ph=[],pl=[];
+  for(let i=P;i<n-P;i++){let H=true,L=true;for(let j=i-P;j<=i+P;j++){if(j===i)continue;if(h[j]>=h[i])H=false;if(l[j]<=l[i])L=false}if(H)ph.push(i);if(L)pl.push(i)}
+  return{c,h,l,v,o:K.map(k=>k.o),e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:rsi(c),hist:macd(c),atr,adx,mid,up:mid.map((m,i)=>m===null?null:m+2*sd[i]),lo:mid.map((m,i)=>m===null?null:m-2*sd[i]),vma:sma(v,20),ph,pl,P};
+}
+function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m}return lo}
+function pivotsBefore(list,i,P){const k=lb(list,i-P+1)-1;return k>=1?[list[k],list[k-1]]:k===0?[list[0]]:[]}
+function scoreAt(I,i){
+  if(i<1)return null;
+  const c=I.c[i],e20=I.e20[i],e50=I.e50[i];
+  if(e50===null||e20===null||I.rsi[i]===null||I.hist[i]===null||I.hist[i-1]===null||I.adx[i]===null)return null;
+  const parts=[],add=(w,v,txt)=>parts.push({w,v,txt});
+  const t1=(c>e20?.5:-.5)+(e20>e50?.5:-.5);
+  add(2,t1,t1>0?'Cena nad EMA20, EMA20 nad EMA50 (trend wzrostowy)':t1<0?'Cena pod EMA20, EMA20 pod EMA50 (trend spadkowy)':'Średnie EMA20/50 bez wyraźnego układu');
+  if(I.e200[i]!==null)add(1,c>I.e200[i]?1:-1,c>I.e200[i]?'Cena nad EMA200 (szerszy trend w górę)':'Cena pod EMA200 (szerszy trend w dół)');
+  const hs=I.hist[i],hr=hs>I.hist[i-1];
+  add(1.5,hs>0?(hr?1:.3):(hr?-.3:-1),hs>0?(hr?'MACD dodatni i rośnie (rosnące momentum)':'MACD dodatni, ale słabnie'):(hr?'MACD ujemny, ale presja spadkowa słabnie':'MACD ujemny i spada (rosnąca presja w dół)'));
+  const r=I.rsi[i];let rv,rt;
+  if(r>=70){rv=.3;rt=`RSI ${r.toFixed(0)} – wykupienie, ryzyko korekty`}else if(r>=55){rv=1;rt=`RSI ${r.toFixed(0)} – przewaga kupujących`}
+  else if(r<=30){rv=-.3;rt=`RSI ${r.toFixed(0)} – wyprzedanie, możliwe odbicie`}else if(r<=45){rv=-1;rt=`RSI ${r.toFixed(0)} – przewaga sprzedających`}
+  else{rv=(r-50)/10;rt=`RSI ${r.toFixed(0)} – neutralnie`}
+  add(1,rv,rt);
+  const H=pivotsBefore(I.ph,i,I.P),L=pivotsBefore(I.pl,i,I.P);let sv=0,st='Struktura szczytów i dołków niejednoznaczna';
+  if(H.length===2&&L.length===2){const hh=I.h[H[0]]>I.h[H[1]],hl=I.l[L[0]]>I.l[L[1]];
+    if(hh&&hl){sv=1;st='Wyższe szczyty i wyższe dołki'}else if(!hh&&!hl){sv=-1;st='Niższe szczyty i niższe dołki'}else st=hh?'Wyższy szczyt, ale niższy dołek (rozchwianie)':'Niższy szczyt, ale wyższy dołek (zawężanie)'}
+  add(1.5,sv,st);
+  const o=I.o[i],big=I.vma[i]!==null&&I.v[i]>1.5*I.vma[i];
+  add(.5,big?Math.sign(c-o):0,big?(c>o?'Wysoki wolumen na wzrostowej świecy':'Wysoki wolumen na spadkowej świecy'):'Wolumen przeciętny');
+  const body=Math.abs(c-o),rng=I.h[i]-I.l[i]||1e-9,uw=I.h[i]-Math.max(c,o),lw=Math.min(c,o)-I.l[i],po=I.o[i-1],pc=I.c[i-1];
+  let pv=0,pt=null;
+  if(c>o&&pc<po&&c>=po&&o<=pc){pv=1;pt='Świeca: objęcie hossy'}
+  else if(c<o&&pc>po&&o>=pc&&c<=po){pv=-1;pt='Świeca: objęcie bessy'}
+  else if(lw>2*body&&uw<body&&body/rng>.05&&I.mid[i]!==null&&I.l[i]<=I.mid[i]){pv=.7;pt='Świeca: młot (odrzucenie dołów)'}
+  else if(uw>2*body&&lw<body&&body/rng>.05&&I.mid[i]!==null&&I.h[i]>=I.mid[i]){pv=-.7;pt='Świeca: spadająca gwiazda (odrzucenie szczytów)'}
+  add(.5,pv,pt||'Ostatnia świeca bez wyraźnej formacji');
+  let W=0,S=0;for(const p of parts){W+=p.w;S+=p.w*p.v}
+  const adx=I.adx[i],f=adx<18?.6:1;
+  return{score:Math.round(S/W*f*100),parts,adx,rsi:r,range:adx<18};
+}
+function verdict(s){return s>=TH?'LONG':s<=-TH?'SHORT':'CZEKAJ'}
+function lastClosed(K,now,ms){let last=K.length-1;while(last>0&&K[last].t+ms>now)last--;return last}
+function analyzeTF(K,now,ms){const last=lastClosed(K,now,ms),I=indicators(K);return{I,last,r:scoreAt(I,last)}}
+function combine(tfs){
+  let S=0,W=0;for(const k in tfs){const r=tfs[k]&&tfs[k].r;if(r){S+=r.score*TFW[k];W+=TFW[k]}}
+  if(!W)return null;
+  const score=Math.round(S/W);let v=score>=25?'LONG':score<=-25?'SHORT':'CZEKAJ',note='';
+  const s4=tfs['4h']&&tfs['4h'].r?tfs['4h'].r.score:0;
+  if(v==='LONG'&&s4<=-TH){v='CZEKAJ';note='Konflikt: 4h wskazuje w dół'}
+  if(v==='SHORT'&&s4>=TH){v='CZEKAJ';note='Konflikt: 4h wskazuje w górę'}
+  const dir=score>0?'LONG':score<0?'SHORT':null;
+  const agree=dir?Object.values(tfs).filter(t=>t&&t.r&&verdict(t.r.score)===dir).length:0;
+  return{score,v,note,agree};
+}
+// strata na jednostkę przy wyjściu na stopie: e to cena wejścia już z poślizgiem; wyjście po rynku z poślizgiem, opłaty taker na obu stronach
+function unitRisk(s,e,stop){const xs=stop*(1-s*CFG.slip);return s*(e-xs)+(e+xs)*CFG.taker}
+function plan(dir,price,stop,target){
+  if(dir!=='LONG'&&dir!=='SHORT')return null;
+  const s=dir==='LONG'?1:-1,dist=Math.abs(price-stop);if(!dist||s*(target-price)<=0||s*(price-stop)<=0)return null;
+  const cost=CFG.taker+CFG.slip,e=price*(1+s*CFG.slip);
+  let qty=CFG.ryzyko/unitRisk(s,e,stop),notional=qty*price,lev=Math.max(1,Math.ceil(notional/CFG.margin)),capped=false;
+  if(lev>CFG.dzwignia){lev=CFG.dzwignia;notional=CFG.margin*lev;qty=notional/price;capped=true}
+  const margin=notional/lev,liq=price*(1-s/lev+s*CFG.mmr),liqDist=Math.abs(price-liq);
+  return{dir,stop,target,qty,notional,lev,margin,liq,liqOk:liqDist>=CFG.bufor*dist,loss:qty*unitRisk(s,e,stop),gain:qty*(Math.abs(target-price)-(price+target)*cost),fees:qty*(price+target)*cost,rr:Math.abs(target-price)/dist,capped};
+}
+function toK(rows){return(rows||[]).map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]})).filter(k=>isFinite(k.t)&&isFinite(k.o)&&isFinite(k.h)&&isFinite(k.l)&&isFinite(k.c)).sort((a,b)=>a.t-b.t)}
+function mergeK(a,b,max){const m=new Map();for(const k of a)m.set(k.t,k);for(const k of b)m.set(k.t,k);const o=[...m.values()].sort((p,q)=>p.t-q.t);return max?o.slice(-max):o}
+// świece wyższego interwału z 1h; odrzuca niepełny pierwszy kubełek
+function agg(K,ms,need){const g=new Map();for(const k of K){const b=Math.floor(k.t/ms)*ms;const x=g.get(b);if(!x)g.set(b,{t:b,o:k.o,h:k.h,l:k.l,c:k.c,v:k.v,n:1});else{x.h=Math.max(x.h,k.h);x.l=Math.min(x.l,k.l);x.c=k.c;x.v+=k.v;x.n++}}
+  const a=[...g.values()].sort((p,q)=>p.t-q.t);while(a.length&&a[0].n<need)a.shift();return a}
+
+// ===== Strefy i sygnały =====
+function zonesAt(I,i){
+  const atr=I.atr[i];if(!atr)return[];
+  const from=i-200,to=i-I.P,pts=[];
+  for(let k=lb(I.ph,from);k<I.ph.length&&I.ph[k]<=to;k++)pts.push(I.h[I.ph[k]]);
+  for(let k=lb(I.pl,from);k<I.pl.length&&I.pl[k]<=to;k++)pts.push(I.l[I.pl[k]]);
+  pts.sort((a,b)=>a-b);const z=[];
+  for(const p of pts){const q=z[z.length-1];if(q&&p-q.hi<=0.5*atr&&p-q.lo<=1.2*atr){q.hi=p;q.n++}else z.push({lo:p,hi:p,n:1})}
+  return z;
+}
+function nearZones(I,i,price){
+  const z=zonesAt(I,i).filter(q=>q.n>=2);let sup=null,res=null;
+  for(const q of z){if(q.hi<price&&(!sup||q.hi>sup.hi))sup=q;if(q.lo>price&&(!res||q.lo<res.lo))res=q}
+  return{sup,res};
+}
+function levelSig(I,i){
+  const atr=I.atr[i];if(!atr||i<60)return null;
+  const z=zonesAt(I,i).filter(q=>q.n>=2),c=I.c[i],h=I.h[i],l=I.l[i],rng=h-l||1e-9;
+  for(const s of[1,-1]){
+    let best=null;
+    for(const q of z){
+      if(s>0){if(q.hi<c&&l<=q.hi+0.25*atr&&l>=q.lo-0.6*atr&&I.c[i-1]>=q.lo&&(c-l)>=0.55*rng&&(!best||q.hi>best.hi))best=q}
+      else{if(q.lo>c&&h>=q.lo-0.25*atr&&h<=q.hi+0.6*atr&&I.c[i-1]<=q.hi&&(h-c)>=0.55*rng&&(!best||q.lo<best.lo))best=q}
+    }
+    if(!best)continue;
+    const stop=s>0?best.lo-0.25*atr:best.hi+0.25*atr,risk=Math.abs(c-stop);
+    if(risk<0.4*atr||risk>2.5*atr)continue;
+    let nxt=null;for(const q of z){if(s>0&&q.lo>c+0.3*atr&&(!nxt||q.lo<nxt.lo))nxt=q;if(s<0&&q.hi<c-0.3*atr&&(!nxt||q.hi>nxt.hi))nxt=q}
+    let target=nxt?(s>0?nxt.lo-0.1*atr:nxt.hi+0.1*atr):c+s*2*risk;
+    let rr=Math.abs(target-c)/risk;
+    if(rr<CFG.minRR)return{dir:s>0?'LONG':'SHORT',skip:'cel za blisko (R:R '+rr.toFixed(1)+')',zone:best};
+    if(rr>3){target=c+s*3*risk;rr=3}
+    return{dir:s>0?'LONG':'SHORT',stop,target,rr,zone:best,next:nxt};
+  }
+  return null;
+}
+function trendSig(I,i,sc){
+  const a=sc[i],b=sc[i-1];if(a==null||b==null)return null;const atr=I.atr[i],c=I.c[i];
+  if(a>=TH&&b<TH)return{dir:'LONG',stop:c-1.5*atr,target:c+1.5*atr*CFG.minRR,rr:CFG.minRR};
+  if(a<=-TH&&b>-TH)return{dir:'SHORT',stop:c+1.5*atr,target:c-1.5*atr*CFG.minRR,rr:CFG.minRR};
+  return null;
+}
+function trendOK(I,i,dir){if(I.e200[i]==null)return false;return(dir==='LONG')===(I.e50[i]>I.e200[i])}
+function scoreSeries(I,from,to){const o=new Array(I.c.length).fill(null);for(let i=Math.max(from,1);i<=(to==null?I.c.length-1:to);i++){const r=scoreAt(I,i);o[i]=r?r.score:null}return o}
+// zestaw funkcji sygnałów dla jednej serii świec; poziomy liczone raz i współdzielone
+function signals(I,from,to){
+  const sc=scoreSeries(I,from-1,to),LV=new Map();
+  const lv=i=>{if(!LV.has(i))LV.set(i,levelSig(I,i));return LV.get(i)};
+  return{trend:i=>trendSig(I,i,sc),lvl:lv,lvlT:i=>{const s=lv(i);return s&&s.stop&&trendOK(I,i,s.dir)?s:null}};
+}
+// funding: F = [{t,r}] rosnąco
+function makeCrowd(F){if(!F||!F.length)return()=>null;const T=F.map(f=>f.t);
+  return t=>{const k=lb(T,t+1)-1;if(k<29)return null;const r=F[k].r,w=F.slice(Math.max(0,k-89),k+1).map(f=>f.r).sort((a,b)=>a-b),pct=lb(w,r)/(w.length-1||1);
+    return{r,pct,side:r>=0.0003||(pct>=0.9&&r>0)?'long':r<=-0.0003||(pct<=0.1&&r<0.00002)?'short':null}}}
+
+// ===== Czas polski: dzień kalendarzowy z pamięcią podręczną (Warszawa ma przesunięcia o pełne godziny) =====
+const WFMT=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}),WC=new Map();
+function wday(t){const h=Math.floor(t/HOUR);let d=WC.get(h);if(d===undefined){d=WFMT.format(new Date(h*HOUR));if(WC.size>200000)WC.clear();WC.set(h,d)}return d}
+
+// ===== Jedna symulacja dla testu historii i dziennika =====
+// opts: end (nie otwieraj po tym czasie), crowd (filtr fundingu), live (pozycja bez wyjścia na końcu danych zostaje otwarta)
+function runTrades(K,sigAt,from,last,opts){
+  const o=opts||{},T=[],cap=CFG.margin*CFG.dzwignia,H=CFG.maxHold,cnt={},real={};
+  let i=Math.max(from,1);
+  while(i<last){
+    if(o.end&&K[i].t>=o.end)break;
+    const d=wday(K[i+1].t);
+    if((cnt[d]||0)>=CFG.maxTr||(real[d]||0)<=-CFG.maxStrata){i++;continue}
+    const sg=sigAt(i);
+    if(!sg||!sg.stop){i++;continue}
+    const s=sg.dir==='LONG'?1:-1;
+    if(o.crowd){const cw=o.crowd(K[i].t);if(cw&&cw.side===(s>0?'long':'short')){i++;continue}}
+    const op=K[i+1].o,e=op*(1+s*CFG.slip);
+    if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){i++;continue}
+    let qty=CFG.ryzyko/unitRisk(s,e,sg.stop);if(qty*e>cap)qty=cap/e;
+    const lim=Math.min(last,i+H);let x=null,j=i+1,why='czas',open=false;
+    for(;j<=lim;j++){const k=K[j];
+      if(s>0?k.l<=sg.stop:k.h>=sg.stop){x=sg.stop;why='stop';break}
+      if(s>0?k.h>=sg.target:k.l<=sg.target){x=sg.target;why='cel';break}}
+    if(x===null){j=lim;x=K[j].c;if(o.live&&lim<i+H){open=true;why='otwarta'}}
+    const xe=why==='cel'?x:x*(1-s*CFG.slip);           // cel jako zlecenie z limitem, reszta po rynku
+    const fee=qty*((e+xe)*CFG.taker+Math.abs(e-op)+Math.abs(x-xe)),pnl=s*qty*(xe-e)-qty*(e+xe)*CFG.taker;
+    T.push({t:K[i+1].t,te:open?null:K[j].t,dir:sg.dir,e,stop:sg.stop,target:sg.target,x:xe,qty,pnl,fee,why,open});
+    cnt[d]=(cnt[d]||0)+1;
+    if(!open){const de=wday(K[j].t);real[de]=(real[de]||0)+pnl}
+    i=j+1;
+  }
+  return T;
+}
+function metrics(T){
+  let net=0,w=0,gp=0,gl=0,peak=0,dd=0,ls=0,cur=0,fees=0;const eq=[];
+  for(const t of T){net+=t.pnl;fees+=t.fee;eq.push(net);if(t.pnl>0){w++;gp+=t.pnl;cur=0}else{gl-=t.pnl;cur++;ls=Math.max(ls,cur)}peak=Math.max(peak,net);dd=Math.max(dd,peak-net)}
+  const n=T.length;
+  return{n,w,fees,wr:n?w/n:null,net,avgR:n?net/n/CFG.ryzyko:null,pf:gl?gp/gl:gp?Infinity:null,dd,ls,eq,avgW:w?gp/w:null,avgL:n-w?gl/(n-w):null,from:n?T[0].t:null,to:n?T[n-1].te:null};
+}
+function backtestTF(K,ms,F,now){
+  const last=lastClosed(K,now,ms),I=indicators(K),fn=signals(I,WARM,last),crowd=makeCrowd(F),out={};
+  for(const[k]of STRATS)for(const f of[false,true])out[k+(f?'F':'')]=metrics(runTrades(K,fn[k],WARM,last,{crowd:f?crowd:null}));
+  out.from=K[WARM]?K[WARM].t:K[0].t;out.to=K[last].t;return out;
+}
+// pełny test jednej pary z historii 1h (wywoływany w Workerze)
+function backtestSym(K1,F,now){const out={nF:F.length,fFrom:F.length?F[0].t:null};
+  for(const[tf,ms]of[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]]){const need=ms/HOUR,K=need>1?agg(K1,ms,need):K1;if(K.length>300)out[tf]=backtestTF(K,ms,F,now)}
+  return out}
+
+// ===== Dziennik (forward test) =====
+const JDAYS=30;
+// tfs: {tf:{K,I,last}}; zwraca {strategia|tf: trades}
+function journalCombos(tfs,start,end){
+  const out={};
+  for(const tf in tfs){const a=tfs[tf];if(!a||!a.K)continue;const K=a.K;
+    let from=WARM;while(from<K.length&&K[from].t<start)from++;
+    if(from>=a.last)continue;
+    const fn=signals(a.I,from,a.last);
+    for(const[k]of STRATS)out[k+'|'+tf]=runTrades(K,fn[k],from,a.last,{end,live:true});
+  }
+  return out;
+}
+// zapisane zamknięte transakcje są ostateczne; nowe dokładamy tylko po ostatnim zapisanym wyjściu
+function mergeTrades(saved,fresh){
+  const closed=(saved||[]).filter(t=>!t.open),lastExit=closed.reduce((m,t)=>Math.max(m,t.te||0),0);
+  return closed.concat((fresh||[]).filter(t=>t.t>lastExit));
+}
+// automat: jedna strategia i interwał na wszystkich parach, wspólne limity dzienne konta
+function automat(J,syms,k,tf){
+  const all=[];for(const s of syms)for(const t of(J[s]&&J[s][k+'|'+tf]||[]))all.push(Object.assign({sym:s,tf,k},t));
+  all.sort((a,b)=>a.t-b.t);const acc=[],cnt={};
+  for(const t of all){const d=wday(t.t);cnt[d]=cnt[d]||0;
+    const realized=acc.reduce((s,a)=>!a.open&&a.te<=t.t&&wday(a.te)===d?s+a.pnl:s,0);
+    if(cnt[d]>=CFG.maxTr||realized<=-CFG.maxStrata)continue;
+    cnt[d]++;acc.push(t);
+  }
+  return acc;
+}
+function dailyReport(trades,start,now){
+  const days=[],seen=new Set(),add=d=>{if(!seen.has(d)){seen.add(d);days.push(d)}};
+  for(let t=start;t<=now;t+=6*HOUR)add(wday(t));add(wday(now));
+  let cum=0;return days.map(d=>{
+    const opened=trades.filter(t=>wday(t.t)===d),closed=trades.filter(t=>!t.open&&wday(t.te)===d);
+    const net=closed.reduce((s,t)=>s+t.pnl,0);cum+=net;
+    return{d,opened:opened.length,closed:closed.length,cel:closed.filter(t=>t.why==='cel').length,stop:closed.filter(t=>t.why==='stop').length,czas:closed.filter(t=>t.why==='czas').length,net,cum};
+  });
+}
+function summary(trades){
+  const c=trades.filter(t=>!t.open),o=trades.filter(t=>t.open);
+  return{n:c.length,w:c.filter(t=>t.pnl>0).length,net:c.reduce((s,t)=>s+t.pnl,0),fees:c.reduce((s,t)=>s+t.fee,0),open:o.length,unreal:o.reduce((s,t)=>s+t.pnl,0)};
+}
+if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,sma,wilder,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,scoreSeries,signals,makeCrowd,wday,runTrades,metrics,backtestTF,backtestSym,journalCombos,mergeTrades,automat,dailyReport,summary,lastClosed,STRATS};
+</script>
+
+<script>
+{
+const SYMS=[{s:'BTCUSDT',n:'Bitcoin',d:1,q:4},{s:'ETHUSDT',n:'Ethereum',d:2,q:3},{s:'SOLUSDT',n:'Solana',d:3,q:2}];
+const TF=[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]];
+const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES';
+const LIM={'1H':1000,'4H':500};
+const st={};SYMS.forEach(x=>st[x.s]={sel:'4h'});
+const bt={res:null,at:null,cfg:null,f:false,sel:null,ro:null};
+const cache={};
+let desktop=null,busy=false,btBusy=false,timer=null,first=true;
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d)=>n==null||!isFinite(n)?'–':n.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(n,d)=>n==null||!isFinite(n)?'–':(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),d);
+const pct=x=>sgn(x*100,2)+'%';
+const col=v=>v==='LONG'?'var(--up)':v==='SHORT'?'var(--dn)':'var(--neu)';
+const SN=Object.fromEntries(STRATS);
+const zt=(z,d)=>z?(z.lo===z.hi?fmt(z.lo,d):fmt(z.lo,d)+'–'+fmt(z.hi,d)):'–';
+const base=s=>s.replace('USDT','');
+
+// ===== zasady (ustawienia) =====
+const CF=[
+  ['ryzyko','Ryzyko na transakcję','USDT, strata ze stopu z kosztami',1,1000,1],
+  ['maxTr','Transakcji dziennie','maksymalnie',1,20,1],
+  ['maxStrata','Dzienny limit straty','USDT, po nim koniec dnia',1,10000,1],
+  ['dzwignia','Maksymalna dźwignia','×',1,125,1],
+  ['margin','Margin na pozycję','USDT',10,100000,1],
+  ['kapital','Kapitał dziennika','USDT na starcie',10,1000000,1],
+  ['minRR','Minimalne R:R','zysk do ryzyka',0.5,5,0.1],
+  ['maxHold','Wyjście po czasie','świec',4,500,1],
+  ['takerP','Opłata taker','% od wartości, na stronę',0,1,0.001],
+  ['slipP','Poślizg','% ceny, na stronę',0,1,0.001]];
+const cfgGet=k=>k==='takerP'?+(CFG.taker*100).toFixed(4):k==='slipP'?+(CFG.slip*100).toFixed(4):CFG[k];
+const cfgKey=()=>JSON.stringify(['ryzyko','maxTr','maxStrata','dzwignia','margin','minRR','maxHold','taker','slip'].map(k=>CFG[k]));
+function cfgApply(o){if(!o)return;for(const k in CFG_DEF)if(typeof o[k]==='number'&&isFinite(o[k]))CFG[k]=o[k]}
+function cfgText(){document.querySelectorAll('[data-c]').forEach(e=>{const k=e.dataset.c,v=cfgGet(k);e.textContent=String(v).replace('.',',')})}
+function cfgForm(){
+  $('cfgform').innerHTML=CF.map(([k,l,h,mn,mx,stp])=>`<label for="c-${k}">${l}<span>${h}</span><input type="number" id="c-${k}" name="${k}" min="${mn}" max="${mx}" step="${stp}" value="${cfgGet(k)}" required inputmode="decimal"></label>`).join('');
+}
+async function cfgSave(e){
+  e.preventDefault();const o={};
+  for(const [k,l,,mn,mx] of CF){const v=parseFloat($('c-'+k).value.replace(',','.'));if(!isFinite(v)||v<mn||v>mx){$('cfgmsg').textContent=`${l}: podaj liczbę od ${fmt(mn,mn<1?1:0)} do ${fmt(mx,0)}.`;$('c-'+k).focus();return}o[k]=v}
+  o.taker=o.takerP/100;o.slip=o.slipP/100;o.maxTr=Math.round(o.maxTr);o.maxHold=Math.round(o.maxHold);delete o.takerP;delete o.slipP;
+  cfgApply(o);await cfgStore();cfgText();$('cfgmsg').textContent='Zapisano. Plan pozycji i dziennik liczą się już według nowych zasad.';
+  render();renderBT();jUpdate().catch(err=>{jr.saveErr='Błąd dziennika: '+err.message;jRender()});
+}
+async function cfgStore(){const o={};for(const k in CFG_DEF)o[k]=CFG[k];const txt=JSON.stringify(o);
+  try{localStorage.setItem('kr-cfg',txt)}catch(e){}
+  try{await IO.write('zasady.json',txt)}catch(e){}}
+async function cfgLoad(){
+  let o=null;try{const t=await IO.read('zasady.json');if(t)o=JSON.parse(t)}catch(e){}
+  if(!o)try{o=JSON.parse(localStorage.getItem('kr-cfg')||'null')}catch(e){}
+  cfgApply(o);
+}
+
+// ===== warstwa wejścia/wyjścia: komputer (aplikacja Claude) albo telefon (PWA) =====
+const APP_VER='__VERSION__';
+let IO=null;
+function ioDesktop(){return{mode:'desktop',
+  async get(url){const r=await desktop.childProcess.exec(`curl -sS --compressed --max-time 20 "${url}"`,{timeout:25000});if(r.code!==0)throw new Error('brak odpowiedzi z Bitget (curl kod '+r.code+')');return r.stdout},
+  async read(name){const f=JDIR+'/'+name;return desktop.fs&&await desktop.fs.exists(f)?await desktop.fs.readFile(f,'utf8'):null},
+  async write(name,txt){const f=JDIR+'/'+name;await desktop.fs.mkdir(JDIR,{recursive:true});await desktop.fs.writeFile(f+'.tmp',txt,'utf8');try{await desktop.fs.rename(f+'.tmp',f)}catch(e){await desktop.fs.writeFile(f,txt,'utf8')}},
+  notify(body){desktop.notification&&desktop.notification.show({body}).catch(()=>{})},
+  async exportFiles(fl){await desktop.fs.mkdir(JDIR,{recursive:true});for(const f of fl)await desktop.fs.writeFile(JDIR+'/'+f.name,f.txt,'utf8');desktop.shell&&desktop.shell.showItemInFolder(JDIR+'/'+fl[0].name).catch(()=>{});return'Zapisano '+fl.map(f=>f.name).join(' i ')+' w folderze „Kierunek rynku” w Twoim katalogu domowym.'},
+  where:'Zapis: folder „Kierunek rynku” w katalogu domowym, plik dziennik.json'}}
+function ioWeb(){return{mode:'web',
+  async get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok&&r.status!==400&&r.status!==429)throw new Error('Bitget HTTP '+r.status);return await r.text()}finally{clearTimeout(t)}},
+  async read(){return null},async write(){},  // dane trzyma localStorage (kr-j, kr-cfg)
+  notify(body){if(!('Notification'in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;navigator.serviceWorker.ready.then(r=>r.showNotification('Kierunek rynku',{body,icon:'icon-192.png'})).catch(()=>{})},
+  async exportFiles(fl){const files=fl.map(f=>new File([f.txt],f.name,{type:'text/csv'}));
+    if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Dziennik – Kierunek rynku'});return'Udostępniono pliki CSV.'}catch(e){if(e.name==='AbortError')return'Anulowano.'}}
+    for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    return'Pobrano '+fl.map(f=>f.name).join(' i ')+'.'},
+  where:'Zapis: pamięć tej aplikacji na telefonie. Usunięcie aplikacji z ekranu głównego usuwa też dziennik, więc co jakiś czas zapisz CSV.'}}
+async function probeWeb(){try{const r=await ioWeb().get(API+'ticker?symbol=BTCUSDT&'+PT);return JSON.parse(r).code==='00000'}catch(e){return false}}
+
+// ===== dane z Bitget =====
+async function getJSON(path,tries=3){
+  const url=API+path;
+  if(!/^[\w\-.:\/?=&]+$/.test(url))throw new Error('niedozwolony adres');
+  let err;
+  for(let a=0;a<tries;a++){
+    if(a)await sleep(700*2**(a-1));
+    try{
+      const txt=await IO.get(url);
+      if(!txt){err=new Error('pusta odpowiedź z Bitget');continue}
+      let j;try{j=JSON.parse(txt)}catch(e){err=new Error('nieczytelna odpowiedź Bitget');continue}
+      if(j.code!=='00000'){err=new Error('Bitget: '+(j.msg||j.code));if(!/429|limit|frequen|busy|timeout/i.test(String(j.msg)+j.code))throw err;continue}
+      return j.data;
+    }catch(e){if(e===err)throw e;err=e}
+  }
+  throw err;
+}
+async function candlesFull(sym,g){
+  try{return toK(await getJSON(`candles?symbol=${sym}&${PT}&granularity=${g}&limit=${LIM[g]}`))}
+  catch(e){return toK(await getJSON(`candles?symbol=${sym}&${PT}&granularity=${g}&limit=200`))}
+}
+// przy odświeżaniu dociąga tylko ostatnie świece; po dłuższej przerwie pobiera wszystko od nowa
+async function candles(sym,g){
+  const key=sym+'|'+g,old=cache[key];let K;
+  if(old&&old.length>100){
+    const fr=toK(await getJSON(`candles?symbol=${sym}&${PT}&granularity=${g}&limit=100`));
+    K=fr.length&&fr[0].t<=old[old.length-1].t?mergeK(old,fr,LIM[g]):await candlesFull(sym,g);
+  }else K=await candlesFull(sym,g);
+  if(K.length)cache[key]=K;return K;
+}
+async function funding(sym,pages){
+  let F=[];for(let p=1;p<=pages;p++){const d=await getJSON(`history-fund-rate?symbol=${sym}&${PT}&pageSize=100&pageNo=${p}`);if(!d||!d.length)break;F=F.concat(d.map(x=>({t:+x.fundingTime,r:+x.fundingRate})))}
+  const m=new Map();F.filter(f=>isFinite(f.r)&&isFinite(f.t)).forEach(f=>m.set(f.t,f));return[...m.values()].sort((a,b)=>a.t-b.t);
+}
+const fcache={};
+async function fundingCached(sym){const c=fcache[sym];if(c&&Date.now()-c.at<30*60000)return c.F;const F=await funding(sym,1);fcache[sym]={F,at:Date.now()};return F}
+async function loadSym(x){
+  const [k1,k4,tk,F0]=await Promise.all([candles(x.s,'1H'),candles(x.s,'4H'),getJSON(`ticker?symbol=${x.s}&${PT}`).catch(()=>null),fundingCached(x.s).catch(()=>[])]);
+  if(!k1.length)throw new Error('Bitget nie zwrócił świec');
+  const now=Date.now(),src={'1h':k1,'2h':agg(k1,2*HOUR,2),'4h':k4},tfs={};
+  TF.forEach(([k,ms])=>{if(src[k].length>60){const a=analyzeTF(src[k],now,ms);a.K=src[k];a.lv=levelSig(a.I,a.last);tfs[k]=a}});
+  const t=Array.isArray(tk)?tk[0]:tk,lp=t?+t.lastPr:NaN,price=isFinite(lp)&&lp>0?lp:k1[k1.length-1].c;
+  const fr=t&&t.fundingRate!=null&&isFinite(+t.fundingRate)?+t.fundingRate:(F0.length?F0[F0.length-1].r:null);
+  const F=F0.slice();if(fr!=null)F.push({t:now,r:fr});
+  const ch=t?+t.change24h:NaN;
+  return{tfs,comb:combine(tfs),price,ch:isFinite(ch)?ch:null,fr,cw:makeCrowd(F)(now),at:now};
+}
+async function loadAll(){
+  if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Pobieram dane z Bitget…';
+  const res=await Promise.allSettled(SYMS.map(loadSym));
+  res.forEach((r,i)=>{const x=SYMS[i],s=st[x.s];
+    if(r.status==='fulfilled'){const prev=s.d&&s.d.comb&&s.d.comb.v,prevL=s.d&&s.d.tfs[s.sel]&&s.d.tfs[s.sel].lv;s.d=r.value;s.err=null;
+      if(!first&&prev&&s.d.comb&&prev!==s.d.comb.v)notify(`${x.s}: kierunek zmienił się z ${prev} na ${s.d.comb.v} (wynik ${s.d.comb.score})`);
+      const nl=s.d.tfs[s.sel]&&s.d.tfs[s.sel].lv;if(!first&&nl&&nl.stop&&!(prevL&&prevL.stop&&prevL.dir===nl.dir))notify(`${x.s} ${s.sel}: setup ${nl.dir} od strefy ${zt(nl.zone,x.d)}`)}
+    else s.err=r.reason&&r.reason.message||'nieznany błąd'});
+  first=false;render();
+  const ok=res.filter(r=>r.status==='fulfilled').length;
+  $('status').textContent=`Bitget USDT-M · odświeżono ${new Date().toLocaleTimeString('pl-PL')}`+(ok<SYMS.length?` · błędy: ${SYMS.length-ok}`:'');
+  busy=false;lastLoad=Date.now();$('refresh').disabled=false;
+  jUpdate().catch(e=>{jr.saveErr='Błąd dziennika: '+e.message;jRender()});
+}
+function notify(body){IO&&IO.notify(body)}
+
+// ===== karty =====
+function render(){
+  $('grid').innerHTML=SYMS.map(x=>card(x)).join('');
+  SYMS.forEach(x=>{const s=st[x.s];
+    document.querySelectorAll(`[data-s="${x.s}"]`).forEach(b=>b.onclick=()=>{s.sel=b.dataset.tf;render();const nb=document.querySelector(`[data-s="${x.s}"][data-tf="${s.sel}"]`);nb&&nb.focus()});
+    const f=$('f-'+x.s);s.ro&&s.ro.disconnect();if(f&&s.d){const svg=f.querySelector('svg');s.ro=new ResizeObserver(()=>chart(svg,x));s.ro.observe(svg)}});
+}
+function fundTxt(d){
+  if(d.fr==null)return'';const c=d.cw;
+  const chip=c&&c.side==='long'?'<span class="chip neg">longi przegrzane</span>':c&&c.side==='short'?'<span class="chip pos">shorty przegrzane</span>':'<span class="chip" style="color:var(--mut)">neutralny</span>';
+  return`<span>Funding <b>${fmt(d.fr*100,4)}%</b>${c?` · ${fmt(c.pct*100,0)}. percentyl 30 dni`:''}</span>${chip}`;
+}
+function btLine(x,tf){
+  if(!bt.res||!bt.res[x.s]||!bt.res[x.s][tf])return'<div class="note">Wyniki strategii na historii zobaczysz po uruchomieniu testu na dole strony.</div>';
+  const r=bt.res[x.s][tf],f=bt.f?'F':'';
+  return`<div class="note">Test 12 mies. (${tf}${bt.f?', z filtrem fundingu':''}): `+STRATS.map(([k,n])=>{const m=r[k+f];return m?`${n} <b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b>`:''}).join(' · ')+'</div>';
+}
+function planHtml(x,p,title){
+  return`<div><h3>${title}</h3><div class="pl">
+    <span>Wejście</span><b>${fmt(st[x.s].d.price,x.d)}</b><span>Stop</span><b>${fmt(p.stop,x.d)}</b>
+    <span>Cel</span><b>${fmt(p.target,x.d)} (${fmt(p.rr,1)} R)</b><span>Ilość</span><b>${fmt(Math.floor(p.qty*10**x.q)/10**x.q,x.q)} ${base(x.s)}</b>
+    <span>Wartość pozycji</span><b>${fmt(p.notional,0)} USDT</b><span>Dźwignia · margin</span><b>${p.lev}× · ${fmt(p.margin,0)} USDT</b>
+    <span>Likwidacja ok.</span><b>${fmt(p.liq,x.d)}</b><span>Strata ze stopu</span><b>−${fmt(p.loss,2)} USDT</b>
+    <span>Zysk na celu</span><b>+${fmt(p.gain,2)} USDT</b><span>Opłaty i poślizg</span><b>${fmt(p.fees,2)} USDT</b></div>
+    ${p.fees>0.25*CFG.ryzyko?`<div class="warn">Koszty to ${fmt(100*p.fees/CFG.ryzyko,0)}% Twojego ryzyka. Przy tak ciasnym stopie opłaty zjadają dużą część wyniku.</div>`:''}
+    ${!p.liqOk?`<div class="warn">Likwidacja jest za blisko stopu (mniej niż ${CFG.bufor}× odległość stopu).</div>`:''}
+    ${p.capped?`<div class="warn">Pozycja przycięta do limitu ${CFG.dzwignia}× i ${fmt(CFG.margin,0)} USDT marginu, więc ryzyko jest mniejsze niż ${fmt(CFG.ryzyko,0)} USDT.</div>`:''}</div>`;
+}
+function card(x){
+  const s=st[x.s];s.plan=null;
+  if(s.err&&!s.d)return`<article class="card"><div class="top"><span class="sym">${x.s}</span></div><p class="err">Nie udało się pobrać danych: ${esc(s.err)}</p><button class="ghost" onclick="document.getElementById('refresh').click()">Spróbuj ponownie</button></article>`;
+  if(!s.d)return`<div class="sk" aria-label="Wczytywanie ${x.s}"></div>`;
+  const d=s.d,c=d.comb||{score:0,v:'CZEKAJ',note:'',agree:0},t=d.tfs[s.sel];
+  let note=c.note;
+  if(d.cw&&d.cw.side==='long'&&c.v==='LONG')note=(note?note+' · ':'')+'funding: longi przegrzane, ostrożnie';
+  if(d.cw&&d.cw.side==='short'&&c.v==='SHORT')note=(note?note+' · ':'')+'funding: shorty przegrzane, ostrożnie';
+  const w=Math.abs(c.score)/2,bar=`<i style="left:${c.score>=0?50:50-w}%;width:${w}%;background:${col(c.v)}"></i>`;
+  const rows=TF.map(([k])=>{const q=d.tfs[k];if(!q||!q.r)return`<div class="tf"><span class="n">${k}</span><span>za mało danych</span></div>`;
+    const v=verdict(q.r.score),ww=Math.abs(q.r.score)/2,lv=q.lv&&q.lv.stop?` <span class="${q.lv.dir}" title="setup od poziomu">●</span>`:'';
+    return`<button class="tf" data-s="${x.s}" data-tf="${k}" aria-pressed="${k===s.sel}" aria-label="${k}: wynik ${q.r.score}, ${v}"><span class="n">${k}${lv}</span><span class="meter"><i style="left:${q.r.score>=0?50:50-ww}%;width:${ww}%;background:${col(v)}"></i></span><span class="r">RSI ${fmt(q.r.rsi,0)} · ADX ${fmt(q.r.adx,0)}</span><span class="w ${v}">${q.r.score>0?'+':''}${q.r.score}</span></button>`}).join('');
+  let why='',setup='',pl='',zones='';
+  if(t&&t.r){
+    why=t.r.parts.map(p=>`<li><span style="color:${p.v>0.05?'var(--up)':p.v<-0.05?'var(--dn)':'var(--neu)'}">${p.v>0.05?'▲':p.v<-0.05?'▼':'•'}</span><span>${esc(p.txt)}</span></li>`).join('')+(t.r.range?`<li><span>•</span><span>ADX ${fmt(t.r.adx,0)} – rynek bez wyraźnego trendu, wynik osłabiony</span></li>`:'');
+    const nz=nearZones(t.I,t.last,d.price);
+    zones=`<div class="pl"><span>Strefa oporu</span><b>${zt(nz.res,x.d)}${nz.res?` <span style="color:var(--mut);font-weight:400">×${nz.res.n}</span>`:''}</b><span>Strefa wsparcia</span><b>${zt(nz.sup,x.d)}${nz.sup?` <span style="color:var(--mut);font-weight:400">×${nz.sup.n}</span>`:''}</b></div>`;
+    const lv=t.lv;
+    if(lv&&lv.stop){const wt=trendOK(t.I,t.last,lv.dir);
+      setup=`<div class="box ${lv.dir}"><b class="d ${lv.dir}">${lv.dir}</b> od ${lv.dir==='LONG'?'wsparcia':'oporu'} ${zt(lv.zone,x.d)} (dotknięta ${lv.zone.n}×). Świeca odrzuciła strefę. ${wt?'Zgodnie z trendem (EMA50 vs EMA200).':'<span class="neg">Pod prąd trendu (EMA50 vs EMA200), więc ryzyko jest większe.</span>'}</div>`;
+      const p=plan(lv.dir,d.price,lv.stop,lv.target);s.plan=p;
+      pl=p?planHtml(x,p,`Plan z setupu ${lv.dir} na ${s.sel}`):`<div class="warn">Cena odjechała od setupu. Stop albo cel nie mają już sensu przy obecnej cenie.</div>`;
+    }else{
+      setup=`<div class="box">${lv&&lv.skip?`Cena testuje strefę ${zt(lv.zone,x.d)}, ale ${esc(lv.skip)}, więc nie ma setupu.`:'Brak setupu: cena nie odbiła się teraz od żadnej strefy.'}</div>`;
+      const a=t.I.atr[t.last];
+      if(c.v!=='CZEKAJ'&&a){const sg=c.v==='LONG'?1:-1,p=plan(c.v,d.price,d.price-sg*1.5*a,d.price+sg*1.5*a*CFG.minRR);
+        if(p){s.plan=p;pl=planHtml(x,p,`Plan wg trendu ${c.v} na ${s.sel} (stop 1,5 ATR)`);const blk=sg>0?nz.res:nz.sup;
+          if(blk&&(sg>0?blk.lo<p.target:blk.hi>p.target))pl+=`<div class="warn">Strefa ${zt(blk,x.d)} leży przed celem. Realny R:R będzie niższy.</div>`}}
+    }
+  }
+  const age=t?Math.round((Date.now()-t.K[t.last].t)/60000):null;
+  return`<article class="card">
+  <div class="top"><span class="sym">${base(x.s)} <span style="color:var(--mut);font-weight:500;font-size:14px">${x.n}</span></span><span class="px">${fmt(d.price,x.d)}</span></div>
+  <div class="meta"><span>24h <b style="color:${d.ch>=0?'var(--up)':'var(--dn)'}">${d.ch!=null?pct(d.ch):'–'}</b></span>${fundTxt(d)}${s.err?`<span class="err">ostatnie odświeżenie nieudane</span>`:''}</div>
+  <div class="vd"><span class="word ${c.v}">${c.v}</span><div><div class="meter">${bar}</div><div class="vdi" style="margin-top:6px">Wynik ${c.score>0?'+':''}${c.score} · zgodność ${c.agree}/3${note?' · '+esc(note):''}</div></div></div>
+  <div class="tfs">${rows}</div>
+  <div class="fig" id="f-${x.s}"><svg role="img" aria-label="Wykres świec ${x.s} ${s.sel}"></svg></div>
+  <div><h3>Setup od poziomów (${s.sel}${age!=null?`, świeca zamknięta ${age<120?age+' min':Math.round(age/60)+' h'} temu`:''})</h3>${setup}</div>
+  ${zones}
+  <div><h3>Dlaczego taki trend (${s.sel})</h3><ul class="why">${why}</ul></div>
+  ${btLine(x,s.sel)}
+  ${pl}
+</article>`;
+}
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function chart(svg,x){
+  const s=st[x.s],t=s.d&&s.d.tfs[s.sel];if(!t)return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const n=Math.max(20,Math.min(90,Math.floor(W/7))),K=t.K.slice(-n),off=t.K.length-K.length,I=t.I,p=s.plan;
+  const nz=nearZones(I,t.last,s.d.price);
+  let hi=s.d.price,lo=s.d.price;K.forEach(k=>{hi=Math.max(hi,k.h);lo=Math.min(lo,k.l)});
+  if(p){hi=Math.max(hi,p.stop,p.target);lo=Math.min(lo,p.stop,p.target)}
+  const pad=(hi-lo)*.06;hi+=pad;lo-=pad;const R=W<300?8:58,cw=(W-R-4)/K.length,y=v=>(hi-v)/(hi-lo)*(H-8)+4,cl=v=>Math.max(4,Math.min(H-4,y(v)));
+  const up=cssv('--up'),dn=cssv('--dn'),mut=cssv('--mut'),ink=cssv('--ink'),pd=x.d===3?2:x.d===2?1:0;
+  let o='';
+  [[nz.res,'--dnz',dn],[nz.sup,'--upz',up]].forEach(([z,f,c])=>{if(z&&z.hi>lo&&z.lo<hi){const y1=cl(z.hi),y2=cl(z.lo);o+=`<rect x="4" width="${W-R-4}" y="${y1}" height="${Math.max(3,y2-y1)}" fill="${cssv(f)}"/>`;if(R>20)o+=`<text x="${W-R+4}" y="${(y1+y2)/2+4}" font-size="11" fill="${c}">${fmt((z.lo+z.hi)/2,pd)}</text>`}});
+  K.forEach((k,i)=>{const cx=4+i*cw+cw/2,cc=k.c>=k.o?up:dn,b1=y(Math.max(k.o,k.c)),b2=y(Math.min(k.o,k.c));
+    o+=`<line x1="${cx}" x2="${cx}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${cc}"/><rect x="${cx-cw*.35}" y="${b1}" width="${cw*.7}" height="${Math.max(1,b2-b1)}" fill="${cc}"/>`});
+  const line=(a,c,wd)=>{const q=[];K.forEach((_,i)=>{const v=a[off+i];if(v!=null&&v<=hi&&v>=lo)q.push(`${(4+i*cw+cw/2).toFixed(1)},${y(v).toFixed(1)}`)});return q.length>1?`<polyline points="${q.join(' ')}" fill="none" stroke="${c}" stroke-width="${wd}"/>`:''};
+  o+=line(I.e20,ink,1.4)+line(I.e50,mut,1.4);
+  if(p){[[p.stop,dn,'stop'],[p.target,up,'cel']].forEach(([v,c,l])=>{o+=`<line x1="${W*0.55}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W*0.55}" y="${y(v)+(l==='stop'===(p.dir==='LONG')?13:-4)}" font-size="11" fill="${c}">${l}</text>`})}
+  const lv=t.lv;if(lv&&lv.stop){const li=t.last-off;if(li>=0&&li<K.length){const cx=4+li*cw+cw/2;o+=`<path d="M${cx-6} ${lv.dir==='LONG'?y(K[li].l)+14:y(K[li].h)-14} l6 ${lv.dir==='LONG'?-8:8} l6 ${lv.dir==='LONG'?8:-8}z" fill="${lv.dir==='LONG'?up:dn}"/>`}}
+  if(R>20)o+=`<text x="${W-R+4}" y="${y(s.d.price)+4}" font-size="11" font-weight="700" fill="${ink}">${fmt(s.d.price,pd)}</text>`;
+  o+=`<text x="6" y="14" font-size="11" fill="${mut}">${s.sel} · EMA20 ― EMA50 ― · strefy${p?' · stop i cel planu':''}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
+}
+
+// ===== test historii (liczony w Web Workerze, żeby okno nie zamarzało) =====
+async function year1h(sym,prog){
+  let end=Date.now(),all=[];
+  for(let p=0;p<46;p++){const d=await getJSON(`history-candles?symbol=${sym}&${PT}&granularity=1H&endTime=${end}&limit=200`);prog();if(!d||!d.length)break;const k=toK(d);if(!k.length||k[0].t>=end)break;all=k.concat(all);end=k[0].t;if(all.length>=8800)break}
+  return mergeK([],all);
+}
+function btWorker(jobs,now,onDone){
+  const src=$('engine').textContent+`
+onmessage=e=>{const{cfg,jobs,now}=e.data;Object.assign(CFG,cfg);const res={};
+  for(const j of jobs){res[j.s]=backtestSym(j.K1,j.F,now);postMessage({p:j.s})}
+  postMessage({res})}`;
+  return new Promise((ok,bad)=>{
+    let w;try{w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){bad(e);return}
+    w.onmessage=e=>{if(e.data.res){w.terminate();ok(e.data.res)}else onDone(e.data.p)};
+    w.onerror=e=>{w.terminate();bad(new Error(e.message||'błąd obliczeń'))};
+    w.postMessage({cfg:Object.assign({},CFG),jobs,now});
+  });
+}
+function btProg(p,txt){$('btp').hidden=p==null;$('btp').firstChild.style.width=(p||0)+'%';$('btst').textContent=txt||''}
+async function runBT(){
+  if(btBusy)return;btBusy=true;$('btrun').disabled=true;let done=0;const tot=SYMS.length*46;
+  const prog=()=>{done++;const p=Math.min(80,Math.round(80*done/tot));btProg(p,`Pobieram historię… ${p}%`)};
+  btProg(0,'Pobieram historię…');
+  try{
+    const jobs=await Promise.all(SYMS.map(async x=>({s:x.s,K1:await year1h(x.s,prog),F:await funding(x.s,4).catch(()=>[])})));
+    const now=Date.now();let calc=0;btProg(82,'Liczę symulację…');
+    let res;
+    try{res=await btWorker(jobs,now,()=>{calc++;btProg(82+Math.round(18*calc/SYMS.length),`Liczę symulację… ${calc}/${SYMS.length}`)})}
+    catch(e){await sleep(30);res={};for(const j of jobs)res[j.s]=backtestSym(j.K1,j.F,now)}
+    bt.res=res;bt.at=now;bt.cfg=cfgKey();if(!bt.sel)bt.sel={s:'BTCUSDT',tf:'4h',k:'lvlT'};
+    try{localStorage.setItem('kr-bt',JSON.stringify({res,at:now,cfg:bt.cfg}))}catch(e){}
+    btProg(null,'');renderBT();render();
+  }catch(e){btProg(null,'Test przerwany: '+e.message)}
+  btBusy=false;$('btrun').disabled=false;
+}
+function renderBT(){
+  const out=$('btout');if(!bt.res){out.innerHTML='';return}
+  const f=bt.f?'F':'';let pos=0,tot=0;const all=[];
+  const tables=SYMS.map(x=>{const R=bt.res[x.s];if(!R)return'';
+    const rows=STRATS.map(([k,n])=>`<tr><td>${n}</td>`+TF.map(([tf])=>{const m=R[tf]&&R[tf][k+f];if(!m)return'<td></td>';tot++;if(m.net>0)pos++;all.push({x,tf,k,n,m});
+      const on=bt.sel&&bt.sel.s===x.s&&bt.sel.tf===tf&&bt.sel.k===k;
+      return`<td><button class="cell" data-bs="${x.s}" data-bt="${tf}" data-bk="${k}" aria-pressed="${on}" aria-label="${base(x.s)} ${tf} ${n}: ${sgn(m.net,0)} USDT"><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</b><span>PF ${m.pf==null?'–':m.pf===Infinity?'∞':fmt(m.pf,2)} · ${m.n} tr.</span></button></td>`}).join('')+'</tr>').join('');
+    return`<div><h3 style="font-size:16px;color:var(--ink)">${x.s} <span class="note">· wynik w USDT</span></h3><table><thead><tr><th>Strategia</th>${TF.map(([tf])=>`<th>${tf}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`}).join('');
+  const good=all.filter(a=>a.m.n>=30&&a.m.pf>1.1).sort((a,b)=>b.m.pf-a.m.pf);
+  const fd=SYMS.map(x=>bt.res[x.s]&&bt.res[x.s].fFrom).filter(Boolean);
+  let sum=`<p class="sum"><b>${pos} z ${tot}</b> kombinacji zarobiło po kosztach w ostatnich 12 miesiącach. `+(good.length?`Najlepiej, przy co najmniej 30 transakcjach: `+good.slice(0,3).map(a=>`${base(a.x.s)} ${a.tf} ${a.n} (PF ${fmt(a.m.pf,2)}, ${a.m.n} tr.)`).join(', ')+'.':'Żadna kombinacja z co najmniej 30 transakcjami nie ma PF powyżej 1,1, więc żadna nie daje wyraźnej przewagi.')+`</p>`;
+  if(bt.cfg!==cfgKey())sum+=`<p class="warn">Ten wynik liczono przy innych zasadach niż obecne. Uruchom test ponownie.</p>`;
+  if(bt.f)sum+=`<p class="note">Historia fundingu sięga od ${fd.length?new Date(Math.min(...fd)).toLocaleDateString('pl-PL'):'–'}. Wcześniej filtr nie działa i wyniki są takie same jak bez niego.</p>`;
+  out.innerHTML=`${sum}<p class="note">Test z ${new Date(bt.at).toLocaleString('pl-PL')}. Kliknij komórkę, aby zobaczyć krzywą kapitału.</p><div class="btg" style="margin-top:14px">${tables}</div><div class="eqw"><div class="fig" id="eqf"><svg role="img" aria-label="Krzywa kapitału"></svg></div><div id="eqs"></div></div>`;
+  out.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{bt.sel={s:b.dataset.bs,tf:b.dataset.bt,k:b.dataset.bk};renderBT()});
+  eqStats();const svg=$('eqf').querySelector('svg');bt.ro&&bt.ro.disconnect();bt.ro=new ResizeObserver(()=>eqChart(svg));bt.ro.observe(svg);
+}
+function curM(){const s=bt.sel;if(!s||!bt.res[s.s]||!bt.res[s.s][s.tf])return null;return bt.res[s.s][s.tf][s.k+(bt.f?'F':'')]}
+function eqStats(){
+  const m=curM(),s=bt.sel;if(!m){$('eqs').innerHTML='';return}
+  $('eqs').innerHTML=`<h3 style="font-size:16px;color:var(--ink)">${base(s.s)} · ${s.tf} · ${SN[s.k]}${bt.f?' + funding':''}</h3><div class="pl">
+   <span>Transakcje</span><b>${m.n}</b><span>Trafione</span><b>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</b>
+   <span>Wynik netto</span><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b><span>Przed kosztami</span><b>${sgn(m.net+m.fees,0)} USDT</b>
+   <span>Opłaty i poślizg</span><b>−${fmt(m.fees,0)} USDT</b><span>Średnio na transakcję</span><b>${m.avgR==null?'–':sgn(m.avgR,2)+' R'}</b>
+   <span>Średni zysk · strata</span><b>${m.avgW==null?'–':'+'+fmt(m.avgW,1)} · ${m.avgL==null?'–':'−'+fmt(m.avgL,1)}</b>
+   <span>Najgłębszy spadek</span><b>−${fmt(m.dd,0)} USDT</b><span>Najdłuższa seria strat</span><b>${m.ls}</b></div>
+   ${m.n<30?'<div class="warn">Mniej niż 30 transakcji: wynik może być przypadkiem.</div>':''}
+   ${m.net<0&&m.net+m.fees>0?'<div class="warn">Przed kosztami strategia była na plusie. Wynik zjadły opłaty i poślizg.</div>':''}`;
+}
+function eqChart(svg){
+  const m=curM(),W=svg.clientWidth,H=svg.clientHeight;if(!m||!W||!H||!m.eq){svg.innerHTML='';return}
+  const e=[0].concat(m.eq),mn=Math.min(0,...e),mx=Math.max(0,...e),L=W<520?8:56,x=i=>L+(W-L-8)*i/Math.max(1,e.length-1),y=v=>8+(H-28)*(mx-v)/((mx-mn)||1);
+  const mut=cssv('--mut'),c=m.net>=0?cssv('--up'):cssv('--dn');
+  let o=`<line x1="${L}" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="${mut}" stroke-dasharray="3 3"/>`;
+  o+=`<polyline points="${e.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>`;
+  if(L>20){o+=`<text x="${L-6}" y="${y(mx)+4}" font-size="11" text-anchor="end" fill="${mut}">${sgn(mx,0)}</text><text x="${L-6}" y="${y(mn)+4}" font-size="11" text-anchor="end" fill="${mut}">${sgn(mn,0)}</text>`;if(mx!==0&&mn!==0)o+=`<text x="${L-6}" y="${y(0)+4}" font-size="11" text-anchor="end" fill="${mut}">0</text>`}
+  o+=`<text x="${L}" y="${H-6}" font-size="11" fill="${mut}">transakcja 1</text><text x="${W-8}" y="${H-6}" font-size="11" text-anchor="end" fill="${mut}">${m.n}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
+}
+
+// ===== dziennik: stan, zapis, render =====
+const JDIR='~/Kierunek rynku',JFILE=JDIR+'/dziennik.json';
+const jr={d:null,cur:{},saveErr:null,confirmReset:false};
+const dt=t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const dd=d=>{const [y,m,da]=d.split('-');return`${da}.${m}.${y}`};
+const tkey=t=>`${t.sym}|${t.tf}|${t.k}|${t.t}`;
+function jNew(){const now=Date.now(),start=Math.floor(now/HOUR)*HOUR;return{v:1,start,end:start+JDAYS*DAY,saved:{},sel:{k:'lvlT',tf:'4h'},known:{},lastReport:wday(now)}}
+function jValid(d){return d&&isFinite(d.start)&&isFinite(d.end)&&d.saved&&typeof d.saved==='object'&&d.sel&&d.known}
+async function jLoad(){
+  let d=null;
+  try{const t=await IO.read('dziennik.json');if(t)d=JSON.parse(t)}catch(e){jr.saveErr='Nie mogę odczytać pliku dziennika: '+e.message}
+  if(!jValid(d)){try{const l=JSON.parse(localStorage.getItem('kr-j')||'null');if(jValid(l))d=l}catch(e){}}
+  jr.d=jValid(d)?d:jNew();
+  if(!jValid(d))await jSave();
+}
+let saving=Promise.resolve();
+function jSave(){
+  saving=saving.then(async()=>{const txt=JSON.stringify(jr.d);
+    let lsOk=true;try{localStorage.setItem('kr-j',txt)}catch(e){lsOk=false}
+    try{await IO.write('dziennik.json',txt);jr.saveErr=IO.mode==='web'&&!lsOk?'Pamięć telefonu jest pełna albo zablokowana: dziennik nie został zapisany.':null}
+    catch(e){jr.saveErr='Nie udało się zapisać pliku dziennika ('+e.message+'). Kopia jest w pamięci aplikacji.'}});
+  return saving;
+}
+const autoA=()=>automat(jr.cur,SYMS.map(x=>x.s),jr.d.sel.k,jr.d.sel.tf);
+async function jUpdate(){
+  if(!jr.d)return;const D=jr.d;
+  SYMS.forEach(x=>{const s=st[x.s];if(!s.d)return;
+    const fresh=journalCombos(s.d.tfs,D.start,D.end);D.saved[x.s]=D.saved[x.s]||{};jr.cur[x.s]=jr.cur[x.s]||{};
+    for(const key in fresh){const m=mergeTrades(D.saved[x.s][key],fresh[key]);jr.cur[x.s][key]=m;D.saved[x.s][key]=m.filter(t=>!t.open)}});
+  const A=autoA(),ev=[],now=Date.now();
+  A.forEach(t=>{const k=tkey(t),was=D.known[k];
+    if(!was)ev.push(`Automat: ${t.open?'otwarta':'nowa'} pozycja ${t.dir} ${base(t.sym)} ${t.tf} po ${fmt(t.e,2)}`+(t.open?'':` – zamknięta (${t.why}) ${sgn(t.pnl,2)} USDT`));
+    else if(was==='o'&&!t.open)ev.push(`Automat: ${base(t.sym)} ${t.tf} ${t.dir} zamknięta (${t.why}) ${sgn(t.pnl,2)} USDT`);
+    D.known[k]=t.open?'o':'c'});
+  if(ev.length>3)notify(`Dziennik: ${ev.length} nowych zdarzeń automatu. Otwórz aplikację, aby zobaczyć szczegóły.`);else ev.forEach(notify);
+  const today=wday(now);
+  if(D.lastReport!==today){const rep=dailyReport(A,D.start,now),y=rep.filter(r=>r.d<today).pop();
+    if(y)notify(`Raport za ${dd(y.d)}: wynik dnia ${sgn(y.net,2)} USDT (cel ${y.cel}, stop ${y.stop}, czas ${y.czas}), narastająco ${sgn(y.cum,2)} USDT.`);
+    D.lastReport=today}
+  await jSave();jRender();
+}
+function csvNum(n){return n==null?'':String(Math.round(n*100)/100).replace('.',',')}
+async function jExport(){
+  const D=jr.d,A=autoA(),rep=dailyReport(A,D.start,Date.now());
+  const r1=['Dzień;Wejścia;Zamknięte;Cel;Stop;Czas;Wynik dnia USDT;Narastająco USDT'].concat(rep.map(r=>[r.d,r.opened,r.closed,r.cel,r.stop,r.czas,csvNum(r.net),csvNum(r.cum)].join(';'))).join('\n');
+  const all=[];SYMS.forEach(x=>{const c=jr.cur[x.s]||{};for(const key in c)c[key].forEach(t=>{const [k,tf]=key.split('|');all.push(Object.assign({sym:x.s,k,tf},t))})});
+  all.sort((a,b)=>a.t-b.t);const inA=new Set(A.map(tkey));
+  const r2=['Wejście;Para;Interwał;Strategia;Kierunek;Cena wejścia;Stop;Cel;Wyjście;Cena wyjścia;Status;Wynik USDT;Opłaty USDT;W automacie'].concat(all.map(t=>[dt(t.t),t.sym,t.tf,SN[t.k],t.dir,csvNum(t.e),csvNum(t.stop),csvNum(t.target),t.te?dt(t.te):'',csvNum(t.x),t.why,csvNum(t.pnl),csvNum(t.fee),inA.has(tkey(t))?'tak':'nie'].join(';'))).join('\n');
+  try{$('jmsg').textContent=await IO.exportFiles([{name:'raport-dzienny.csv',txt:'\ufeff'+r1},{name:'transakcje.csv',txt:'\ufeff'+r2}])}
+  catch(e){$('jmsg').textContent='Nie udało się zapisać plików: '+e.message}
+}
+function jRender(){
+  const D=jr.d,box=$('jout');if(!D||!box)return;const now=Date.now();
+  const dayN=Math.min(JDAYS,Math.floor((now-D.start)/DAY)+1),ended=now>=D.end;
+  $('jhead').textContent=`Start ${dt(D.start)} · koniec ${dt(D.end)} · ${ended?'dziennik zakończony, otwarte pozycje są jeszcze rozliczane':`dzień ${dayN} z ${JDAYS}`}`;
+  $('jk').value=D.sel.k;$('jtf').value=D.sel.tf;
+  const A=autoA(),S=summary(A),rep=dailyReport(A,D.start,now).reverse();
+  const stat=(l,v,c)=>`<div><span class="note">${l}</span><b class="${c||''}">${v}</b></div>`;
+  let h=`<div class="jst">${stat('Wynik zamkniętych',sgn(S.net,2)+' USDT',S.net>0?'pos':S.net<0?'neg':'')}${stat('Transakcje',`${S.n} <small>(${S.w} zysk · ${S.n-S.w} strata)</small>`)}${stat('Otwarte teraz',S.open?`${S.open} <small>(${sgn(S.unreal,2)} USDT)</small>`:'0')}${stat('Kapitał',`${fmt(CFG.kapital+S.net,2)} USDT`)}</div>`;
+  if(S.n)h+=`<p class="note">Opłaty i poślizg łącznie: ${fmt(S.fees,2)} USDT. Trafione: ${fmt(100*S.w/S.n,0)}%.</p>`;
+  if(!A.length)h+=`<p class="note">Na razie żadnej transakcji. Wpisy pojawią się po pierwszym setupie na świecy zamkniętej po starcie dziennika. Na 4h może to potrwać od kilku godzin do kilku dni.</p>`;
+  h+=`<h3 style="margin-top:18px">Raport dzienny (automat: ${SN[D.sel.k]} ${D.sel.tf}, BTC + ETH + SOL)</h3>
+  <div class="scroll"><table class="stack jt"><thead><tr><th>Dzień</th><th>Wejścia</th><th>Zamknięte</th><th>Cel · stop · czas</th><th>Wynik dnia</th><th>Narastająco</th></tr></thead><tbody>${rep.map(r=>`<tr><td>${dd(r.d)}</td><td>${r.opened}</td><td>${r.closed}</td><td>${r.cel} · ${r.stop} · ${r.czas}</td><td class="${r.net>0?'pos':r.net<0?'neg':''}">${r.closed?sgn(r.net,2):'–'}</td><td>${sgn(r.cum,2)}</td></tr>`).join('')}</tbody></table></div>`;
+  const tr=A.slice().reverse().slice(0,30);
+  if(tr.length)h+=`<h3 style="margin-top:18px">Transakcje automatu</h3><div class="scroll"><table class="stack jt"><thead><tr><th>Wejście</th><th>Para</th><th>Kierunek</th><th>Cena</th><th>Stop</th><th>Cel</th><th>Status</th><th>Wynik</th></tr></thead><tbody>${tr.map(t=>{const sy=SYMS.find(x=>x.s===t.sym),d=sy?sy.d:2;return`<tr><td>${dt(t.t)}</td><td>${esc(base(t.sym))} ${esc(t.tf)}</td><td class="${t.dir}">${t.dir}</td><td>${fmt(t.e,d)}</td><td>${fmt(t.stop,d)}</td><td>${fmt(t.target,d)}</td><td>${t.open?'otwarta':esc(t.why)+' '+dt(t.te)}</td><td class="${t.pnl>0?'pos':'neg'}">${sgn(t.pnl,2)}${t.open?' *':''}</td></tr>`}).join('')}</tbody></table></div>${S.open?'<p class="note">* wynik niezrealizowany, liczony po ostatniej cenie zamknięcia</p>':''}`;
+  const cmp=STRATS.map(([k,n])=>`<tr><td>${n}</td>`+TF.map(([tf])=>{let net=0,c=0,o=0;SYMS.forEach(x=>{(jr.cur[x.s]&&jr.cur[x.s][k+'|'+tf]||[]).forEach(t=>{if(t.open)o++;else{c++;net+=t.pnl}})});
+    return`<td class="${net>0?'pos':net<0?'neg':''}"><b>${c?sgn(net,0):'–'}</b> <span class="note">${c} tr.${o?` · ${o} otw.`:''}</span></td>`}).join('')+'</tr>').join('');
+  h+=`<h3 style="margin-top:18px">Wszystkie strategie od startu (suma 3 par, bez wspólnych limitów konta)</h3><div class="scroll"><table class="stack jt"><thead><tr><th>Strategia</th>${TF.map(([tf])=>`<th>${tf}</th>`).join('')}</tr></thead><tbody>${cmp}</tbody></table></div>`;
+  h+=`<div class="btc"><button id="jcsv" class="ghost">Zapisz raport do plików CSV</button>${jr.confirmReset?`<button id="jyes" style="background:var(--dn);border-color:var(--dn)">Tak, usuń dziennik i zacznij od teraz</button><button id="jno" class="ghost">Anuluj</button>`:`<button id="jreset" class="ghost">Zacznij dziennik od nowa</button>`}<span class="note" id="jmsg">${jr.saveErr?esc(jr.saveErr):esc(IO.where)}</span></div>`;
+  box.innerHTML=h;
+  $('jcsv').onclick=jExport;$('jcsv').textContent=IO.mode==='web'?'Udostępnij raport CSV':'Zapisz raport do plików CSV';
+  if($('jreset'))$('jreset').onclick=()=>{jr.confirmReset=true;jRender();$('jno').focus()};
+  if($('jno'))$('jno').onclick=()=>{jr.confirmReset=false;jRender()};
+  if($('jyes'))$('jyes').onclick=async()=>{jr.confirmReset=false;jr.d=jNew();jr.cur={};await jSave();jUpdate()};
+}
+
+function icon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#111';g.fillRect(0,0,256,256);
+  [[60,150,110,'#e4002b',180],[110,90,150,'#2ecc8f',120],[160,60,120,'#2ecc8f',70],[205,40,90,'#2ecc8f',30]].forEach(([x,t,b,cl,wt])=>{g.fillStyle=cl;g.fillRect(x-4,wt,8,b-wt+40);g.fillRect(x-18,t,36,b-t)});return c.toDataURL('image/png')}
+function gate(html){const gt=$('gate');gt.hidden=false;gt.innerHTML=html}
+async function start(){
+  $('ctl').hidden=false;$('bt').hidden=false;$('cfg').hidden=false;
+  await cfgLoad();cfgForm();cfgText();
+  $('cfgform').onsubmit=cfgSave;
+  $('cfgdef').onclick=async()=>{cfgApply(CFG_DEF);cfgForm();await cfgStore();cfgText();$('cfgmsg').textContent='Przywrócono domyślne zasady.';render();renderBT();jUpdate().catch(()=>{})};
+  $('refresh').onclick=loadAll;$('btrun').onclick=runBT;
+  $('btf').onchange=e=>{bt.f=e.target.checked;renderBT();render()};
+  let auto=false;try{auto=localStorage.getItem('kr-auto')==='1';const b=JSON.parse(localStorage.getItem('kr-bt')||'null');if(b&&b.res){bt.res=b.res;bt.at=b.at;bt.cfg=b.cfg||null;bt.sel={s:'BTCUSDT',tf:'4h',k:'lvlT'}}}catch(e){}
+  const setAuto=a=>{auto=a;$('auto').setAttribute('aria-pressed',a);$('auto').textContent='Auto co 60 s: '+(a?'wł.':'wył.');clearInterval(timer);if(a)timer=setInterval(loadAll,60000);try{localStorage.setItem('kr-auto',a?'1':'0')}catch(e){}};
+  $('auto').onclick=()=>setAuto(!auto);setAuto(auto);
+  $('grid').innerHTML=SYMS.map(x=>`<div class="sk" aria-label="Wczytywanie ${x.s}"></div>`).join('');
+  if(bt.res)renderBT();
+  await jLoad();$('jr').hidden=false;jRender();
+  const selCh=async()=>{jr.d.sel={k:$('jk').value,tf:$('jtf').value};autoA().forEach(t=>jr.d.known[tkey(t)]=t.open?'o':'c');await jSave();jRender()};
+  $('jk').onchange=selCh;$('jtf').onchange=selCh;
+  if(IO.mode==='web')webExtras();
+  loadAll();
+}
+// ===== tylko telefon/PWA: powiadomienia, odświeżanie po powrocie, samoaktualizacja =====
+let lastLoad=0,swReg=null;
+function webExtras(){
+  const nb=$('notif');
+  const nUpd=()=>{nb.hidden=!('Notification'in window)||Notification.permission!=='default'};nUpd();
+  nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}nUpd()};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(Date.now()-lastLoad>60000)loadAll();swReg&&swReg.update().catch(()=>{})});
+  if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
+  // pierwsze przejęcie strony przez service worker to nie aktualizacja; każde kolejne to nowa wersja
+  let had=!!navigator.serviceWorker.controller,reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(reloading)return;reloading=true;
+    if(btBusy){const b=document.createElement('div');b.className='upd';b.innerHTML='<span>Jest nowa wersja aplikacji.</span><button>Wczytaj</button>';b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b)}
+    else location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;setInterval(()=>r.update().catch(()=>{}),30*60000)}).catch(()=>{});
+}
+async function init(){
+  $('ver').textContent=APP_VER.startsWith('__')?'':'Wersja '+APP_VER;
+  // telefon/PWA: Bitget odpowiada bezpośrednio; w Claude czekamy na API aplikacji desktop
+  const probe=probeWeb();let webOk=null;probe.then(v=>webOk=v);
+  let w=0;while(!window.claude&&w<30&&webOk!==true){await sleep(100);w++}
+  if(!window.claude){if(await probe){IO=ioWeb();start();return}
+    gate(`<p class="err">Nie udało się połączyć z Bitget.</p><p>Sprawdź internet i spróbuj ponownie. Jeśli problem się powtarza, giełda może blokować zapytania z tej przeglądarki.</p><button id="again">Spróbuj ponownie</button>`);$('again').onclick=()=>location.reload();return}
+  try{desktop=await claude.use('desktop')}catch(e){desktop=null}
+  if(!desktop||!desktop.childProcess){
+    if(await probe){IO=ioWeb();start();return}
+    let ist='unavailable';try{if(desktop)ist=await desktop.install.state()}catch(e){}
+    const can=ist==='available';
+    gate(ist==='installed'?`<p><b>Aplikacja jest już zainstalowana na tym komputerze.</b> Tutaj, w podglądzie, nie pobiera danych. Uruchom ją jak zwykły program: na Macu z Docka, z Launchpada albo przez Spotlight (Cmd+Spacja), a na Windows z menu Start. W każdym z tych miejsc wpisz „Kierunek rynku”.</p>${desktop&&desktop.open?'<button id="openapp">Otwórz aplikację</button>':''}`:`<p>Ta aplikacja pobiera świece prosto z Bitget, a podgląd w Claude nie może tego zrobić. Na komputerze zainstaluj ją z aplikacji Claude desktop. Na iPhonie używaj wersji dodanej do ekranu głównego z Safari.</p>`+(can?`<button id="inst">Zainstaluj jako aplikację</button>`:''));
+    if(can)$('inst').onclick=()=>desktop.install.request().catch(()=>{});
+    if($('openapp'))$('openapp').onclick=()=>{try{Promise.resolve(desktop.open()).catch(()=>{})}catch(e){}};
+    return;
+  }
+  IO=ioDesktop();
+  desktop.app&&desktop.app.dock&&desktop.app.dock.setIcon(icon()).catch(()=>{});
+  let s='prompt';try{s=await desktop.permissions.state('full-access')}catch(e){}
+  if(s==='granted'){start();return}
+  gate(`<p>Aby pobierać świece z Bitget, aplikacja uruchamia na Twoim komputerze polecenie <b>curl</b> do publicznego API giełdy (bez kluczy i bez dostępu do konta). Potrzebuje do tego zgody na „pełny dostęp”. Opcjonalnie może też wysyłać powiadomienie, gdy zmieni się kierunek albo pojawi się setup.</p><button id="perm">Zezwól i pobierz dane</button>`);
+  $('perm').onclick=async()=>{
+    try{const r=await desktop.permissions.request(['full-access','notifications']);
+      if(r['full-access']==='granted'){$('gate').hidden=true;start()}
+      else{gate(`<p>Bez zgody na pełny dostęp aplikacja nie pobierze danych.</p><button id="mng">Otwórz uprawnienia</button>`);$('mng').onclick=()=>desktop.permissions.manage().then(()=>location.reload()).catch(()=>{})}
+    }catch(e){gate(`<p class="err">${esc(e.message)}</p>`)}
+  };
+}
+init();
+}
+</script>
+</body>
+</html>
