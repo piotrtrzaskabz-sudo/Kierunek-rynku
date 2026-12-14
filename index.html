@@ -104,6 +104,21 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 .ag .big{font-size:24px;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1.15}
 .ag .tx{font-size:13px;color:var(--mut)}
 .flow{font-size:13px;color:var(--mut);margin:8px 0 0}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:start;border:2px solid var(--ink);border-radius:10px;padding:14px 16px;margin:4px 0 18px}
+.desk dl{display:grid;grid-template-columns:auto auto;gap:2px 18px;margin:0;font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.desk dt{color:var(--mut)}.desk dd{margin:0;font-weight:800;text-align:right}
+.wf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:0;list-style:none;font-size:13px}
+.wf li{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;color:var(--mut)}
+.wf li.on{border-color:var(--ink);color:var(--ink)}.wf li.bad{border-color:var(--dn);color:var(--dn)}
+.wf li+li::before{content:"→";margin:0 8px 0 -2px;color:var(--mut);font-weight:400}
+.rules{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.rules li::before{content:"✓ ";color:var(--up);font-weight:800}.rules li.no::before{content:"✕ ";color:var(--dn)}
+.bcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.bcards div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.bcards div:nth-child(3n){border-right:0}.bcards div:nth-child(n+4){border-bottom:0}
+.bcards span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.bcards b{font-size:20px;font-weight:800}
+.tfig{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:14px;align-items:start;margin:8px 0 18px}
+tr.sel td{background:var(--line)}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}.tfig{grid-template-columns:minmax(0,1fr)}}
 .dec{border-top:1px solid var(--line)}
 .dec summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:52px;padding:6px 0;font-size:14px}
 .dec summary::-webkit-details-marker{display:none}
@@ -115,7 +130,7 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 .steps li b{font-weight:600}.steps li.skip{color:var(--mut)}
 .find{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:900px}
 .find li{border-left:4px solid var(--neu);padding:2px 0 2px 12px;font-size:15px}
-.find li.act{border-color:var(--dn)}.find li.warn{border-color:var(--warn)}.find li.ok{border-color:var(--up)}
+.find li.act{border-color:var(--dn)}.find li.imp{border-color:var(--ink)}.find li.warn{border-color:var(--warn)}.find li.ok{border-color:var(--up)}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}.ag:nth-child(n){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.ag:nth-child(2n){border-right:0}.ag:nth-child(n+7){border-bottom:0}.two{grid-template-columns:minmax(0,1fr)}}
@@ -149,9 +164,14 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 <section id="gate" class="band gate" hidden></section>
 
 <main id="v-zespol" class="band" hidden>
+  <section class="desk" aria-label="Biurko tradingowe">
+    <div><h4 style="margin:0 0 8px">Przebieg pracy</h4><ol class="wf" id="wf"></ol>
+      <ul class="rules" id="rules"></ul></div>
+    <dl id="deskst"></dl>
+  </section>
   <div class="jst" id="kpi"></div>
   <div class="team" id="team"></div>
-  <p class="flow">Skaner → Analityk → Sentyment → Strateg → Ryzyko → Wykonawca. Tester sprawdza strategie na historii, Recenzent pilnuje wyników na żywo. Transakcja, która nie przejdzie wszystkich reguł, nie jest otwierana.</p>
+  <p class="flow">Skaner → Analityk → Sentyment → Strateg → Ryzyko → Wykonawca. Tester sprawdza strategie na historii, Recenzent pilnuje wyników na żywo i proponuje poprawki. Transakcja, która nie przejdzie wszystkich reguł, nie jest otwierana.</p>
   <div class="two">
     <div>
       <h4>Decyzje zespołu</h4>
@@ -166,6 +186,8 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
       <div class="fig" id="eqx"><svg role="img" aria-label="Krzywa kapitału symulacji"></svg></div>
     </div>
   </div>
+  <h4>Transakcja na wykresie</h4>
+  <div class="tfig"><div class="fig" id="trf"><svg role="img" aria-label="Wykres wybranej transakcji: wejście, stop, cel i wyjście"></svg></div><div id="trinfo"></div></div>
   <h4>Otwarte pozycje</h4>
   <div id="openp"></div>
   <h4>Zamknięte pozycje</h4>
@@ -181,8 +203,8 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 </main>
 
 <main id="v-test" class="band" hidden>
-  <h2>Tester – 12 miesięcy</h2>
-  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w ostatnich 4 miesiącach, czyli w okresie kontrolnym. Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl).</p>
+  <h2>Tester – 12 miesięcy (15m: 3 miesiące)</h2>
+  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w okresie kontrolnym, czyli w ostatniej 1/3 historii, której nie użyto do oceny (4 miesiące, na 15m 1 miesiąc). Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl).</p>
   <div class="btc">
     <button id="btrun">Testuj pary ze skanera</button>
     <div class="prog" id="btp" hidden><i></i></div>
@@ -199,13 +221,13 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
   <details class="how">
     <summary>Jak pracuje każdy agent</summary>
     <p><b>01 Skaner.</b> Pobiera wszystkie kontrakty USDT-M z Bitget, odrzuca te z obrotem poniżej limitu i wybiera najpłynniejsze oraz najmocniej poruszające się. BTC, ETH i SOL są zawsze w skanie.</p>
-    <p><b>02 Analityk.</b> Na każdej zamkniętej świecy 1h, 2h i 4h liczy wynik kierunku z siedmiu składników (EMA20/50, EMA200, MACD, RSI, struktura szczytów i dołków, wolumen, formacja świecy; od −100 do +100, osłabiany przy ADX poniżej 18) oraz strefy wsparcia i oporu. Daje sygnały trzech strategii: Trend (wynik przecina ±30, stop 1,5 ATR), Poziomy (odrzucenie strefy dotkniętej co najmniej 2 razy, cel przed następną strefą, maks. 3 R) i Poziomy z trendem (to samo, tylko zgodnie z EMA50 względem EMA200).</p>
+    <p><b>02 Analityk.</b> Na każdej zamkniętej świecy 15m (day trading, można wyłączyć), 1h, 2h i 4h liczy wynik kierunku z siedmiu składników (EMA20/50, EMA200, MACD, RSI, struktura szczytów i dołków, wolumen, formacja świecy; od −100 do +100, osłabiany przy ADX poniżej 18) oraz strefy wsparcia i oporu. Daje sygnały trzech strategii: Trend (wynik przecina ±30, stop 1,5 ATR), Poziomy (odrzucenie strefy dotkniętej co najmniej 2 razy, cel przed następną strefą, maks. 3 R) i Poziomy z trendem (to samo, tylko zgodnie z EMA50 względem EMA200).</p>
     <p><b>03 Sentyment.</b> Blokuje wejście w stronę przegrzaną fundingiem: stawka co najmniej ±0,03% albo w górnych 10% z 30 dni i powyżej bazowych 0,01% (dla shortów: w dolnych 10% i ujemna). Blokuje longi i shorty na altach wbrew kierunkowi BTC na 4h. Przy skrajnym indeksie Fear &amp; Greed (od 80 dla longów, do 20 dla shortów) przepuszcza transakcję o połowę mniejszą.</p>
     <p><b>04 Strateg.</b> Przepuszcza tylko kombinacje para, interwał i strategia, które Tester dopuścił i których Recenzent nie wstrzymał.</p>
-    <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
+    <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Zatrzymuje cały handel, gdy obsunięcie od szczytu kapitału przekroczy Twój limit; wznowienie wymaga Twojej decyzji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
     <p><b>06 Wykonawca.</b> Otwiera pozycję symulowaną po otwarciu świecy następującej po sygnale, z poślizgiem, i zamyka na stopie, celu albo po limicie świec. Gdy na jednej świecy trafiony jest i stop, i cel, liczy stop. Gdy aplikacja była zamknięta, przy otwarciu odtwarza sygnały z ostatnich 7 dni.</p>
     <p><b>07 Tester.</b> Opisany w zakładce Test. Wyniki są ważne 7 dni, potem Recenzent prosi o ponowny test.</p>
-    <p><b>08 Recenzent.</b> Porównuje wynik na żywo każdej kombinacji z tym, czego oczekiwał test. Gdy po co najmniej 8 transakcjach średni wynik jest gorszy od oczekiwanego o więcej niż 2 błędy standardowe, wstrzymuje kombinację. Wskazuje też, gdzie koszty zjadają wynik i który agent najczęściej blokuje.</p>
+    <p><b>08 Recenzent.</b> Porównuje wynik na żywo każdej kombinacji z tym, czego oczekiwał test. Gdy po co najmniej 8 transakcjach średni wynik jest gorszy od oczekiwanego o więcej niż 2 błędy standardowe, wstrzymuje kombinację. Wskazuje też, gdzie koszty zjadają wynik i który agent najczęściej blokuje, i proponuje konkretne zmiany zasad, które zatwierdzasz przyciskiem „Zastosuj”.</p>
     <p>To narzędzie analityczne. Nie składa zleceń na giełdzie i nie jest poradą inwestycyjną. Wyniki z przeszłości nie gwarantują przyszłych.</p>
     <p id="ver"></p>
   </details>
@@ -214,9 +236,9 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15};
 const CFG=Object.assign({},CFG_DEF);
-const TFW={'1h':1,'2h':1.5,'4h':2};
+const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
 const STRATS=[['trend','Trend'],['lvl','Poziomy'],['lvlT','Poziomy z trendem']];
 
@@ -392,9 +414,15 @@ function metrics(T,keepEq){
   for(const t of T){net+=t.pnl;fees+=t.fee;eq.push(net);const r=t.pnl/CFG.ryzyko;s2+=r*r;if(t.pnl>0){w++;gp+=t.pnl;cur=0}else{gl-=t.pnl;cur++;ls=Math.max(ls,cur)}peak=Math.max(peak,net);dd=Math.max(dd,peak-net)}
   const n=T.length,avgR=n?net/n/CFG.ryzyko:null,sdR=n>1?Math.sqrt(Math.max(0,(s2-n*avgR*avgR)/(n-1))):null;
   const m={n,w,fees,wr:n?w/n:null,net,avgR,sdR,pf:gl?gp/gl:gp?Infinity:null,dd,ls,avgW:w?gp/w:null,avgL:n-w?gl/(n-w):null};
+  m.rr=m.avgW&&m.avgL?m.avgW/m.avgL:null;m.ret=net/CFG.kapital;m.ddp=dd/CFG.kapital;m.sharpe=sharpe(T);
   if(keepEq){const st=Math.max(1,Math.ceil(eq.length/200));m.eq=eq.filter((_,i)=>i%st===st-1||i===eq.length-1).map(v=>Math.round(v*10)/10)}
   return m;
 }
+// Sharpe roczny z dziennych wyników względem kapitału (dni bez transakcji liczą się jako 0)
+function sharpe(T){if(T.length<5)return null;const by=new Map();let a=Infinity,b=-Infinity;
+  for(const t of T){const te=t.te||t.t;by.set(wday(te),(by.get(wday(te))||0)+t.pnl);a=Math.min(a,t.t);b=Math.max(b,te)}
+  const days=Math.max(2,Math.round((b-a)/DAY)+1);let s=0,s2=0;for(const v of by.values()){const r=v/CFG.kapital;s+=r;s2+=r*r}
+  const mu=s/days,sd=Math.sqrt(Math.max(0,(s2-days*mu*mu)/(days-1)));return sd?mu/sd*Math.sqrt(365):null}
 // 95. percentyl najgorszego spadku przy losowej kolejności transakcji
 function bootDD(T,runs){runs=runs||500;if(T.length<10)return null;let s=12345;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
   const p=T.map(t=>t.pnl),d=[];for(let k=0;k<runs;k++){let net=0,pk=0,dd=0;for(let i=0;i<p.length;i++){net+=p[Math.floor(r()*p.length)];if(net>pk)pk=net;if(pk-net>dd)dd=pk-net}d.push(dd)}
@@ -404,7 +432,7 @@ function validate(m){
   if(m.n<30)return{ok:false,why:`za mało transakcji (${m.n} z 30)`};
   if(!(m.pf>1.1))return{ok:false,why:`brak przewagi (PF ${n2(m.pf)})`};
   if(m.oos.n<8)return{ok:false,why:`za mało transakcji w okresie kontrolnym (${m.oos.n})`};
-  if(!(m.oos.net>0))return{ok:false,why:'traci w ostatnich 4 miesiącach'};
+  if(!(m.oos.net>0))return{ok:false,why:'traci w okresie kontrolnym'};
   return{ok:true,why:`PF ${n2(m.pf)}, okres kontrolny +${Math.round(m.oos.net)} USDT`};
 }
 function evalStrat(T,from,to){const cut=from+(to-from)*2/3,m=metrics(T,true);m.oos=metrics(T.filter(t=>t.t>=cut));m.dd95=bootDD(T);m.val=validate(m);return m}
@@ -413,7 +441,8 @@ function backtestTF(K,ms,now){
   for(const[k]of STRATS)out[k]=evalStrat(runTrades(K,fn[k],WARM,last),K[WARM].t,K[last].t);
   out.from=K[WARM].t;out.to=K[last].t;return out;
 }
-function backtestSym(K1,now){const out={at:now};
+function backtestSym(K1,now,K15){const out={at:now};
+  if(K15&&K15.length>600)out['15m']=backtestTF(K15,15*60000,now);
   for(const[tf,ms]of[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]]){const need=ms/HOUR,K=need>1?agg(K1,ms,need):K1;if(K.length>300)out[tf]=backtestTF(K,ms,now)}
   return out}
 
@@ -450,7 +479,11 @@ function resolvePos(p,K,last,upto){
 }
 function unreal(p,P){const s=p.dir==='LONG'?1:-1;return s*p.qty*(P-p.e)-p.qty*(p.e+P)*CFG.taker}
 // ===== 05 Ryzyko: limity konta w chwili wejścia =====
-function riskCheck(c,pos){
+function ddNow(pos,upto,from){let eq=0,pk=0;
+  for(const p of pos.filter(p=>p.status==='closed'&&p.te<=upto&&p.te>=(from||0)).sort((a,b)=>a.te-b.te)){eq+=p.pnl;if(eq>pk)pk=eq}
+  return pk-eq}
+function riskCheck(c,pos,ddFrom){
+  const dd=ddNow(pos,c.et,ddFrom);if(CFG.maxDD&&dd>=CFG.maxDD/100*CFG.kapital)return`obsunięcie ${Math.round(dd)} USDT przekroczyło limit ${CFG.maxDD}% kapitału, handel wstrzymany`;
   const d=wday(c.et),open=pos.filter(p=>p.status==='open'),today=pos.filter(p=>wday(p.t)===d).length;
   const lost=pos.filter(p=>p.status==='closed'&&wday(p.te)===d&&p.te<=c.et).reduce((s,p)=>s+p.pnl,0);
   if(today>=CFG.maxTr)return`limit ${CFG.maxTr} transakcji dziennie`;
@@ -466,15 +499,16 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,ddNow,sharpe,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
 {
 const CORE=['BTCUSDT','ETHUSDT','SOLUSDT'];
-const TF=[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]],TFMS=Object.fromEntries(TF);
+const TFALL=[['15m',15*60000],['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]],TFMS=Object.fromEntries(TFALL);let TF=TFALL.slice(1);
+const tfSync=()=>{TF=TFALL.filter(([k])=>k!=='15m'||CFG.dt15)};
 const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES',FNG='https://api.alternative.me/fng/?limit=1';
-const LIM={'1H':1000,'4H':500};
+const LIM={'15m':1000,'1H':1000,'4H':500};
 const AG=[['scan','Skaner'],['anal','Analityk'],['sent','Sentyment'],['strat','Strateg'],['risk','Ryzyko'],['exec','Wykonawca'],['test','Tester'],['rev','Recenzent']];
 const st={},cache={},fcache={};
 const bt={res:{},cfg:null,sel:null,ro:null};
@@ -503,6 +537,7 @@ const CF=[
   ['ryzyko','Ryzyko na transakcję','USDT, strata ze stopu z kosztami',1,1000,1],
   ['maxTr','Transakcji dziennie','maksymalnie',1,20,1],
   ['maxStrata','Dzienny limit straty','USDT, po nim koniec dnia',1,10000,1],
+  ['maxDD','Limit obsunięcia','% kapitału od szczytu, po nim handel stoi',1,100,1],
   ['maxOpen','Otwartych pozycji naraz','maksymalnie',1,20,1],
   ['maxDir','Pozycji w jednym kierunku','LONG albo SHORT naraz',1,20,1],
   ['dzwignia','Maksymalna dźwignia','×',1,125,1],
@@ -515,28 +550,29 @@ const CF=[
   ['slipP','Poślizg','% ceny, na stronę',0,1,0.001],
   ['nScan','Par w skanie','razem z BTC, ETH i SOL',3,30,1],
   ['minVol','Minimalny obrót 24h','mln USDT',1,100000,1],
+  ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['btcFilter','Alty tylko zgodnie z BTC na 4h','Sentyment blokuje wejścia wbrew BTC',0,1,1,'b'],
   ['fngGuard','Połowa wielkości przy skrajnym Fear & Greed','od 80 dla longów, do 20 dla shortów',0,1,1,'b']];
 const cfgGet=k=>k==='takerP'?+(CFG.taker*100).toFixed(4):k==='slipP'?+(CFG.slip*100).toFixed(4):CFG[k];
 const cfgKey=()=>JSON.stringify(['ryzyko','maxTr','maxStrata','dzwignia','margin','minRR','maxHold','taker','slip'].map(k=>CFG[k]));
-function cfgApply(o){if(!o)return;for(const k in CFG_DEF)if(typeof o[k]==='number'&&isFinite(o[k]))CFG[k]=o[k]}
+function cfgApply(o){if(!o)return;for(const k in CFG_DEF)if(typeof o[k]==='number'&&isFinite(o[k]))CFG[k]=o[k];tfSync()}
 function cfgForm(){
   $('cfgform').innerHTML=CF.map(([k,l,h,mn,mx,stp,ty])=>ty==='b'?`<label class="ck" for="c-${k}"><input type="checkbox" id="c-${k}" ${CFG[k]?'checked':''}><span style="color:var(--ink);font-weight:600;font-size:14px">${l}<br><span>${h}</span></span></label>`:`<label for="c-${k}">${l}<span>${h}</span><input type="number" id="c-${k}" min="${mn}" max="${mx}" step="${stp}" value="${cfgGet(k)}" required inputmode="decimal"></label>`).join('');
 }
 async function cfgSave(e){
   e.preventDefault();const o={};
   for(const [k,l,,mn,mx,,ty] of CF){if(ty==='b'){o[k]=$('c-'+k).checked?1:0;continue}const v=parseFloat(String($('c-'+k).value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx){$('cfgmsg').textContent=`${l}: podaj liczbę od ${fmt(mn,mn<1?1:0)} do ${fmt(mx,0)}.`;$('c-'+k).focus();return}o[k]=v}
-  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan'])o[k]=Math.round(o[k]);delete o.takerP;delete o.slipP;
-  cfgApply(o);await cfgStore();$('cfgmsg').textContent='Zapisano. Agenci pracują już według nowych zasad.';
-  renderAll();
+  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan'])o[k]=Math.round(o[k]);const tfCh=o.dt15!==CFG.dt15;delete o.takerP;delete o.slipP;
+  cfgApply(o);await cfgStore();$('cfgmsg').textContent='Zapisano. Agenci pracują już według nowych zasad.'+(tfCh&&CFG.dt15?' Uruchom ponownie Testera, by sprawdził interwał 15m.':'');
+  if(tfCh)loadAll();else renderAll();
 }
 async function cfgStore(){const o={};for(const k in CFG_DEF)o[k]=CFG[k];const txt=JSON.stringify(o);
   try{localStorage.setItem('kr-cfg',txt)}catch(e){}try{await IO.write('zasady.json',txt)}catch(e){}}
 async function cfgLoad(){
   let o=null;try{const t=await IO.read('zasady.json');if(t)o=JSON.parse(t)}catch(e){}
   if(!o)try{o=JSON.parse(localStorage.getItem('kr-cfg')||'null')}catch(e){}
-  cfgApply(o);
+  cfgApply(o);tfSync();
 }
 
 // ===== wejście/wyjście: komputer (aplikacja Claude) albo telefon (PWA) =====
@@ -598,9 +634,9 @@ async function loadFng(){
   try{const j=JSON.parse(await IO.get(FNG)),d=j&&j.data&&j.data[0],v=d?+d.value:NaN;if(isFinite(v))fng={v,at:Date.now()}}catch(e){}
 }
 async function loadSym(row){
-  const s=row.s,[k1,k4,F0]=await Promise.all([candles(s,'1H'),candles(s,'4H'),fundingCached(s).catch(()=>[])]);
+  const s=row.s,[k1,k4,F0,k15]=await Promise.all([candles(s,'1H'),candles(s,'4H'),fundingCached(s).catch(()=>[]),CFG.dt15?candles(s,'15m').catch(()=>[]):[]]);
   if(k1.length<100)throw new Error('za mało świec');
-  const now=Date.now(),src={'1h':k1,'2h':agg(k1,2*HOUR,2),'4h':k4},tfs={};
+  const now=Date.now(),src={'15m':k15,'1h':k1,'2h':agg(k1,2*HOUR,2),'4h':k4},tfs={};
   TF.forEach(([k,ms])=>{if(src[k].length>60){const a=analyzeTF(src[k],now,ms);a.K=src[k];a.ms=ms;a.lv=levelSig(a.I,a.last);tfs[k]=a}});
   const price=row.p>0?row.p:k1[k1.length-1].c,fr=isFinite(row.fr)?row.fr:(F0.length?F0[F0.length-1].r:null);
   const F=F0.slice();if(fr!=null)F.push({t:now,r:fr});
@@ -699,7 +735,7 @@ function gate(c,btcV){
   if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){add(4,'no','cena przy otwarciu była już za stopem albo celem');return done()}
   const rr=Math.abs(sg.target-e)/Math.abs(e-sg.stop);
   if(rr<CFG.minRR-1e-9){add(4,'no',`R:R przy wejściu ${fmt(rr,2)} poniżej ${fmt(CFG.minRR,1)}`);return done()}
-  const lim=riskCheck({sym:c.sym,dir:c.dir,et:c.et},EX.pos);if(lim){add(4,'no',lim);return done()}
+  const lim=riskCheck({sym:c.sym,dir:c.dir,et:c.et},EX.pos,EX.ddFrom);if(lim){add(4,'no',lim);return done()}
   const qty=sizeQty(s,e,sg.stop,mult),fees=qty*((e+sg.target)*CFG.taker+(e+sg.stop)*CFG.slip),risk=CFG.ryzyko*mult;
   if(fees>CFG.maxFee/100*risk){add(4,'no',`koszty ${fmt(100*fees/risk,0)}% ryzyka (limit ${CFG.maxFee}%)`);return done()}
   const P=plan(c.dir,c.op,sg.stop,sg.target);if(P&&!P.liqOk){add(4,'no','likwidacja za blisko stopu');return done()}
@@ -716,7 +752,7 @@ function review(){
     if(r.suspend&&!D.susp[k]){D.susp[k]={at:now,avg:r.avg,exp:r.exp,n:r.n};newSusp.push(`${base(sym)} ${tf} ${SN[s]} wstrzymana: ${r.n} transakcji, średnio ${sgn(r.avg,2)} R zamiast ${sgn(r.exp,2)} R.`)}}
   for(const k in D.susp){const [sym,tf,s]=k.split('|'),x=D.susp[k];f.push({lvl:'act',k,txt:`${base(sym)} ${tf} ${SN[s]} wstrzymana ${dt(x.at)}: na żywo średnio ${sgn(x.avg,2)} R przy ${x.n} transakcjach, test oczekiwał ${sgn(x.exp,2)} R.`})}
   const ages=Object.values(bt.res).map(r=>r.at).filter(Boolean),tested=Object.keys(bt.res).length;
-  if(!tested)f.push({lvl:'act',txt:'Tester nie sprawdził jeszcze żadnej pary, więc Strateg nie przepuści transakcji. Uruchom test w zakładce Test.'});
+  if(!tested)f.push({lvl:'act',txt:CFG.needVal?'Tester nie sprawdził jeszcze żadnej pary, więc Strateg nie przepuści transakcji. Uruchom test w zakładce Test.':'Tester nie sprawdził jeszcze żadnej pary. Strateg przepuszcza sygnały bez dowodu, że strategia działa. Uruchom test w zakładce Test.'});
   else{const old=Math.min(...ages);if(now-old>7*DAY)f.push({lvl:'warn',txt:`Najstarszy test ma ${Math.floor((now-old)/DAY)} dni. Uruchom test ponownie, by strategie były oceniane na świeżych danych.`});
     const miss=scan?scan.pick.filter(r=>!bt.res[r.s]).length:0;if(miss)f.push({lvl:'warn',txt:`${miss} par ze skanu nie ma testu historii, więc nie mogą grać.`});
     if(bt.cfg&&bt.cfg!==cfgKey())f.push({lvl:'warn',txt:'Test liczono przy innym ryzyku albo kosztach niż obecne. Uruchom go ponownie.'})}
@@ -726,6 +762,17 @@ function review(){
   const wk=D.dec.filter(x=>x.t>now-7*DAY&&!x.ok),blk={};wk.forEach(x=>{const s=x.steps.find(s=>s.s==='no');if(s)blk[s.a]=(blk[s.a]||0)+1});
   const top=Object.entries(blk).sort((a,b)=>b[1]-a[1])[0];
   if(top)f.push({lvl:'ok',txt:`W 7 dni zespół odrzucił ${wk.length} sygnałów, najczęściej ${AG[top[0]][1]} (${top[1]}×).`});
+  // obsunięcie i propozycje poprawek (zatwierdzane przez użytkownika)
+  const ddv=ddNow(D.pos,now,D.ddFrom),ddl=CFG.maxDD/100*CFG.kapital;team.dd=ddv;
+  if(CFG.maxDD&&ddv>=ddl){f.unshift({lvl:'act',resume:1,txt:`Ryzyko wstrzymało handel: obsunięcie ${fmt(ddv,0)} USDT przekroczyło limit ${CFG.maxDD}% kapitału (${fmt(ddl,0)} USDT). Sprawdź wyniki i zdecyduj, czy wznowić.`});
+    if(!D.ddNote){D.ddNote=1;newSusp.push(`handel wstrzymany po obsunięciu ${fmt(ddv,0)} USDT.`)}}else D.ddNote=0;
+  if(CFG.maxDD&&ddv>=0.5*ddl&&ddv<ddl&&CFG.ryzyko>=2)f.push({lvl:'imp',ap:{ryzyko:Math.max(1,Math.round(CFG.ryzyko/2))},txt:`Obsunięcie ${fmt(ddv,0)} USDT to ponad połowa limitu. Propozycja: zmniejsz ryzyko na transakcję z ${fmt(CFG.ryzyko,0)} do ${fmt(Math.max(1,Math.round(CFG.ryzyko/2)),0)} USDT, aż kapitał wróci do szczytu.`});
+  const c15=closed.filter(p=>p.tf==='15m'),cOth=closed.filter(p=>p.tf!=='15m'),avgOf=a=>a.reduce((s,p)=>s+p.pnl,0)/a.length/CFG.ryzyko;
+  if(CFG.dt15&&c15.length>=10&&avgOf(c15)<0&&(!cOth.length||avgOf(cOth)>avgOf(c15)))f.push({lvl:'imp',ap:{dt15:0},txt:`Na 15m zespół traci: ${c15.length} transakcji, średnio ${sgn(avgOf(c15),2)} R${cOth.length?` (wyższe interwały ${sgn(avgOf(cOth),2)} R)`:''}. Propozycja: wyłącz 15m.`});
+  if(CFG.dt15&&tested){const t15=Object.values(bt.res).map(r=>r['15m']).filter(Boolean),ok15=t15.reduce((n,r)=>n+STRATS.filter(([k])=>r[k]&&r[k].val&&r[k].val.ok).length,0);
+    if(t15.length>=3&&!ok15)f.push({lvl:'imp',ap:{dt15:0},txt:`Żadna strategia na 15m nie przeszła walidacji na ${t15.length} parach. Koszty przy krótkich stopach zjadają przewagę. Propozycja: wyłącz 15m, Tester będzie też dwa razy szybszy.`})}
+  if(!CFG.needVal)f.push({lvl:'imp',ap:{needVal:1},txt:'Strateg przepuszcza strategie bez dowodu z Testera. Propozycja: dopuszczaj tylko sprawdzone.'});
+  if(CFG.minRR<2&&closed.length>=15){const wr=closed.filter(p=>p.pnl>0).length/closed.length;if(wr<0.45)f.push({lvl:'imp',ap:{minRR:2},txt:`Trafiasz ${fmt(100*wr,0)}% transakcji, a minimalne R:R to ${fmt(CFG.minRR,1)}. Przy takim odsetku trafień R:R poniżej 2 daje małą przewagę. Propozycja: minimalne R:R 2.`})}
   if(!f.length)f.push({lvl:'ok',txt:'Brak uwag. Za mało transakcji na żywo, by ocenić strategie.'});
   team.rev=f;return{newSusp};
 }
@@ -750,7 +797,7 @@ function agentState(){
     {s:loaded.length?'ok':'',big:`${dirs.LONG} ↑ · ${dirs.SHORT} ↓`,tx:`${dirs.CZEKAJ} czeka · ${team.sigN||0} sygnałów w 7 dni`},
     {s:crowded||blk(2)?'warn':'ok',big:fng?`F&G ${fng.v}`:'F&G –',tx:`${fngTxt} · BTC 4h ${team.btcV||'–'} · przegrzane ${crowded} par`},
     {s:okN?'ok':'bad',big:`${okN} z ${combos.length}`,tx:combos.length?`kombinacji dopuszczonych do gry${susp?` · ${susp} wstrzymane`:''}`:'Tester nie sprawdził jeszcze par'},
-    {s:realized<=-CFG.maxStrata||trToday>=CFG.maxTr?'bad':blk(4)?'warn':'ok',big:`${trToday}/${CFG.maxTr}`,tx:`transakcji dziś · wynik dnia ${sgn(realized,2)} z limitu −${fmt(CFG.maxStrata,0)} · zablokował ${blk(4)}×`},
+    {s:(team.dd||0)>=CFG.maxDD/100*CFG.kapital||realized<=-CFG.maxStrata||trToday>=CFG.maxTr?'bad':blk(4)?'warn':'ok',big:`${trToday}/${CFG.maxTr}`,tx:`transakcji dziś · wynik dnia ${sgn(realized,2)} z limitu −${fmt(CFG.maxStrata,0)} · obsunięcie ${fmt(team.dd||0,0)}/${fmt(CFG.maxDD/100*CFG.kapital,0)} · zablokował ${blk(4)}×`},
     {s:open.length?'ok':'',big:`${open.length} otw.`,tx:`${closed.length} zamkniętych od ${dt(D.start)}`},
     {s:age==null?'bad':age>7?'warn':'ok',big:age==null?'brak':`${Object.keys(bt.res).length} par`,tx:age==null?'uruchom test w zakładce Test':`najstarszy test sprzed ${age} dni`},
     {s:acts?'bad':(team.rev||[]).some(x=>x.lvl==='warn')?'warn':'ok',big:acts?`${acts} do zrobienia`:'OK',tx:susp?`${susp} kombinacji wstrzymanych`:'pilnuje wyników na żywo'}];
@@ -761,19 +808,33 @@ function renderTeam(){
   const net=closed.reduce((s,p)=>s+p.pnl,0),ur=open.reduce((s,p)=>{const d=st[p.sym];return s+(d&&d.price?unreal(p,d.price):0)},0),today=wday(now),dn=closed.filter(p=>wday(p.te)===today).reduce((s,p)=>s+p.pnl,0),w=closed.filter(p=>p.pnl>0).length;
   const k=(l,v,c)=>`<div><span class="note">${l}</span><b class="${c||''}">${v}</b></div>`;
   $('kpi').innerHTML=k('Kapitał symulacji',`${fmt(CFG.kapital+net,2)} <small>USDT</small>`)+k('Wynik dziś',sgn(dn,2),dn>0?'pos':dn<0?'neg':'')+k('Od startu',sgn(net,2),net>0?'pos':net<0?'neg':'')+k('Otwarte',`${open.length} <small>${open.length?sgn(ur,2)+' USDT':''}</small>`)+k('Trafione',closed.length?`${fmt(100*w/closed.length,0)}% <small>z ${closed.length}</small>`:'–');
+  const ddv=team.dd||0,ddl=CFG.maxDD/100*CFG.kapital,halt=CFG.maxDD&&ddv>=ddl,tested=Object.keys(bt.res).length>0,dayStop=closed.filter(p=>wday(p.te)===today).reduce((s,p)=>s+p.pnl,0)<=-CFG.maxStrata;
+  const status=halt?['WSTRZYMANY','neg']:!tested?['CZEKA NA TEST','wrn']:dayStop?['LIMIT DNIA','wrn']:busy?['ANALIZUJE','pos']:['DZIAŁA','pos'];
+  $('deskst').innerHTML=`<dt>RYNKI</dt><dd>${scan?'LIVE · Bitget':'–'}</dd><dt>PARY</dt><dd>${scan?scan.pick.length:'–'}</dd><dt>INTERWAŁY</dt><dd>${TF.map(t=>t[0]).join(' ')}</dd><dt>AGENCI</dt><dd>8</dd><dt>TRYB</dt><dd>PAPER</dd><dt>STATUS</dt><dd class="${status[1]}">${status[0]}</dd>`;
+  const ws=[['Skan',!!scan],['Analiza',Object.values(st).some(d=>d.comb)],['Plan',D.dec.length>0],['Wykonanie',D.pos.length>0],['Test',tested],['Recenzja',closed.length>0],['Poprawa',(team.rev||[]).some(x=>x.lvl==='imp')||Object.keys(D.susp).length>0]];
+  $('wf').innerHTML=ws.map(([n,on])=>`<li class="${n==='Wykonanie'&&halt?'bad':on?'on':''}">${n}</li>`).join('');
+  $('rules').innerHTML=`<li class="${tested||!CFG.needVal?'':'no'}">setup sprawdzony przez Testera</li><li>R:R ≥ 1:${fmt(CFG.minRR,1)}</li><li class="${halt?'no':''}">w limicie obsunięcia: ${fmt(ddv,0)} z ${fmt(ddl,0)} USDT</li><li class="${dayStop?'no':''}">dziennie maks. ${CFG.maxTr} transakcje i −${fmt(CFG.maxStrata,0)} USDT</li>`;
   $('team').innerHTML=agentState().map((a,i)=>`<div class="ag ${a.s}"><span class="no">0${i+1}</span><span class="nm"><i></i>${AG[i][1]}</span><span class="big">${a.big}</span><span class="tx">${esc(a.tx)}</span></div>`).join('');
   const allD=D.dec.slice().reverse().filter(x=>!$('onlyok').checked||x.ok),decs=allD.slice(0,decN);$('decmore').hidden=allD.length<=decN;
   $('decs').innerHTML=decs.length?decs.map(x=>{const blk=x.steps.find(s=>s.s==='no'),warn=x.steps.some(s=>s.s==='warn');
     return`<details class="dec"><summary><span class="tm">${dt(x.t)}</span><span class="wh"><b class="${x.dir}">${x.dir}</b> <b>${esc(base(x.sym))}</b> ${x.tf} <span>· ${SN[x.k]}${blk?` · ${esc(AG[blk.a][1])}: ${esc(blk.m)}`:''}</span></span><span class="stamp ${x.ok?'pos':'neg'}">${x.ok?(warn?'WYKONANA !':'WYKONANA'):'ODRZUCONA'}</span></summary>
     <ul class="steps">${x.steps.map(s=>`<li class="${s.s==='skip'?'skip':''}">${stepIcon(s.s)}<b>${AG[s.a][1]}</b><span>${esc(s.m)}</span></li>`).join('')}</ul></details>`}).join(''):$('onlyok').checked&&D.dec.length?'<p class="note">Żadna decyzja nie przeszła jeszcze wszystkich agentów.</p>':`<p class="note">Jeszcze brak decyzji. Zespół ocenia sygnały na świecach zamkniętych po ${dt(D.start)}. ${Object.keys(bt.res).length?'Na 1h pierwsze mogą pojawić się w ciągu godzin, na 4h w ciągu dni.':'Najpierw uruchom Testera w zakładce Test, inaczej Strateg odrzuci każdy sygnał.'}</p>`;
-  $('rev').innerHTML=(team.rev||[]).map(x=>`<li class="${x.lvl}">${esc(x.txt)}${x.k?` <button class="ghost" data-us="${esc(x.k)}" style="min-height:36px;padding:0 10px;font-size:13px">Przywróć</button>`:''}</li>`).join('');
+  const sb='class="ghost" style="min-height:36px;padding:0 10px;font-size:13px"';
+  $('rev').innerHTML=(team.rev||[]).map((x,i)=>`<li class="${x.lvl}">${x.lvl==='imp'?'<b>Poprawka:</b> ':''}${esc(x.txt)}${x.k?` <button ${sb} data-us="${esc(x.k)}">Przywróć</button>`:''}${x.ap?` <button ${sb} data-ap="${i}">Zastosuj</button>`:''}${x.resume?` <button ${sb} data-rs="1">Wznów handel</button>`:''}</li>`).join('');
   $('rev').querySelectorAll('[data-us]').forEach(b=>b.onclick=async()=>{delete EX.susp[b.dataset.us];review();await exSave();renderTeam()});
+  $('rev').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const x=team.rev[+b.dataset.ap];if(!x||!x.ap)return;const ch=x.ap.dt15!==undefined&&x.ap.dt15!==CFG.dt15;cfgApply(Object.assign({},CFG,x.ap));cfgForm();await cfgStore();review();if(ch)loadAll();else renderAll()});
+  $('rev').querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{EX.ddFrom=Date.now();EX.ddNote=0;review();await exSave();renderAll()});
   const row=p=>{const d=st[p.sym],dd2=d?d.d:dec(p.e),u=d&&d.price&&p.status==='open'?unreal(p,d.price):p.pnl;
-    return`<tr><td>${esc(base(p.sym))} ${p.tf}</td><td class="${p.dir}">${p.dir}</td><td>${SN[p.k]}</td><td>${dt(p.t)}</td><td>${fmt(p.e,dd2)}</td><td>${fmt(p.stop,dd2)}</td><td>${fmt(p.target,dd2)}</td><td>${p.status==='open'?(d&&d.price?fmt(d.price,dd2):'–'):esc(p.why)+' '+dt(p.te)}</td><td class="${u>0?'pos':u<0?'neg':''}">${sgn(u,2)}</td></tr>`};
+    return`<tr class="click${selPos===p.id?' sel':''}" tabindex="0" data-pid="${esc(p.id)}"><td>${esc(base(p.sym))} ${p.tf}</td><td class="${p.dir}">${p.dir}</td><td>${SN[p.k]}</td><td>${dt(p.t)}</td><td>${fmt(p.e,dd2)}</td><td>${fmt(p.stop,dd2)}</td><td>${fmt(p.target,dd2)}</td><td>${p.status==='open'?(d&&d.price?fmt(d.price,dd2):'–'):esc(p.why)+' '+dt(p.te)}</td><td class="${u>0?'pos':u<0?'neg':''}">${sgn(u,2)}</td></tr>`};
   const head=l=>`<div class="scroll"><table class="stack"><thead><tr><th>Para</th><th>Kierunek</th><th>Strategia</th><th>Wejście</th><th>Cena</th><th>Stop</th><th>Cel</th><th>${l}</th><th>Wynik USDT</th></tr></thead><tbody>`;
   $('openp').innerHTML=open.length?head('Teraz')+open.map(row).join('')+'</tbody></table></div>':'<p class="note">Brak otwartych pozycji.</p>';
   const cl=closed.slice().reverse().slice(0,30);
   $('closedp').innerHTML=cl.length?head('Wyjście')+cl.map(row).join('')+'</tbody></table></div>':'<p class="note">Jeszcze nic nie zamknięto.</p>';
+  [$('openp'),$('closedp')].forEach(el=>el.querySelectorAll('tr[data-pid]').forEach(r=>{const go=()=>{selPos=r.dataset.pid;renderTeam()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}));
+  let sp=D.pos.find(p=>p.id===selPos);if(!sp){sp=open[open.length-1]||closed[closed.length-1]||null;selPos=sp&&sp.id}
+  const tsvg=$('trf').querySelector('svg');trRO&&trRO.disconnect();trRO=new ResizeObserver(()=>tradeChart(tsvg,sp));trRO.observe(tsvg);
+  $('trinfo').innerHTML=sp?(()=>{const d=st[sp.sym],dd2=d?d.d:dec(sp.e),u=sp.status==='open'?(d&&d.price?unreal(sp,d.price):null):sp.pnl,risk=CFG.ryzyko*(sp.mult||1);
+    return`<div class="pl" style="grid-template-columns:auto auto"><span>Para</span><b>${esc(base(sp.sym))} ${sp.tf}</b><span>Setup</span><b class="${sp.dir}">${sp.dir}</b><span>Strategia</span><b>${SN[sp.k]}</b><span>R:R</span><b>1:${fmt(Math.abs(sp.target-sp.e)/Math.abs(sp.e-sp.stop),1)}</b><span>Ryzyko</span><b>${fmt(risk,0)} USDT · ${fmt(100*risk/CFG.kapital,1)}%</b><span>${sp.status==='open'?'Teraz':'Wynik'}</span><b class="${u>0?'pos':u<0?'neg':''}">${u==null?'–':sgn(u,2)+' USDT · '+sgn(u/risk,2)+' R'}</b><span>Wyjście</span><b>${sp.status==='open'?'otwarta':esc(sp.why)}</b></div>`})():'<p class="note">Kliknij pozycję w tabeli, aby zobaczyć ją na wykresie.</p>';
   $('xreset').innerHTML=EX.confirm?`<button id="xyes" style="background:var(--dn);border-color:var(--dn)">Tak, usuń symulację</button> <button id="xno" class="ghost">Anuluj</button>`:`<button id="xr" class="ghost">Zacznij symulację od nowa</button>`;
   if($('xr'))$('xr').onclick=()=>{EX.confirm=true;renderTeam();$('xno').focus()};
   if($('xno'))$('xno').onclick=()=>{EX.confirm=false;renderTeam()};
@@ -781,7 +842,7 @@ function renderTeam(){
   if(!$('xmsg').textContent||saveErr)$('xmsg').textContent=saveErr||IO.where;
   const svg=$('eqx').querySelector('svg');teamRO&&teamRO.disconnect();teamRO=new ResizeObserver(()=>eqChart(svg,[0].concat(closed.reduce((a,p)=>(a.push((a.length?a[a.length-1]:0)+p.pnl),a),[])),'zamknięta transakcja'));teamRO.observe(svg);
 }
-let teamRO=null,mktRO=null,decN=15;
+let teamRO=null,mktRO=null,trRO=null,decN=15,selPos=null;
 async function exportCSV(){
   const n=x=>x==null?'':String(Math.round(x*1e6)/1e6).replace('.',',');
   const P=['Para;Interwał;Strategia;Kierunek;Wejście;Cena wejścia;Stop;Cel;Ilość;Status;Wyjście;Cena wyjścia;Wynik USDT;Koszty USDT'].concat(EX.pos.map(p=>[p.sym,p.tf,SN[p.k],p.dir,dt(p.t),n(p.e),n(p.stop),n(p.target),n(p.qty),p.status==='open'?'otwarta':p.why,p.te?dt(p.te):'',n(p.x),n(p.pnl),n(p.fee)].join(';'))).join('\n');
@@ -837,7 +898,7 @@ function card(d){
   return`<article class="card">
   <div class="top"><span class="sym">${esc(base(d.s))}</span><span class="px">${fmt(d.price,d.d)}</span></div>
   <div class="meta"><span>24h <b style="color:${d.ch>=0?'var(--up)':'var(--dn)'}">${d.ch!=null?pct(d.ch):'–'}</b></span>${d.fr!=null?`<span>Funding <b>${fmt(d.fr*100,4)}%</b>${d.cw?` · ${fmt(d.cw.pct*100,0)}. percentyl 30 dni`:''}</span>`:''}${d.err?'<span class="err">ostatnie odświeżenie nieudane</span>':''}</div>
-  <div class="vd"><span class="word ${c.v}">${c.v}</span><div><div class="meter"><i style="left:${c.score>=0?50:50-w}%;width:${w}%;background:${col(c.v)}"></i></div><div class="vdi" style="margin-top:6px">Wynik ${c.score>0?'+':''}${c.score} · zgodność ${c.agree}/3${note?' · '+esc(note):''}</div></div></div>
+  <div class="vd"><span class="word ${c.v}">${c.v}</span><div><div class="meter"><i style="left:${c.score>=0?50:50-w}%;width:${w}%;background:${col(c.v)}"></i></div><div class="vdi" style="margin-top:6px">Wynik ${c.score>0?'+':''}${c.score} · zgodność ${c.agree}/${Object.keys(d.tfs).length}${note?' · '+esc(note):''}</div></div></div>
   <div class="tfs">${rows}</div>
   <div class="fig"><svg id="f-chart" role="img" aria-label="Wykres świec ${esc(d.s)} ${sel}"></svg></div>
   <div><h3>Setup od poziomów (${sel})</h3>${setup}</div>${zones}
@@ -866,6 +927,28 @@ function chart(svg,d){
   o+=`<text x="6" y="14" font-size="11" fill="${mut}">${sel} · EMA20 ― EMA50 ― · strefy · ○ wejścia symulacji</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
 }
+function tradeChart(svg,p){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const mut=cssv('--mut');
+  const msg=t=>{svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${mut}">${t}</text>`};
+  if(!p)return msg('Wykres pojawi się po pierwszej transakcji');
+  const a=st[p.sym]&&st[p.sym].tfs&&st[p.sym].tfs[p.tf];if(!a)return msg('Brak świec tej pary w bieżącym skanie');
+  const K=a.K,j0=idxT(K,p.t);if(j0<0)return msg('Świece tej transakcji są już poza pobranym zakresem');
+  let j1=p.status==='open'?a.last:K.findIndex(k=>k.t+p.ms>=p.te);if(j1<0)j1=a.last;
+  const n=Math.max(20,Math.min(120,Math.floor(W/7))),post=Math.min(8,a.last-j1),span=j1-j0+1,pre=Math.max(5,n-span-post),from=Math.max(0,j0-pre),to=Math.min(a.last,j1+post),S=K.slice(from,to+1);
+  const pd=st[p.sym].d,vals=S.flatMap(k=>[k.h,k.l]).concat([p.stop,p.target,p.e]);let hi=Math.max(...vals),lo=Math.min(...vals);const pad=(hi-lo)*.06;hi+=pad;lo-=pad;
+  const R=W<420?6:64,cw=(W-R-8)/S.length,y=v=>8+(H-24)*(hi-v)/((hi-lo)||1),X=i=>4+(i-from)*cw+cw/2;
+  const up=cssv('--up'),dn=cssv('--dn'),ink=cssv('--ink');let o='';
+  o+=`<rect x="${X(j0)-cw/2}" y="0" width="${Math.max(cw,X(j1)-X(j0)+cw)}" height="${H-16}" fill="${ink}" opacity=".05"/>`;
+  S.forEach((k,i)=>{const cx=4+i*cw+cw/2,cc=k.c>=k.o?up:dn,b1=y(Math.max(k.o,k.c)),b2=y(Math.min(k.o,k.c));
+    o+=`<line x1="${cx}" x2="${cx}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${cc}"/><rect x="${cx-cw*.35}" y="${b1}" width="${cw*.7}" height="${Math.max(1,b2-b1)}" fill="${cc}"/>`});
+  const hl=(v,c,l,below)=>{o+=`<line x1="4" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="6 4"/>`;if(R>20)o+=`<text x="${W-R+4}" y="${y(v)+4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`;else o+=`<text x="6" y="${y(v)+(below?13:-4)}" font-size="11" font-weight="700" fill="${c}">${l}</text>`};
+  const L=p.dir==='LONG',bg=cssv('--bg');hl(p.stop,dn,'STOP',L);hl(p.target,up,'CEL',!L);o+=`<line x1="4" x2="${W-R}" y1="${y(p.e)}" y2="${y(p.e)}" stroke="${mut}" stroke-dasharray="3 4"/>`;
+  const mk=(i,v,l,c,above)=>{const cx=X(i),cy=y(v),tw=l.length*6.6,anc=cx+tw/2>W-R-2?'end':cx-tw/2<4?'start':'middle',tx=anc==='end'?Math.min(cx+6,W-R-2):anc==='start'?Math.max(cx-6,4):cx,ty=above?(cy<24?cy+20:cy-11):(cy>H-40?cy-11:cy+20);
+    o+=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="${bg}" stroke="${c}" stroke-width="2.5"/><text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="11" font-weight="800" fill="${c}" stroke="${bg}" stroke-width="4" paint-order="stroke">${l}</text>`};
+  mk(j0,p.e,'WEJŚCIE',ink,!L);if(p.status==='closed')mk(j1,p.x,'WYJŚCIE · '+p.why,p.pnl>=0?up:dn,p.why==='cel'?L:!L);
+  o+=`<text x="6" y="${H-3}" font-size="11" fill="${mut}">${esc(base(p.sym))} ${p.tf} · ${dt(S[0].t)} – ${dt(S[S.length-1].t)}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
+}
 function eqChart(svg,e,lbl){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
   if(!e||e.length<2){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${cssv('--mut')}">Krzywa pojawi się po pierwszych transakcjach</text>`;return}
@@ -883,10 +966,15 @@ async function year1h(sym,prog){
   for(let p=0;p<46;p++){const d=await getJSON(`history-candles?symbol=${sym}&${PT}&granularity=1H&endTime=${end}&limit=200`);prog();if(!d||!d.length)break;const k=toK(d);if(!k.length||k[0].t>=end)break;all=k.concat(all);end=k[0].t;if(all.length>=8800)break}
   return mergeK([],all);
 }
+async function days15(sym,prog){
+  let end=Date.now(),all=[];
+  for(let p=0;p<45;p++){const d=await getJSON(`history-candles?symbol=${sym}&${PT}&granularity=15m&endTime=${end}&limit=200`);prog();if(!d||!d.length)break;const k=toK(d);if(!k.length||k[0].t>=end)break;all=k.concat(all);end=k[0].t;if(all.length>=8700)break}
+  return mergeK([],all);
+}
 function btWorker(jobs,now,onDone){
   const src=$('engine').textContent+`
 onmessage=e=>{const{cfg,jobs,now}=e.data;Object.assign(CFG,cfg);const res={};
-  for(const j of jobs){res[j.s]=backtestSym(j.K1,now);postMessage({p:j.s})}
+  for(const j of jobs){res[j.s]=backtestSym(j.K1,now,j.K15);postMessage({p:j.s})}
   postMessage({res})}`;
   return new Promise((ok,bad)=>{
     let w;try{w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){bad(e);return}
@@ -898,16 +986,16 @@ onmessage=e=>{const{cfg,jobs,now}=e.data;Object.assign(CFG,cfg);const res={};
 function btProg(p,txt){$('btp').hidden=p==null;$('btp').firstChild.style.width=(p||0)+'%';$('btst').textContent=txt||''}
 async function runBT(){
   if(btBusy||!scan)return;btBusy=true;$('btrun').disabled=true;
-  const syms=scan.pick.map(r=>r.s);let done=0;const tot=syms.length*46;
+  const syms=scan.pick.map(r=>r.s);let done=0;const tot=syms.length*(CFG.dt15?91:46);
   const prog=()=>{done++;const p=Math.min(85,Math.round(85*done/tot));btProg(p,`Pobieram historię ${syms.length} par… ${p}%`)};
   btProg(0,'Pobieram historię…');
   try{
-    const got=await pool(syms,3,async s=>({s,K1:await year1h(s,prog)}));
+    const got=await pool(syms,3,async s=>({s,K1:await year1h(s,prog),K15:CFG.dt15?await days15(s,prog).catch(()=>[]):null}));
     const jobs=got.filter(g=>g.ok&&g.v.K1.length>2000).map(g=>g.v),now=Date.now();let calc=0;
     btProg(86,'Liczę symulację…');
     let res;
     try{res=await btWorker(jobs,now,()=>{calc++;btProg(86+Math.round(14*calc/jobs.length),`Liczę symulację… ${calc}/${jobs.length}`)})}
-    catch(e){await sleep(30);res={};for(const j of jobs)res[j.s]=backtestSym(j.K1,now)}
+    catch(e){await sleep(30);res={};for(const j of jobs)res[j.s]=backtestSym(j.K1,now,j.K15)}
     Object.assign(bt.res,res);bt.cfg=cfgKey();if(!bt.sel)bt.sel={s:'BTCUSDT',tf:'4h',k:'lvlT'};
     btStore();btProg(null,`Przetestowano ${jobs.length} par${jobs.length<syms.length?`, ${syms.length-jobs.length} bez wystarczającej historii`:''}.`);
     runTeam();renderAll();
@@ -922,7 +1010,7 @@ async function btLoad(){let o=null;try{const t=await IO.read('tester.json');if(t
   if(!o)try{o=JSON.parse(localStorage.getItem('kr-bt2')||'null')}catch(e){}
   if(o&&o.res){bt.res=o.res;bt.cfg=o.cfg||null}}
 function renderBT(){
-  $('btrun').textContent=scan?`Testuj ${scan.pick.length} par ze skanera (ok. ${Math.max(1,Math.round(scan.pick.length*0.15))} min)`:'Testuj pary ze skanera';
+  $('btrun').textContent=scan?`Testuj ${scan.pick.length} par ze skanera (ok. ${Math.max(1,Math.round(scan.pick.length*(CFG.dt15?0.3:0.15)))} min)`:'Testuj pary ze skanera';
   const all=[];for(const s in bt.res)for(const[tf]of TF)if(bt.res[s][tf])for(const[k,n]of STRATS){const m=bt.res[s][tf][k];if(m)all.push({s,tf,k,n,m})}
   const out=$('btout');if(!all.length){out.innerHTML='<p class="note">Brak wyników. Uruchom test, żeby Strateg wiedział, które kombinacje mają przewagę.</p>';return}
   all.sort((a,b)=>(b.m.val.ok-a.m.val.ok)||((b.m.pf||0)-(a.m.pf||0)));
@@ -930,12 +1018,15 @@ function renderBT(){
   if(!bt.sel||!btOf(bt.sel.s,bt.sel.tf,bt.sel.k))bt.sel={s:all[0].s,tf:all[0].tf,k:all[0].k};
   out.innerHTML=`<p class="sum"><b>${okN} z ${all.length}</b> kombinacji para, interwał i strategia przeszło walidację i może grać. Test z ${new Date(Math.min(...ages)).toLocaleDateString('pl-PL')}${ages.length>1?` – ${new Date(Math.max(...ages)).toLocaleDateString('pl-PL')}`:''}.</p>
   ${bt.cfg&&bt.cfg!==cfgKey()?'<p class="warn">Wyniki liczono przy innym ryzyku albo kosztach niż obecne. Uruchom test ponownie.</p>':''}
-  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
-    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>Traf.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
+    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
   <div><div class="fig" id="eqf"><svg role="img" aria-label="Krzywa kapitału z testu"></svg></div><div id="eqs"></div></div></div>`;
   out.querySelectorAll('#btt tr.click').forEach(r=>{const go=()=>{bt.sel={s:r.dataset.s,tf:r.dataset.t,k:r.dataset.k};renderBT()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   const m=btOf(bt.sel.s,bt.sel.tf,bt.sel.k),s=bt.sel;
-  $('eqs').innerHTML=`<h4 style="margin-top:12px">${esc(base(s.s))} · ${s.tf} · ${SN[s.k]}</h4><div class="pl">
+  const bc=(l,v,c)=>`<div><span>${l}</span><b class="${c||''}">${v}</b></div>`;
+  $('eqs').innerHTML=`<h4 style="margin-top:12px">${esc(base(s.s))} · ${s.tf} · ${SN[s.k]}</h4>
+   <div class="bcards">${bc('Transakcje',m.n)}${bc('Trafione',m.wr==null?'–':fmt(100*m.wr,1)+'%')}${bc('R:R zysk/strata',m.rr==null?'–':'1:'+fmt(m.rr,2))}${bc('Zwrot',m.ret==null?'–':(m.ret>=0?'+':'')+fmt(100*m.ret,1)+'%',m.ret>=0?'pos':'neg')}${bc('Maks. spadek',m.ddp==null?'–':'−'+fmt(100*m.ddp,1)+'%')}${bc('Sharpe',m.sharpe==null?'–':n2(m.sharpe))}</div>
+   <p class="note" style="font-size:13px">Zwrot i spadek względem kapitału ${fmt(CFG.kapital,0)} USDT, z opłatami i poślizgiem. Sharpe roczny z wyników dziennych. ${m.sharpe===undefined?'Ten wynik pochodzi ze starszej wersji Testera: uruchom test ponownie, by zobaczyć wszystkie pola.':''}</p><div class="pl">
    <span>Transakcje</span><b>${m.n}</b><span>Trafione</span><b>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</b>
    <span>Wynik netto</span><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b><span>Przed kosztami</span><b>${sgn(m.net+m.fees,0)} USDT</b>
    <span>Średnio</span><b>${m.avgR==null?'–':sgn(m.avgR,2)+' R'}</b><span>Profit factor</span><b>${pf(m.pf)}</b>
@@ -984,7 +1075,7 @@ async function init(){
     if(await probe){IO=ioWeb();start();return}
     let ist='unavailable';try{if(desktop)ist=await desktop.install.state()}catch(e){}
     const can=ist==='available';
-    gate(ist==='installed'?`<p><b>Aplikacja jest już zainstalowana na tym komputerze.</b> Tutaj, w podglądzie, nie pobiera danych. Uruchom ją jak zwykły program i wpisz „Kierunek rynku” w Spotlight albo w menu Start.</p>${desktop&&desktop.open?'<button id="openapp">Otwórz aplikację</button>':''}`:`<p>Ta aplikacja pobiera dane prosto z Bitget, a podgląd w Claude nie może tego zrobić. Na komputerze zainstaluj ją z aplikacji Claude desktop. Na iPhonie używaj wersji dodanej do ekranu głównego z Safari.</p>`+(can?`<button id="inst">Zainstaluj jako aplikację</button>`:''));
+    showGate(ist==='installed'?`<p><b>Aplikacja jest już zainstalowana na tym komputerze.</b> Tutaj, w podglądzie, nie pobiera danych. Uruchom ją jak zwykły program i wpisz „Kierunek rynku” w Spotlight albo w menu Start.</p>${desktop&&desktop.open?'<button id="openapp">Otwórz aplikację</button>':''}`:`<p>Ta aplikacja pobiera dane prosto z Bitget, a podgląd w Claude nie może tego zrobić. Na komputerze zainstaluj ją z aplikacji Claude desktop. Na iPhonie używaj wersji dodanej do ekranu głównego z Safari.</p>`+(can?`<button id="inst">Zainstaluj jako aplikację</button>`:''));
     if(can)$('inst').onclick=()=>desktop.install.request().catch(()=>{});
     if($('openapp'))$('openapp').onclick=()=>{try{Promise.resolve(desktop.open()).catch(()=>{})}catch(e){}};
     return;
