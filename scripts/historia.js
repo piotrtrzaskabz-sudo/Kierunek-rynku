@@ -9,7 +9,8 @@ const clean=K=>{const m=new Map();for(const k of K)if([k.t,k.o,k.h,k.l,k.c].ever
 
 // ----- źródła danych (od najdłuższej historii) -----
 async function bitstamp(pair,step,from){let s=Math.floor(from/1000),out=[];
-  for(let i=0;i<200;i++){const j=await getJ(`https://www.bitstamp.net/api/v2/ohlc/${pair}/?step=${step}&limit=1000&start=${s}`);const d=j&&j.data&&j.data.ohlc||[];if(!d.length)break;
+  for(let i=0;i<300;i++){const j=await getJ(`https://www.bitstamp.net/api/v2/ohlc/${pair}/?step=${step}&limit=1000&start=${s}`);const d=(j&&j.data&&j.data.ohlc||[]).filter(x=>+x.timestamp>=s);
+    if(!d.length){if(out.length||s+1000*step>=Date.now()/1000)break;s+=1000*step;continue} // przed notowaniem pary: przeskocz dalej
     for(const x of d)out.push({t:+x.timestamp*1000,o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+x.volume});const last=+d[d.length-1].timestamp;if(last+step>=Date.now()/1000||last<s)break;s=last+step;await sleep(120)}
   return clean(out)}
 async function coinbase(prod,gran,from){let s=from,out=[];
@@ -119,6 +120,7 @@ function analogStudy(K,tf){
   return{L,hz:HZ,now:day(K[now].t),agg,list,cur:curPath,wf};
 }
 
+setTimeout(()=>{console.error('Przekroczony czas 18 min, przerywam');process.exit(1)},18*60000).unref();
 (async()=>{
   const t0=Date.now(),out={v:1,at:Date.now(),src:{},swans:{},swanStats:{},vol:{},pat:{},ana:{}};
   for(const sym of['BTC','ETH','SOL']){
