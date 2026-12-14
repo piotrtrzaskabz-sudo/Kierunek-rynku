@@ -59,6 +59,8 @@ nav.tabs a b{font-weight:600;font-size:12px;margin-left:6px;padding:0 6px;border
 .tfs{display:grid;gap:6px}
 .tf{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 64px;gap:10px;align-items:center;min-height:44px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Archivo,sans-serif;text-align:left}
 .tf[aria-pressed=true]{border:2px solid var(--ink)}
+#hout h3{font-size:clamp(19px,2.4vw,24px);color:var(--ink);text-transform:none;letter-spacing:0;font-weight:800}
+#hsym button[aria-pressed=true],#hout .btc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tf .n{font-weight:700}.tf .r{color:var(--mut);font-size:12px;text-align:right;white-space:nowrap}
 .tf .w{font-weight:700;text-align:right}
 .fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -113,6 +115,7 @@ select,input[type=number]{font:500 16px Archivo,sans-serif;min-height:44px;paddi
 .wf li+li::before{content:"→";margin:0 8px 0 -2px;color:var(--mut);font-weight:400}
 .rules{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
 .rules li::before{content:"✓ ";color:var(--up);font-weight:800}.rules li.no::before{content:"✕ ";color:var(--dn)}
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:10px 0 16px}.hcards div{border-top:3px solid var(--ink);padding-top:6px}.hcards span{display:block;font-size:13px;color:var(--mut)}.hcards b{font-size:22px;font-weight:800}
 .bcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:8px;margin:10px 0}
 .bcards div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.bcards div:nth-child(3n){border-right:0}.bcards div:nth-child(n+4){border-bottom:0}
 .bcards span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.bcards b{font-size:20px;font-weight:800}
@@ -159,7 +162,7 @@ tr.sel td{background:var(--line)}
   </div>
 </header>
 <nav class="tabs" id="tabs" hidden aria-label="Widoki">
-  <a href="#zespol" data-v="zespol">Zespół</a><a href="#rynek" data-v="rynek">Rynek</a><a href="#test" data-v="test">Test</a><a href="#zasady" data-v="zasady">Zasady</a>
+  <a href="#zespol" data-v="zespol">Zespół</a><a href="#rynek" data-v="rynek">Rynek</a><a href="#test" data-v="test">Test</a><a href="#historia" data-v="historia">Historia</a><a href="#zasady" data-v="zasady">Zasady</a>
 </nav>
 <section id="gate" class="band gate" hidden></section>
 
@@ -213,6 +216,13 @@ tr.sel td{background:var(--line)}
   <div id="btout"></div>
 </main>
 
+<main id="v-historia" class="band" hidden>
+  <h2>Historia – 10 lat</h2>
+  <p class="sum">Serwer co 6 godzin przegląda do 10 lat świec BTC, ETH i SOL z giełd spot (dzienne i 4h). Szuka czarnych łabędzi i sprawdza, co działo się po nich, mierzy formacje świecowe po kosztach i znajduje w historii układy najbardziej podobne do obecnego. Każdą metodę sprawdza testem wstecz bez zaglądania w przyszłość, więc widać, czy wzorce naprawdę się powtarzają.</p>
+  <div class="btc" id="hsym" role="group" aria-label="Moneta"></div>
+  <div id="hout"><p class="note">Wczytuję analizę z serwera…</p></div>
+</main>
+
 <main id="v-zasady" class="band" hidden>
   <h2>Twoje zasady</h2>
   <p class="sum">Te liczby trafiają do agentów Ryzyka, Wykonawcy, Testera i Skanera. Zmiana nie przelicza pozycji już zamkniętych. Test historii trzeba po zmianie kosztów albo ryzyka uruchomić ponownie.</p>
@@ -226,6 +236,7 @@ tr.sel td{background:var(--line)}
     <p><b>04 Strateg.</b> Przepuszcza tylko kombinacje para, interwał i strategia, które Tester dopuścił i których Recenzent nie wstrzymał.</p>
     <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Zatrzymuje cały handel, gdy obsunięcie od szczytu kapitału przekroczy Twój limit; wznowienie wymaga Twojej decyzji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
     <p><b>06 Wykonawca.</b> Otwiera pozycję symulowaną po otwarciu świecy następującej po sygnale, z poślizgiem, i zamyka na stopie, celu albo po limicie świec. Gdy na jednej świecy trafiony jest i stop, i cel, liczy stop. Gdy aplikacja była zamknięta, przy otwarciu odtwarza sygnały z ostatnich 7 dni.</p>
+    <p><b>Historia.</b> Sentyment korzysta z analizy 10 lat: po czarnym łabędziu (BTC −10% w dobę, −20% w 3 dni albo knot −12%) przez 3 dni przepuszcza transakcje o połowę mniejsze, bo zmienność po krachach rośnie. Podobne układy z historii blokują wejście wbrew nim tylko wtedy, gdy test wstecz pokazał, że ta metoda dla danej monety przewiduje kierunek lepiej niż przypadek.</p>
     <p><b>07 Tester.</b> Opisany w zakładce Test. Wyniki są ważne 7 dni, potem Recenzent prosi o ponowny test.</p>
     <p><b>08 Recenzent.</b> Porównuje wynik na żywo każdej kombinacji z tym, czego oczekiwał test. Gdy po co najmniej 8 transakcjach średni wynik jest gorszy od oczekiwanego o więcej niż 2 błędy standardowe, wstrzymuje kombinację. Wskazuje też, gdzie koszty zjadają wynik i który agent najczęściej blokuje, i proponuje konkretne zmiany zasad, które zatwierdzasz przyciskiem „Zastosuj”.</p>
     <p>To narzędzie analityczne. Nie składa zleceń na giełdzie i nie jest poradą inwestycyjną. Wyniki z przeszłości nie gwarantują przyszłych.</p>
@@ -236,7 +247,7 @@ tr.sel td{background:var(--line)}
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
@@ -553,6 +564,8 @@ const CF=[
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
+  ['swanGuard','Połowa wielkości przez 3 dni po krachu BTC','czarny łabędź według analizy historii',0,1,1,'b'],
+  ['anaGate','Podobne układy z historii mogą blokować','tylko gdy test wstecz potwierdził, że działają',0,1,1,'b'],
   ['btcFilter','Alty tylko zgodnie z BTC na 4h','Sentyment blokuje wejścia wbrew BTC',0,1,1,'b'],
   ['fngGuard','Połowa wielkości przy skrajnym Fear & Greed','od 80 dla longów, do 20 dla shortów',0,1,1,'b']];
 const cfgGet=k=>k==='takerP'?+(CFG.taker*100).toFixed(4):k==='slipP'?+(CFG.slip*100).toFixed(4):CFG[k];
@@ -650,7 +663,7 @@ async function loadAll(){
     scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE);
     const need=[...scan.pick];
     for(const p of EX.pos)if(p.status==='open'&&!need.some(r=>r.s===p.sym)){const r=(tk||[]).find(t=>t.symbol===p.sym);need.push(r?{s:p.sym,p:+r.lastPr,ch:+r.change24h,vol:+(r.usdtVolume||0),fr:+r.fundingRate}:{s:p.sym,p:0})}
-    await btRemote();
+    await Promise.all([btRemote(),histLoad()]);
     $('status').textContent=`Analityk liczy ${need.length} par…`;
     const res=await pool(need,4,loadSym);
     const prev={};for(const k in st)prev[k]=st[k]&&st[k].comb&&st[k].comb.v;
@@ -726,6 +739,13 @@ function gate(c,btcV){
   if(CFG.btcFilter&&c.sym!=='BTCUSDT'&&btcV&&btcV!=='CZEKAJ'&&btcV!==c.dir){add(2,'no',`BTC na 4h wskazuje ${btcV}`);return done()}
   if(CFG.fngGuard&&fng&&((c.dir==='LONG'&&fng.v>=80)||(c.dir==='SHORT'&&fng.v<=20))){mult=.5;add(2,'warn',`Fear & Greed ${fng.v}: skrajny nastrój, połowa wielkości`)}
   else add(2,'ok',`funding ${d.fr!=null?fmt(d.fr*100,4)+'%':'–'}${fng?` · Fear & Greed ${fng.v}`:''}${c.sym!=='BTCUSDT'&&btcV?` · BTC 4h ${btcV}`:''}`);
+  // historia: krach i podobne układy
+  const sw=swanNow(c.et);
+  if(CFG.swanGuard&&sw&&mult>0.5){mult=.5;steps[2].s='warn';steps[2].m+=` · ${sw}: połowa wielkości`}
+  const an=anaFor(c.sym);
+  if(an){const pu=an.pos,against=c.dir==='LONG'?pu<=0.3:pu>=0.7,txt=`historia: ${Math.round(100*pu)}% podobnych układów ${base(c.sym)} rosło przez 2 dni`;
+    if(against&&an.sig&&CFG.anaGate){steps[2]={a:2,s:'no',m:txt+` (test wstecz: trafność ${Math.round(100*an.acc)}%)`};return done()}
+    steps[2].m+=' · '+txt+(an.sig?'':' (bez potwierdzonej przewagi)')}
   // 04 strateg
   const ck=comboKey(c.sym,c.tf,c.k),m=btOf(c.sym,c.tf,c.k);
   if(EX.susp[ck]){add(3,'no',`${SN[c.k]} ${c.tf} wstrzymana przez Recenzenta`);return done()}
@@ -781,10 +801,10 @@ function review(){
 }
 
 // ===== widoki =====
-function setView(v){if(!['zespol','rynek','test','zasady'].includes(v))v='zespol';view=v;
+function setView(v){if(!['zespol','rynek','test','historia','zasady'].includes(v))v='zespol';view=v;
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
-  ['zespol','rynek','test','zasady'].forEach(x=>$('v-'+x).hidden=x!==v);renderAll()}
-function renderAll(){if(!EX)return;if(view==='zespol')renderTeam();else if(view==='rynek')renderMarket();else if(view==='test')renderBT();
+  ['zespol','rynek','test','historia','zasady'].forEach(x=>$('v-'+x).hidden=x!==v);renderAll()}
+function renderAll(){if(!EX)return;if(view==='zespol')renderTeam();else if(view==='rynek')renderMarket();else if(view==='test')renderBT();else if(view==='historia')renderHist();
   const nOpen=EX.pos.filter(p=>p.status==='open').length;$('tabs').querySelector('[data-v=zespol]').innerHTML='Zespół'+(nOpen?`<b>${nOpen}</b>`:'')}
 function agentState(){
   const now=Date.now(),D=EX,open=D.pos.filter(p=>p.status==='open'),closed=D.pos.filter(p=>p.status==='closed'),today=wday(now);
@@ -1004,6 +1024,74 @@ async function runBT(){
     runTeam();renderAll();
   }catch(e){btProg(null,'Test przerwany: '+e.message)}
   btBusy=false;$('btrun').disabled=false;
+}
+// ===== Historia (analiza 10 lat liczona na serwerze) =====
+let HI=null,hiAt=0,hSym='BTC',hTf='1d',hRO=null;
+async function histLoad(){
+  if(Date.now()-hiAt<60*60000&&HI)return;hiAt=Date.now();
+  if(!HI)try{const c=localStorage.getItem('kr-hist');if(c)HI=JSON.parse(c)}catch(e){}
+  try{let txt;if(IO.mode==='web'){const r=await fetch('historia.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;txt=await r.text()}else txt=await IO.get(REMOTE.replace('tester.json','historia.json')+'?t='+Date.now());
+    const o=JSON.parse(txt);if(o&&o.ana&&(!HI||o.at>=HI.at)){HI=o;try{localStorage.setItem('kr-hist',txt)}catch(e){}}}catch(e){}
+}
+// krach: BTC −10% w 24h teraz albo czarny łabędź z analizy historii w ostatnich 3 dniach przed czasem t
+function swanNow(t){
+  const b=st.BTCUSDT;if(b&&b.ch!=null&&b.ch<=-0.10&&t>Date.now()-DAY)return`krach BTC ${pct(b.ch)} w 24h`;
+  const E=HI&&HI.swans&&HI.swans.BTC;if(E&&E.length){const e=E[E.length-1];if(t>=e.t&&t-e.t<=3*DAY)return`czarny łabędź BTC ${dd(e.d)}`}
+  return null}
+function anaFor(sym){const a=HI&&HI.ana&&HI.ana[base(sym)]&&HI.ana[base(sym)]['4h'];if(!a||!a.agg[12])return null;const w=a.wf[12];
+  return{pos:a.agg[12].pos,acc:w.acc,sig:w.z>=2&&w.acc>w.base&&w.strongAcc!=null&&w.strongZ>=2}}
+function renderHist(){
+  const syms=HI?Object.keys(HI.ana||{}):[];if(syms.length&&!syms.includes(hSym))hSym=syms[0];
+  $('hsym').innerHTML=syms.map(s=>`<button class="ghost" aria-pressed="${s===hSym}" data-s="${s}">${s}</button>`).join('');
+  $('hsym').querySelectorAll('button').forEach(b=>b.onclick=()=>{hSym=b.dataset.s;renderHist()});
+  if(!HI){$('hout').innerHTML='<p class="note">Analiza historii jeszcze nie dotarła z serwera. Sprawdź połączenie albo zajrzyj za chwilę.</p>';return}
+  const P=x=>x==null?'–':(x>=0?'+':'−')+fmt(Math.abs(100*x),1)+'%',cls=x=>x==null?'':x>0?'pos':'neg';
+  const src=HI.src[hSym]||{},A=HI.ana[hSym]||{},a=A[hTf]||A['1d'],E=HI.swans[hSym]||[],S=HI.swanStats[hSym],V=HI.vol[hSym],PT=HI.pat[hSym]||{};
+  if(!A[hTf])hTf=Object.keys(A)[0]||'1d';
+  const unit=hTf==='1d'?'dni':'świec 4h',hz=a?a.hz:[];
+  let o=`<p class="note">Dane: ${src.d1?`dzienne ${esc(src.d1[0])} od ${src.d1[1]} (${src.d1[3]} świec)`:''}${src.h4?` · 4h ${esc(src.h4[0])} od ${src.h4[1]} (${src.h4[3]} świec)`:''} · przeliczone ${new Date(HI.at).toLocaleString('pl-PL')}</p>`;
+  // podobne układy
+  if(a){const w=a.wf,sig=h=>w[h].z>=2&&w[h].acc>w[h].base;
+    o+=`<h3 style="margin-top:22px">Podobne układy: co działo się dalej</h3>
+    <div class="btc" role="group" aria-label="Interwał">${Object.keys(A).map(t=>`<button class="ghost" data-tf="${t}" aria-pressed="${t===hTf}">${t==='1d'?'Dzienne':'4h'}</button>`).join('')}</div>
+    <p class="sum">Ostatnie ${a.L} ${unit} ${hSym} porównane z całą historią. Na wykresie biała/czarna linia to obecny układ, kolorowe linie to 10 najbardziej podobnych momentów z historii (zielone: wzrost, czerwone: spadek), przerywana to mediana. Statystyki liczone z 20 najbliższych.</p>
+    <div class="fig" id="hfig" style="height:280px"><svg role="img" aria-label="Obecny układ i dalszy przebieg podobnych układów z historii"></svg></div>
+    <div class="hcards">${hz.map(h=>`<div><span>Po ${h} ${unit}</span><b class="${cls(a.agg[h].med)}">${P(a.agg[h].med)}</b><span>wzrost w ${Math.round(100*a.agg[h].pos)}% przypadków · zakres ${P(a.agg[h].p10)} … ${P(a.agg[h].p90)}</span></div>`).join('')}</div>
+    <h4>Czy to działa? Test wstecz bez zaglądania w przyszłość</h4>
+    <div class="scroll"><table class="stack"><thead><tr><th>Horyzont</th><th>Prób</th><th>Trafność kierunku</th><th>Stała odpowiedź</th><th>Silne sygnały (≥70%)</th><th>Wniosek</th></tr></thead><tbody>${hz.map(h=>`<tr><td>${h} ${unit}</td><td>${w[h].n}</td><td>${fmt(100*w[h].acc,0)}%</td><td>${fmt(100*w[h].base,0)}%</td><td>${w[h].strong?`${fmt(100*w[h].strongAcc,0)}% z ${w[h].strong}`:'–'}</td><td class="${sig(h)?'pos':'note'}" style="white-space:normal">${sig(h)?'lepiej niż przypadek':'nie lepiej niż przypadek'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="font-size:13px">„Stała odpowiedź” to wynik, jaki dałoby zawsze obstawianie częstszego kierunku. Przewaga liczy się dopiero wtedy, gdy trafność jest od niej wyraźnie wyższa (co najmniej 2 odchylenia standardowe).</p>
+    <h4>Najbardziej podobne momenty</h4><p>${a.list.map(x=>`${dd(x.d)} <b class="${cls(x.f[hz[hz.length-1]])}">${P(x.f[hz[hz.length-1]])}</b>`).join(' · ')}</p>`}
+  // czarne łabędzie
+  if(S){o+=`<h3 style="margin-top:28px">Czarne łabędzie i co było potem</h3>
+    <p class="sum">${E.length} krachów ${hSym}: spadek ${hSym==='BTC'?'10%':'15%'} w dobę, ${hSym==='BTC'?'20%':'28%'} w 3 dni albo knot ${hSym==='BTC'?'12%':'18%'} w dół. Zmiany liczone od zamknięcia dnia krachu.</p>
+    <div class="hcards">${[7,30,90,180].map(h=>`<div><span>Mediana po ${h} dniach</span><b class="${cls(S[h].med)}">${P(S[h].med)}</b><span>wzrost w ${S[h].pos==null?'–':Math.round(100*S[h].pos)+'%'} z ${S[h].n}</span></div>`).join('')}
+      <div><span>Dalszy spadek w 30 dni</span><b class="neg">${P(S.dd30.med)}</b><span>mediana · w gorszych 10%: ${P(S.dd30.p10)}</span></div>
+      <div><span>Powrót do ceny sprzed krachu</span><b>${S.rec.med==null?'–':Math.round(S.rec.med)+' dni'}</b><span>mediana · ${S.rec.n} z ${S.rec.of} wróciło</span></div>
+      ${V&&V.med?`<div><span>Zmienność po krachu</span><b>×${fmt(V.med,1)}</b><span>7 dni po wobec 30 dni przed</span></div>`:''}</div>
+    ${E.length?'':'<p class="note">Brak krachów spełniających te progi w dostępnej historii.</p>'}<div class="scroll" ${E.length?'':'hidden'}><table class="stack"><thead><tr><th>Data</th><th>Wydarzenie</th><th>Spadek</th><th>Dalej w 30 dni</th><th>+7 dni</th><th>+30 dni</th><th>+90 dni</th><th>+180 dni</th><th>Powrót</th></tr></thead><tbody>${E.slice().reverse().map(e=>`<tr><td>${dd(e.d)}</td><td style="white-space:normal">${esc(e.name||'–')}</td><td class="neg">${P(Math.min(e.r1,e.r3,e.wick))}</td><td class="neg">${P(e.dd30)}</td><td class="${cls(e.f[7])}">${P(e.f[7])}</td><td class="${cls(e.f[30])}">${P(e.f[30])}</td><td class="${cls(e.f[90])}">${P(e.f[90])}</td><td class="${cls(e.f[180])}">${P(e.f[180])}</td><td>${e.rec!=null?e.rec+' dni':e.open?'jeszcze nie':'ponad 4 lata'}</td></tr>`).join('')}</tbody></table></div>`}
+  // formacje
+  for(const tf of Object.keys(PT)){const p=PT[tf],u=tf==='1d'?'dni':'świec';
+    o+=`<h3 style="margin-top:28px">Formacje świecowe ${hSym} ${tf==='1d'?'dzienne':'4h'}</h3>
+    <p class="sum">Średni ruch w oczekiwanym kierunku po formacji, po odjęciu kosztów (0,22% na transakcję), i jak często cena poszła w tę stronę w porównaniu z losowym momentem. Przewaga tylko wtedy, gdy wynik jest istotny statystycznie, dodatni po kosztach i w obu połowach historii.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Formacja</th><th>Ile razy</th>${p.hz.map(h=>`<th>Po ${h} ${u}</th>`).join('')}<th>Przewaga</th></tr></thead><tbody>${p.rows.slice().sort((x,y)=>(p.hz.some(h=>y.h[h].edge)-p.hz.some(h=>x.h[h].edge))||((y.h[p.hz[1]].net||-1)-(x.h[p.hz[1]].net||-1))).map(r=>{const e=p.hz.filter(h=>r.h[h].edge);
+      return`<tr><td style="white-space:normal">${esc(r.name)} <span class="${r.dir>0?'LONG':'SHORT'}">${r.dir>0?'↑':'↓'}</span></td><td>${r.n}</td>${p.hz.map(h=>{const x=r.h[h];return`<td class="${cls(x.net)}">${P(x.net)} <small class="note">${x.hit==null?'':fmt(100*x.hit,0)+'% / '+fmt(100*x.base,0)+'%'}</small></td>`}).join('')}<td class="${e.length?'pos':'note'}">${e.length?'tak, po '+e.join(', ')+' '+u:'nie'}</td></tr>`}).join('')}</tbody></table></div>`}
+  o+=`<p class="note" style="margin-top:18px">Historia nie gwarantuje przyszłości. Wyniki liczone na giełdach spot (bez opłat za finansowanie futures), dlatego służą jako tło dla agentów, a nie jako samodzielna strategia.</p>`;
+  $('hout').innerHTML=o;
+  $('hout').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{hTf=b.dataset.tf;renderHist()});
+  const svg=$('hfig')&&$('hfig').querySelector('svg');hRO&&hRO.disconnect();if(svg&&a){hRO=new ResizeObserver(()=>anaChart(svg,a));hRO.observe(svg)}
+}
+function anaChart(svg,a){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L=a.L,M=a.hz[a.hz.length-1],mut=cssv('--mut'),ink=cssv('--ink'),up=cssv('--up'),dn=cssv('--dn');
+  const all=a.cur.concat(...a.list.map(x=>x.path));let hi=Math.max(...all),lo=Math.min(...all);const pd=(hi-lo)*.08||.01;hi+=pd;lo-=pd;
+  const x=k=>8+(W-16)*(k+L)/(L+M),y=v=>10+(H-30)*(hi-v)/(hi-lo);
+  let o=`<line x1="${x(0)}" x2="${x(0)}" y1="4" y2="${H-18}" stroke="${mut}" stroke-dasharray="3 3"/><line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="${mut}" stroke-dasharray="2 4" opacity=".6"/>`;
+  for(const p of a.list)o+=`<polyline points="${p.path.map((v,k)=>x(k).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${p.path[M]>=0?up:dn}" stroke-width="1.2" opacity=".45"/>`;
+  const medp=Array.from({length:M+1},(_,k)=>{const v=a.list.map(p=>p.path[k]).sort((m,n)=>m-n),h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2});
+  o+=`<polyline points="${medp.map((v,k)=>x(k).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+  o+=`<polyline points="${a.cur.map((v,k)=>x(k-L).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
+  const u=a.hz[0]===7?'dni':'świec 4h';
+  o+=`<text x="10" y="${H-4}" font-size="11" fill="${mut}">${W>560?'ostatnie ':'−'}${L} ${u}</text><text x="${x(0)+6}" y="16" font-size="11" fill="${mut}">teraz</text><text x="${W-10}" y="${H-4}" font-size="11" text-anchor="end" fill="${mut}">+${M} ${u}${W>560?' · przerywana: mediana · kolorowe: podobne układy':''}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
 }
 // test liczony co 6 godzin przez GitHub Actions na prawdziwych danych Bitget
 const REMOTE='https://piotrtrzaskabz-sudo.github.io/Kierunek-rynku/tester.json';let remoteAt=0;

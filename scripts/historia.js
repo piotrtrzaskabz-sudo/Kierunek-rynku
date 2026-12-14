@@ -4,7 +4,7 @@ const fs=require('fs');
 const OUT=process.argv[2]||'historia.json',DAY=86400000,H4=4*3600000,YEARS=10;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let calls=0;
-async function getJ(url){for(let a=0;a<4;a++){if(a)await sleep(1000*2**a);try{calls++;const r=await fetch(url,{headers:{'user-agent':'kierunek-rynku-historia'}});if(r.status===429){continue}if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(a===3)throw e}}}
+async function getJ(url){for(let a=0;a<4;a++){if(a)await sleep(1000*2**a);try{calls++;const r=await fetch(url,{headers:{'user-agent':'kierunek-rynku-historia'},signal:AbortSignal.timeout(20000)});if(r.status===429){continue}if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(a===3)throw e}}}
 const clean=K=>{const m=new Map();for(const k of K)if([k.t,k.o,k.h,k.l,k.c].every(isFinite)&&k.c>0)m.set(k.t,k);return[...m.values()].sort((a,b)=>a.t-b.t)};
 
 // ----- źródła danych (od najdłuższej historii) -----

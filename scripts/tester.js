@@ -11,7 +11,7 @@ let calls=0;
 async function get(p){
   for(let a=0;a<5;a++){
     if(a)await sleep(800*2**(a-1));
-    try{calls++;const r=await fetch(API+p,{headers:{'user-agent':'kierunek-rynku-tester'}});const t=await r.text();
+    try{calls++;const r=await fetch(API+p,{headers:{'user-agent':'kierunek-rynku-tester'},signal:AbortSignal.timeout(20000)});const t=await r.text();
       let j;try{j=JSON.parse(t)}catch(e){if(a===4)throw new Error(`HTTP ${r.status}: ${t.slice(0,120)}`);continue}
       if(j.code==='00000')return j.data;
       if(!/429|limit|frequen|busy|timeout/i.test(String(j.msg)+j.code))throw new Error('Bitget: '+j.msg);
