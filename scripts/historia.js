@@ -4,7 +4,7 @@ const fs=require('fs');
 const OUT=process.argv[2]||'historia.json',DAY=86400000,H4=4*3600000,YEARS=10;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let calls=0;
-async function getJ(url){for(let a=0;a<4;a++){if(a)await sleep(1000*2**a);try{calls++;const r=await fetch(url,{headers:{'user-agent':'kierunek-rynku-historia'},signal:AbortSignal.timeout(20000)});if(r.status===429){continue}if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(a===3)throw e}}}
+async function getJ(url){for(let a=0;a<3;a++){if(a)await sleep(1000*2**a);try{calls++;const r=await fetch(url,{headers:{'user-agent':'kierunek-rynku-historia'},signal:AbortSignal.timeout(15000)});if(r.status===429){continue}if(!r.ok){const e=new Error('HTTP '+r.status);e.fatal=r.status>=400&&r.status<500;throw e}return await r.json()}catch(e){if(a===2||e.fatal)throw e}}}
 const clean=K=>{const m=new Map();for(const k of K)if([k.t,k.o,k.h,k.l,k.c].every(isFinite)&&k.c>0)m.set(k.t,k);return[...m.values()].sort((a,b)=>a.t-b.t)};
 
 // ----- źródła danych (od najdłuższej historii) -----
@@ -24,7 +24,8 @@ async function binance(sym,iv,from){let s=from,out=[];
 const SRC={BTC:{bs:'btcusd',cb:'BTC-USD',bn:'BTCUSDT'},ETH:{bs:'ethusd',cb:'ETH-USD',bn:'ETHUSDT'},SOL:{bs:'solusd',cb:'SOL-USD',bn:'SOLUSDT'}};
 async function load(sym,tf){const from=Date.now()-YEARS*365.25*DAY,src=SRC[sym],step=tf==='1d'?86400:14400;const tries=[];
   const cands=[['Bitstamp',()=>bitstamp(src.bs,step,from)],['Binance',()=>binance(src.bn,tf==='1d'?'1d':'4h',from)],['Coinbase',()=>tf==='1d'?coinbase(src.cb,86400,from):Promise.resolve([])]];
-  let best=null;for(const[n,f]of cands){try{const K=await f();tries.push(`${n} ${K.length}`);if(K.length&&(!best||K[0].t<best.K[0].t-30*DAY))best={n,K}}catch(e){tries.push(`${n} błąd ${e.message}`)}
+  let best=null;for(const[n,f]of cands){if(best&&best.K.length>=(tf==='1d'?1000:6000))break;const ts=Date.now();
+    try{const K=await Promise.race([f(),sleep(150000).then(()=>{throw new Error('limit czasu')})]);tries.push(`${n} ${K.length} (${Math.round((Date.now()-ts)/1000)} s)`);if(K.length&&(!best||K[0].t<best.K[0].t-30*DAY))best={n,K}}catch(e){tries.push(`${n} błąd ${e.message}`)}
     if(best&&best.K[0].t<=from+60*DAY)break}
   console.log(`${sym} ${tf}: ${tries.join(' · ')}`);return best}
 
@@ -130,6 +131,7 @@ setTimeout(()=>{console.error('Przekroczony czas 18 min, przerywam');process.exi
       out.pat[sym]={'1d':patterns(K,'1d')};out.ana[sym]={'1d':analogStudy(K,'1d')}}
     if(h&&h.K.length>2000){const K=h.K;out.src[sym]=Object.assign(out.src[sym]||{},{h4:[h.n,day(K[0].t),day(K[K.length-1].t),K.length]});
       (out.pat[sym]=out.pat[sym]||{})['4h']=patterns(K,'4h');(out.ana[sym]=out.ana[sym]||{})['4h']=analogStudy(K,'4h')}
+    console.log(`${sym}: policzone po ${Math.round((Date.now()-t0)/1000)} s`);
   }
   fs.writeFileSync(OUT,JSON.stringify(out));
   // ----- podsumowanie w logu -----
