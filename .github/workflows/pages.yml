@@ -30,6 +30,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: node scripts/tester.js _site/tester.json
+      - name: Analiza historii (10 lat, czarne łabędzie, formacje, podobne układy)
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node scripts/historia.js _site/historia.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
