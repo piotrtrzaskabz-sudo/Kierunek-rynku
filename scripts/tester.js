@@ -27,15 +27,27 @@ async function hist(sym,g,stepMs,maxN){
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;try{out[k]={ok:true,v:await fn(items[k])}}catch(e){out[k]={ok:false,e}}}}));return out}
 (async()=>{
-  const t0=Date.now(),tk=await get(`tickers?${PT}`),scan=E.scanRank(tk,N,E.CFG.minVol,CORE),syms=scan.pick.map(r=>r.s);
+  const t0=Date.now(),tk=await get(`tickers?${PT}`);
+  let nonC=new Set();try{const ct=await get(`contracts?${PT}`),v=x=>String(x||'').toLowerCase();
+    for(const c of ct||[])if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')nonC.add(String(c.symbol));
+    const x=(ct||[]).find(c=>/^(XAU|NVDA|TSLA)USDT$/.test(c.symbol));if(x)console.log('Pola kontraktu',x.symbol,JSON.stringify({symbolType:x.symbolType,isRwa:x.isRwa,isReality:x.isReality}));
+    console.log(`Bitget oznacza ${nonC.size} kontraktów jako akcje/surowce`)}catch(e){console.log('Lista kontraktów niedostępna:',e.message)}
+  const scan=E.scanRank(tk,N,E.CFG.minVol,CORE,{exclude:nonC}),syms=scan.pick.map(r=>r.s);
+  console.log(`Pominięte: ${scan.drop.non} akcje/surowce, ${scan.drop.spread} duży spread`);
   console.log(`Bitget: ${scan.all} kontraktów, ${scan.liquid} płynnych. Testuję ${syms.length}: ${syms.join(', ')}`);
   const got=await pool(syms,3,async s=>({s,K1:await hist(s,'1H',3600000,8800),K15:await hist(s,'15m',900000,8700)}));
   const now=Date.now(),res={},data={};
   for(const g of got){if(!g.ok){console.log('  błąd',g.e.message);continue}const{s,K1,K15}=g.v;
     if(K1.length<2000){console.log(`  ${s}: za krótka historia (${K1.length} świec 1h)`);continue}
     res[s]=E.backtestSym(K1,now,K15);data[s]={h1:[K1[0].t,K1[K1.length-1].t,K1.length],m15:K15.length?[K15[0].t,K15[K15.length-1].t,K15.length]:null}}
+  // kontrola uczciwości (wzorem lookahead-analysis z freqtrade): sygnał z danych uciętych do świecy i musi być taki sam jak z pełnych danych
+  let chk=0,bad=0;for(const g of got){if(!g.ok||g.v.K1.length<2000)continue;const K1=g.v.K1,last=K1.length-2,Ifull=E.indicators(K1),full=E.signals(Ifull,E.WARM,last);
+    for(let r=0;r<40;r++){const i=E.WARM+50+Math.floor((last-E.WARM-60)*r/40),cut=K1.slice(0,i+1),Ic=E.indicators(cut),part=E.signals(Ic,E.WARM,i);
+      for(const[k]of E.STRATS){const a=full[k](i),b=part[k](i);chk++;if(JSON.stringify(a&&[a.dir,a.stop,a.target])!==JSON.stringify(b&&[b.dir,b.stop,b.target]))bad++}}}
+  const checks=bad?`UWAGA: ${bad} z ${chk} sygnałów zmienia się po dodaniu przyszłych świec`:`${chk} sygnałów sprawdzonych, żaden nie korzysta z przyszłych świec`;
+  console.log('Kontrola uczciwości:',checks);
   const C=E.CFG,cfg=JSON.stringify(['ryzyko','maxTr','maxStrata','dzwignia','margin','minRR','maxHold','taker','slip'].map(k=>C[k]));
-  fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',data,res}));
+  fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',checks,data,res}));
   // podsumowanie w logu
   const d=t=>new Date(t).toISOString().slice(0,16).replace('T',' ');
   const rows=[];for(const s in res)for(const tf of['15m','1h','2h','4h'])if(res[s][tf])for(const[k,n]of E.STRATS){const m=res[s][tf][k];rows.push({s,tf,n,m})}

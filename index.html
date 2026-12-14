@@ -170,7 +170,7 @@ tr.sel td{background:var(--line)}
   <section class="desk" aria-label="Biurko tradingowe">
     <div><h4 style="margin:0 0 8px">Przebieg pracy</h4><ol class="wf" id="wf"></ol>
       <ul class="rules" id="rules"></ul></div>
-    <dl id="deskst"></dl>
+    <div><dl id="deskst"></dl><button id="halt" class="ghost" style="margin-top:10px;width:100%"></button></div>
   </section>
   <div class="jst" id="kpi"></div>
   <div class="team" id="team"></div>
@@ -207,7 +207,7 @@ tr.sel td{background:var(--line)}
 
 <main id="v-test" class="band" hidden>
   <h2>Tester – 12 miesięcy (15m: 3 miesiące)</h2>
-  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Test liczy się sam co 6 godzin na serwerze GitHub na najnowszych świecach, a przycisk niżej powtarza go na tym urządzeniu. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w okresie kontrolnym, czyli w ostatniej 1/3 historii, której nie użyto do oceny (4 miesiące, na 15m 1 miesiąc). Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl). Dodatkowo Strateg odrzuca strategie, które tracą w ostatnich 30 dniach.</p>
+  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Test liczy się sam co 6 godzin na serwerze GitHub na najnowszych świecach, a przycisk niżej powtarza go na tym urządzeniu. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w okresie kontrolnym, czyli w ostatniej 1/3 historii, której nie użyto do oceny (4 miesiące, na 15m 1 miesiąc). Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl). Dodatkowo Strateg odrzuca strategie, które tracą w ostatnich 30 dniach. Kolumna „Vs los” mówi, w ilu na 40 prób ta sama strategia z kierunkiem losowanym monetą zarobiła mniej. Dopiero powyżej 90% widać, że kierunek naprawdę ma znaczenie.</p>
   <div class="btc">
     <button id="btrun">Testuj pary ze skanera</button>
     <div class="prog" id="btp" hidden><i></i></div>
@@ -230,11 +230,11 @@ tr.sel td{background:var(--line)}
   <div class="btc"><button id="cfgsave" type="submit" form="cfgform">Zapisz zasady</button><button id="cfgdef" class="ghost" type="button">Przywróć domyślne</button><span class="note" id="cfgmsg" aria-live="polite"></span></div>
   <details class="how">
     <summary>Jak pracuje każdy agent</summary>
-    <p><b>01 Skaner.</b> Pobiera wszystkie kontrakty USDT-M z Bitget, odrzuca te z obrotem poniżej limitu i wybiera najpłynniejsze oraz najmocniej poruszające się. BTC, ETH i SOL są zawsze w skanie.</p>
+    <p><b>01 Skaner.</b> Pobiera wszystkie kontrakty USDT-M z Bitget, odrzuca te z obrotem poniżej limitu, z dużym spreadem oraz (domyślnie) kontrakty na akcje, ETF i surowce i wybiera najpłynniejsze oraz najmocniej poruszające się. BTC, ETH i SOL są zawsze w skanie.</p>
     <p><b>02 Analityk.</b> Na każdej zamkniętej świecy 15m (day trading, można wyłączyć), 1h, 2h i 4h liczy wynik kierunku z siedmiu składników (EMA20/50, EMA200, MACD, RSI, struktura szczytów i dołków, wolumen, formacja świecy; od −100 do +100, osłabiany przy ADX poniżej 18) oraz strefy wsparcia i oporu. Daje sygnały trzech strategii: Trend (wynik przecina ±30, stop 1,5 ATR), Poziomy (odrzucenie strefy dotkniętej co najmniej 2 razy, cel przed następną strefą, maks. 3 R) i Poziomy z trendem (to samo, tylko zgodnie z EMA50 względem EMA200).</p>
     <p><b>03 Sentyment.</b> Blokuje wejście w stronę przegrzaną fundingiem: stawka co najmniej ±0,03% albo w górnych 10% z 30 dni i powyżej bazowych 0,01% (dla shortów: w dolnych 10% i ujemna). Blokuje longi i shorty na altach wbrew kierunkowi BTC na 4h. Przy skrajnym indeksie Fear &amp; Greed (od 80 dla longów, do 20 dla shortów) przepuszcza transakcję o połowę mniejszą.</p>
     <p><b>04 Strateg.</b> Przepuszcza tylko kombinacje para, interwał i strategia, które Tester dopuścił i których Recenzent nie wstrzymał.</p>
-    <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Zatrzymuje cały handel, gdy obsunięcie od szczytu kapitału przekroczy Twój limit; wznowienie wymaga Twojej decyzji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
+    <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Robi przerwę po serii stopów (4 w 24 h na koncie albo 2 na parze), nie wraca na parę przez kilka świec po zamknięciu i nie odwraca kierunku na parze w ciągu 12 h. Zatrzymuje cały handel, gdy obsunięcie od szczytu kapitału przekroczy Twój limit; wznowienie wymaga Twojej decyzji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
     <p><b>06 Wykonawca.</b> Otwiera pozycję symulowaną po otwarciu świecy następującej po sygnale, z poślizgiem, i zamyka na stopie, celu albo po limicie świec. Gdy na jednej świecy trafiony jest i stop, i cel, liczy stop. Gdy aplikacja była zamknięta, przy otwarciu odtwarza sygnały z ostatnich 7 dni.</p>
     <p><b>Historia.</b> Sentyment korzysta z analizy 10 lat: po czarnym łabędziu (BTC −10% w dobę, −20% w 3 dni albo knot −12%) przez 3 dni przepuszcza transakcje o połowę mniejsze, bo zmienność po krachach rośnie. Podobne układy z historii blokują wejście wbrew nim tylko wtedy, gdy test wstecz pokazał, że ta metoda dla danej monety przewiduje kierunek lepiej niż przypadek.</p>
     <p><b>07 Tester.</b> Opisany w zakładce Test. Wyniki są ważne 7 dni, potem Recenzent prosi o ponowny test.</p>
@@ -247,7 +247,7 @@ tr.sel td{background:var(--line)}
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
@@ -394,14 +394,21 @@ const WFMT=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numer
 function wday(t){const h=Math.floor(t/HOUR);let d=WC.get(h);if(d===undefined){d=WFMT.format(new Date(h*HOUR));if(WC.size>200000)WC.clear();WC.set(h,d)}return d}
 
 // ===== 07 Tester: symulacja na historii =====
+// zabezpieczenia wspólne dla testu i symulacji (jak Protections we freqtrade); tc = koniec świecy wyjścia
+function protBlock(T,et,dir,ms){const lt=T[T.length-1],tc=x=>x.te+(x.ms||ms);
+  if(tc(lt)>et-((CFG.cooldown|0)+1)*ms)return`przerwa ${CFG.cooldown|0} świec po zamknięciu pozycji na tej parze`;
+  if(lt.dir!==dir&&tc(lt)>et-12*HOUR)return'zmiana kierunku na tej parze w ciągu 12 h';
+  if(CFG.slGuard){const st=T.filter(x=>x.why==='stop'&&x.pnl<0&&tc(x)<=et&&tc(x)>et-DAY);if(st.length>=2&&Math.max(...st.map(tc))>et-12*HOUR)return'2 stopy na tej parze w 24 h, para wstrzymana na 12 h'}
+  return null}
 function runTrades(K,sigAt,from,last){
-  const T=[],H=CFG.maxHold,cnt={},real={};
+  const ms=K[1].t-K[0].t,T=[],H=CFG.maxHold,cnt={},real={};
   let i=Math.max(from,1);
   while(i<last){
     const d=wday(K[i+1].t);
     if((cnt[d]||0)>=CFG.maxTr||(real[d]||0)<=-CFG.maxStrata){i++;continue}
     const sg=sigAt(i);
     if(!sg||!sg.stop){i++;continue}
+    if(T.length&&protBlock(T,K[i+1].t,sg.dir,ms)){i++;continue}
     const s=sg.dir==='LONG'?1:-1,op=K[i+1].o,e=op*(1+s*CFG.slip);
     if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){i++;continue}
     const qty=sizeQty(s,e,sg.stop);
@@ -447,10 +454,17 @@ function validate(m){
   return{ok:true,why:`PF ${n2(m.pf)}, okres kontrolny +${Math.round(m.oos.net)} USDT`};
 }
 function evalStrat(T,from,to){const cut=from+(to-from)*2/3,m=metrics(T,true);m.oos=metrics(T.filter(t=>t.t>=cut));m.r30=metrics(T.filter(t=>t.t>=to-30*DAY));m.dd95=bootDD(T);m.val=validate(m);return m}
+// test losowego kierunku: te same momenty wejścia, ale kierunek rzucany monetą (stop i cel odbite wokół ceny)
+function randDir(K,sigAt,from,last,net,runs){runs=runs||40;let seed=987654321;const r=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const nets=[];for(let k=0;k<runs;k++){const flip=new Map();
+    const f=i=>{const sg=sigAt(i);if(!sg||!sg.stop)return sg;let fl=flip.get(i);if(fl===undefined){fl=r()<0.5;flip.set(i,fl)}if(!fl)return sg;const c=K[i].c;
+      return Object.assign({},sg,{dir:sg.dir==='LONG'?'SHORT':'LONG',stop:2*c-sg.stop,target:2*c-sg.target})};
+    nets.push(runTrades(K,f,from,last).reduce((s,t)=>s+t.pnl,0))}
+  nets.sort((a,b)=>a-b);return{pct:nets.filter(x=>x<net).length/runs,med:nets[runs>>1]}}
 function backtestTF(K,ms,now){
   const last=lastClosed(K,now,ms),I=indicators(K),fn=signals(I,WARM,last),out={};
-  for(const[k]of STRATS)out[k]=evalStrat(runTrades(K,fn[k],WARM,last),K[WARM].t,K[last].t);
-  out.from=K[WARM].t;out.to=K[last].t;return out;
+  for(const[k]of STRATS){const m=evalStrat(runTrades(K,fn[k],WARM,last),K[WARM].t,K[last].t);if(m.n>=10)m.rnd=randDir(K,fn[k],WARM,last,m.net);out[k]=m}
+  out.from=K[WARM].t;out.to=K[last].t;out.hold=K[last].c/K[WARM].c-1;return out;
 }
 function backtestSym(K1,now,K15){const out={at:now};
   if(K15&&K15.length>600)out['15m']=backtestTF(K15,15*60000,now);
@@ -458,15 +472,21 @@ function backtestSym(K1,now,K15){const out={at:now};
   return out}
 
 // ===== 01 Skaner =====
-function scanRank(tickers,n,minVol,core){
-  const rows=(tickers||[]).map(t=>({s:String(t.symbol),p:+t.lastPr,ch:+t.change24h,vol:+(t.usdtVolume||t.quoteVolume||0),fr:+t.fundingRate}))
+// aktywa niekryptowalutowe na Bitget (akcje, ETF, surowce) – gdy giełda nie oznaczy ich w liście kontraktów
+const NONCRYPTO=new Set('XAU XAG XPT XPD PAXG XAUT OIL WTI BRENT NATGAS COPPER NVDA TSLA AAPL MSFT AMZN GOOGL GOOG META NFLX AMD INTC COIN MSTR HOOD CRCL PLTR SPY QQQ IWM DIA SOXL SOXS TQQQ SQQQ KORU EWY EWJ FXI TLT GLD SLV UVXY ARKK BABA TSM AVGO ORCL ADBE CRM UBER SHOP SQ PYPL JPM GS BAC DIS NKE MCD KO PEP WMT COST JNJ PFE LLY MRNA'.split(' '));
+function scanRank(tickers,n,minVol,core,opt){
+  opt=opt||{};const ex=opt.exclude||new Set(),spMax=opt.spreadMax!=null?opt.spreadMax:CFG.spreadMax,cOnly=opt.cryptoOnly!=null?opt.cryptoOnly:CFG.cryptoOnly;
+  const rows=(tickers||[]).map(t=>{const b=+t.bidPr,a=+t.askPr;return{s:String(t.symbol),p:+t.lastPr,ch:+t.change24h,vol:+(t.usdtVolume||t.quoteVolume||0),fr:+t.fundingRate,sp:b>0&&a>=b?(a-b)/((a+b)/2):null}})
     .filter(r=>/^[A-Z0-9]{2,20}USDT$/.test(r.s)&&r.p>0&&isFinite(r.vol));
-  const liq=rows.filter(r=>r.vol>=minVol*1e6).sort((a,b)=>b.vol-a.vol);
+  const isNon=r=>ex.has(r.s)||NONCRYPTO.has(r.s.replace(/USDT$/,''));
+  const drop={non:0,spread:0};
+  const liq=rows.filter(r=>{if(r.vol<minVol*1e6)return false;if(cOnly&&isNon(r)&&!core.includes(r.s)){drop.non++;return false}
+    if(spMax&&r.sp!=null&&r.sp>spMax/100&&!core.includes(r.s)){drop.spread++;return false}return true}).sort((a,b)=>b.vol-a.vol);
   const mv=[...liq].sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)),mr=new Map(mv.map((r,i)=>[r.s,i]));
   liq.forEach((r,i)=>{r.rank=i+1;r.sc=i+0.6*mr.get(r.s)});
   const pick=core.map(s=>rows.find(r=>r.s===s)).filter(Boolean);
   for(const r of[...liq].sort((a,b)=>a.sc-b.sc)){if(pick.length>=n)break;if(!pick.includes(r))pick.push(r)}
-  return{all:rows.length,liquid:liq.length,pick};
+  return{all:rows.length,liquid:liq.length,pick,drop};
 }
 
 // ===== 02 Analityk na żywo: sygnały na świecach zamkniętych od czasu fromT =====
@@ -495,6 +515,11 @@ function ddNow(pos,upto,from){let eq=0,pk=0;
   return pk-eq}
 function riskCheck(c,pos,ddFrom){
   const dd=ddNow(pos,c.et,ddFrom);if(CFG.maxDD&&dd>=CFG.maxDD/100*CFG.kapital)return`obsunięcie ${Math.round(dd)} USDT przekroczyło limit ${CFG.maxDD}% kapitału, handel wstrzymany`;
+  if(CFG.slGuard){const st=pos.filter(p=>p.status==='closed'&&p.why==='stop'&&p.pnl<0&&p.te<=c.et&&p.te>c.et-DAY),lastT=Math.max(0,...st.map(p=>p.te));
+    if(st.length>=4&&lastT>c.et-4*HOUR)return`${st.length} stopy w 24 h na całym koncie, przerwa 4 h`;
+  }
+  const mine=pos.filter(p=>p.sym===c.sym&&p.status==='closed'&&p.te<=c.et).sort((a,b)=>a.te-b.te).map(p=>({te:p.te,ms:1e-9,dir:p.dir,why:p.why,pnl:p.pnl}));
+  if(mine.length){const b=protBlock(mine,c.et,c.dir,c.ms||HOUR);if(b)return b}
   const d=wday(c.et),open=pos.filter(p=>p.status==='open'),today=pos.filter(p=>wday(p.t)===d).length;
   const lost=pos.filter(p=>p.status==='closed'&&wday(p.te)===d&&p.te<=c.et).reduce((s,p)=>s+p.pnl,0);
   if(today>=CFG.maxTr)return`limit ${CFG.maxTr} transakcji dziennie`;
@@ -510,7 +535,7 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,ddNow,sharpe,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
@@ -559,11 +584,15 @@ const CF=[
   ['maxFee','Koszty maksymalnie','% ryzyka transakcji',1,100,1],
   ['takerP','Opłata taker','% od wartości, na stronę',0,1,0.001],
   ['slipP','Poślizg','% ceny, na stronę',0,1,0.001],
+  ['cooldown','Przerwa po zamknięciu','świec, zanim ta sama para znów zagra',0,50,1],
+  ['spreadMax','Maksymalny spread','% ceny; Skaner pomija droższe pary',0,5,0.01],
   ['nScan','Par w skanie','razem z BTC, ETH i SOL',3,30,1],
   ['minVol','Minimalny obrót 24h','mln USDT',1,100000,1],
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
+  ['cryptoOnly','Tylko kryptowaluty','Skaner pomija kontrakty na akcje, ETF i surowce',0,1,1,'b'],
+  ['slGuard','Przerwa po serii stopów','4 stopy w 24 h: całe konto stoi 4 h; 2 na parze: para stoi 12 h',0,1,1,'b'],
   ['swanGuard','Połowa wielkości przez 3 dni po krachu BTC','czarny łabędź według analizy historii',0,1,1,'b'],
   ['anaGate','Podobne układy z historii mogą blokować','tylko gdy test wstecz potwierdził, że działają',0,1,1,'b'],
   ['btcFilter','Alty tylko zgodnie z BTC na 4h','Sentyment blokuje wejścia wbrew BTC',0,1,1,'b'],
@@ -577,7 +606,7 @@ function cfgForm(){
 async function cfgSave(e){
   e.preventDefault();const o={};
   for(const [k,l,,mn,mx,,ty] of CF){if(ty==='b'){o[k]=$('c-'+k).checked?1:0;continue}const v=parseFloat(String($('c-'+k).value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx){$('cfgmsg').textContent=`${l}: podaj liczbę od ${fmt(mn,mn<1?1:0)} do ${fmt(mx,0)}.`;$('c-'+k).focus();return}o[k]=v}
-  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan'])o[k]=Math.round(o[k]);const tfCh=o.dt15!==CFG.dt15;delete o.takerP;delete o.slipP;
+  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan','cooldown'])o[k]=Math.round(o[k]);const tfCh=o.dt15!==CFG.dt15;delete o.takerP;delete o.slipP;
   cfgApply(o);await cfgStore();$('cfgmsg').textContent='Zapisano. Agenci pracują już według nowych zasad.'+(tfCh&&CFG.dt15?' Uruchom ponownie Testera, by sprawdził interwał 15m.':'');
   if(tfCh)loadAll();else renderAll();
 }
@@ -647,6 +676,9 @@ async function loadFng(){
   if(fng&&Date.now()-fng.at<HOUR)return;
   try{const j=JSON.parse(await IO.get(FNG)),d=j&&j.data&&j.data[0],v=d?+d.value:NaN;if(isFinite(v))fng={v,at:Date.now()}}catch(e){}
 }
+let nonCrypto=new Set(),ctAt=0;
+async function loadContracts(){if(Date.now()-ctAt<24*HOUR)return;ctAt=Date.now();
+  try{const d=await getJSON(`contracts?${PT}`);const s=new Set();for(const c of d||[]){const v=x=>String(x||'').toLowerCase();if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')s.add(String(c.symbol))}nonCrypto=s}catch(e){}}
 async function loadSym(row){
   const s=row.s,[k1,k4,F0,k15]=await Promise.all([candles(s,'1H'),candles(s,'4H'),fundingCached(s).catch(()=>[]),CFG.dt15?candles(s,'15m').catch(()=>[]):[]]);
   if(k1.length<100)throw new Error('za mało świec');
@@ -659,8 +691,8 @@ async function loadSym(row){
 async function loadAll(){
   if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Skaner pobiera rynek z Bitget…';
   try{
-    const [tk]=await Promise.all([getJSON(`tickers?${PT}`),loadFng()]);
-    scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE);
+    const [tk]=await Promise.all([getJSON(`tickers?${PT}`),loadFng(),loadContracts()]);
+    scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE,{exclude:nonCrypto});
     const need=[...scan.pick];
     for(const p of EX.pos)if(p.status==='open'&&!need.some(r=>r.s===p.sym)){const r=(tk||[]).find(t=>t.symbol===p.sym);need.push(r?{s:p.sym,p:+r.lastPr,ch:+r.change24h,vol:+(r.usdtVolume||0),fr:+r.fundingRate}:{s:p.sym,p:0})}
     await Promise.all([btRemote(),histLoad()]);
@@ -758,7 +790,8 @@ function gate(c,btcV){
   if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){add(4,'no','cena przy otwarciu była już za stopem albo celem');return done()}
   const rr=Math.abs(sg.target-e)/Math.abs(e-sg.stop);
   if(rr<CFG.minRR-1e-9){add(4,'no',`R:R przy wejściu ${fmt(rr,2)} poniżej ${fmt(CFG.minRR,1)}`);return done()}
-  const lim=riskCheck({sym:c.sym,dir:c.dir,et:c.et},EX.pos,EX.ddFrom);if(lim){add(4,'no',lim);return done()}
+  if(EX.halt){add(4,'no','handel wstrzymany ręcznie');return done()}
+  const lim=riskCheck({sym:c.sym,dir:c.dir,et:c.et,ms:c.ms},EX.pos,EX.ddFrom);if(lim){add(4,'no',lim);return done()}
   const qty=sizeQty(s,e,sg.stop,mult),fees=qty*((e+sg.target)*CFG.taker+(e+sg.stop)*CFG.slip),risk=CFG.ryzyko*mult;
   if(fees>CFG.maxFee/100*risk){add(4,'no',`koszty ${fmt(100*fees/risk,0)}% ryzyka (limit ${CFG.maxFee}%)`);return done()}
   const P=plan(c.dir,c.op,sg.stop,sg.target);if(P&&!P.liqOk){add(4,'no','likwidacja za blisko stopu');return done()}
@@ -832,9 +865,10 @@ function renderTeam(){
   const k=(l,v,c)=>`<div><span class="note">${l}</span><b class="${c||''}">${v}</b></div>`;
   $('kpi').innerHTML=k('Kapitał symulacji',`${fmt(CFG.kapital+net,2)} <small>USDT</small>`)+k('Wynik dziś',sgn(dn,2),dn>0?'pos':dn<0?'neg':'')+k('Od startu',sgn(net,2),net>0?'pos':net<0?'neg':'')+k('Otwarte',`${open.length} <small>${open.length?sgn(ur,2)+' USDT':''}</small>`)+k('Trafione',closed.length?`${fmt(100*w/closed.length,0)}% <small>z ${closed.length}</small>`:'–');
   const ddv=team.dd||0,ddl=CFG.maxDD/100*CFG.kapital,halt=CFG.maxDD&&ddv>=ddl,tested=Object.keys(bt.res).length>0,dayStop=closed.filter(p=>wday(p.te)===today).reduce((s,p)=>s+p.pnl,0)<=-CFG.maxStrata;
-  const status=halt?['WSTRZYMANY','neg']:!tested?['CZEKA NA TEST','wrn']:dayStop?['LIMIT DNIA','wrn']:busy?['ANALIZUJE','pos']:['DZIAŁA','pos'];
+  const status=EX.halt?['STOP RĘCZNY','neg']:halt?['WSTRZYMANY','neg']:!tested?['CZEKA NA TEST','wrn']:dayStop?['LIMIT DNIA','wrn']:busy?['ANALIZUJE','pos']:['DZIAŁA','pos'];
   $('deskst').innerHTML=`<dt>RYNKI</dt><dd>${scan?'LIVE · Bitget':'–'}</dd><dt>PARY</dt><dd>${scan?scan.pick.length:'–'}</dd><dt>INTERWAŁY</dt><dd>${TF.map(t=>t[0]).join(' ')}</dd><dt>AGENCI</dt><dd>8</dd><dt>TRYB</dt><dd>PAPER</dd><dt>STATUS</dt><dd class="${status[1]}">${status[0]}</dd>`;
   const ws=[['Skan',!!scan],['Analiza',Object.values(st).some(d=>d.comb)],['Plan',D.dec.length>0],['Wykonanie',D.pos.length>0],['Test',tested],['Recenzja',closed.length>0],['Poprawa',(team.rev||[]).some(x=>x.lvl==='imp')||Object.keys(D.susp).length>0]];
+  $('halt').textContent=EX.halt?'Wznów handel':'Wstrzymaj handel';$('halt').onclick=async()=>{EX.halt=!EX.halt;await exSave();renderTeam()};
   $('wf').innerHTML=ws.map(([n,on])=>`<li class="${n==='Wykonanie'&&halt?'bad':on?'on':''}">${n}</li>`).join('');
   $('rules').innerHTML=`<li class="${tested||!CFG.needVal?'':'no'}">setup sprawdzony przez Testera</li><li>R:R ≥ 1:${fmt(CFG.minRR,1)}</li><li class="${halt?'no':''}">w limicie obsunięcia: ${fmt(ddv,0)} z ${fmt(ddl,0)} USDT</li><li class="${dayStop?'no':''}">dziennie maks. ${CFG.maxTr} transakcje i −${fmt(CFG.maxStrata,0)} USDT</li>`;
   $('team').innerHTML=agentState().map((a,i)=>`<div class="ag ${a.s}"><span class="no">0${i+1}</span><span class="nm"><i></i>${AG[i][1]}</span><span class="big">${a.big}</span><span class="tx">${esc(a.tx)}</span></div>`).join('');
@@ -875,7 +909,7 @@ async function exportCSV(){
 
 // ----- Rynek -----
 function renderMarket(){
-  $('scanTxt').textContent=scan?`Skaner wybrał ${scan.pick.length} z ${scan.all} kontraktów USDT-M: zawsze BTC, ETH i SOL, potem pary z obrotem od ${fmt(CFG.minVol,0)} mln USDT, łącząc płynność i siłę ruchu z 24 godzin. Kliknij parę, aby zobaczyć analizę.`:'Czekam na dane ze skanera.';
+  $('scanTxt').textContent=scan?`Skaner wybrał ${scan.pick.length} z ${scan.all} kontraktów USDT-M: zawsze BTC, ETH i SOL, potem pary z obrotem od ${fmt(CFG.minVol,0)} mln USDT, łącząc płynność i siłę ruchu z 24 godzin${scan.drop?` (pominięte: ${scan.drop.non} kontraktów na akcje i surowce, ${scan.drop.spread} z dużym spreadem)`:''}. Kliknij parę, aby zobaczyć analizę.`:'Czekam na dane ze skanera.';
   const rows=Object.values(st).filter(d=>d.comb).sort((a,b)=>(a.rank||999)-(b.rank||999));
   if(!st[selSym]||!st[selSym].comb)selSym=rows[0]?rows[0].s:selSym;
   $('mkt').innerHTML=`<thead><tr><th>Para</th><th>Cena</th><th>24h</th><th>Obrót mln</th><th>Kierunek</th><th>Wynik</th><th>Setup</th><th>Funding</th></tr></thead><tbody>`+rows.map(d=>{const lv=TF.map(([tf])=>d.tfs[tf]&&d.tfs[tf].lv&&d.tfs[tf].lv.stop?`<span class="${d.tfs[tf].lv.dir}">●</span>${tf}`:'').filter(Boolean).join(' ');
@@ -1100,8 +1134,8 @@ async function btRemote(){
   try{let txt;if(IO.mode==='web'){const r=await fetch('tester.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;txt=await r.text()}else txt=await IO.get(REMOTE+'?t='+Date.now());
     const o=JSON.parse(txt);if(!o||!o.res||!isFinite(o.at))return false;
     if(o.cfg!==cfgKey()){bt.remoteNote=`Serwer testuje przy zasadach domyślnych, a Twoje ryzyko, limity albo koszty są inne. Używam Twojego testu z telefonu, jeśli go uruchomisz.`;return false}
-    bt.remoteNote='';const fresh=Object.keys(o.res).filter(s=>!(bt.res[s]&&bt.res[s].at>=o.res[s].at));if(!fresh.length){bt.remote=o.at;return false}
-    for(const s of fresh)bt.res[s]=o.res[s];bt.cfg=o.cfg;bt.remote=o.at;bt.remoteData=o.data||null;btStore();return true;
+    bt.remoteNote='';bt.checks=o.checks||'';const fresh=Object.keys(o.res).filter(s=>!(bt.res[s]&&bt.res[s].at>=o.res[s].at));if(!fresh.length){bt.remote=o.at;return false}
+    for(const s of fresh)bt.res[s]=o.res[s];bt.cfg=o.cfg;bt.remote=o.at;bt.remoteData=o.data||null;bt.checks=o.checks||'';btStore();return true;
   }catch(e){return false}
 }
 function btStore(){const txt=JSON.stringify({res:bt.res,cfg:bt.cfg,remote:bt.remote||0});try{localStorage.setItem('kr-bt2',txt)}catch(e){
@@ -1119,10 +1153,10 @@ function renderBT(){
   const okN=all.filter(a=>a.m.val.ok).length,ages=Object.values(bt.res).map(r=>r.at);
   if(!bt.sel||!btOf(bt.sel.s,bt.sel.tf,bt.sel.k))bt.sel={s:all[0].s,tf:all[0].tf,k:all[0].k};
   out.innerHTML=`<p class="sum"><b>${okN} z ${all.length}</b> kombinacji para, interwał i strategia przeszło walidację i może grać. Test z ${new Date(Math.min(...ages)).toLocaleDateString('pl-PL')}${ages.length>1?` – ${new Date(Math.max(...ages)).toLocaleDateString('pl-PL')}`:''}.</p>
-  <p class="note">${bt.remote?`Automatyczny test na serwerze: ${new Date(bt.remote).toLocaleString('pl-PL')}, prawdziwe świece Bitget aż do tej chwili. Serwer powtarza go co 6 godzin, a aplikacja pobiera wynik sama.`:'Wynik z serwera jeszcze nie dotarł. Możesz uruchomić test na tym urządzeniu.'}</p>${bt.remoteNote?`<p class="warn">${esc(bt.remoteNote)}</p>`:''}
+  <p class="note">${bt.remote?`Automatyczny test na serwerze: ${new Date(bt.remote).toLocaleString('pl-PL')}, prawdziwe świece Bitget aż do tej chwili. Serwer powtarza go co 6 godzin, a aplikacja pobiera wynik sama.${bt.checks?` Kontrola uczciwości: ${esc(bt.checks)}`:''}`:'Wynik z serwera jeszcze nie dotarł. Możesz uruchomić test na tym urządzeniu.'}</p>${bt.remoteNote?`<p class="warn">${esc(bt.remoteNote)}</p>`:''}
   ${bt.cfg&&bt.cfg!==cfgKey()?'<p class="warn">Wyniki liczono przy innym ryzyku albo kosztach niż obecne. Uruchom test ponownie.</p>':''}
-  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>Traf.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>30 dni</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
-    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td class="${m.r30?(m.r30.net>0?'pos':m.r30.n?'neg':''):''}">${m.r30?(m.r30.n?sgn(m.r30.net,0)+` <small>(${m.r30.n})</small>`:'0 tr.'):'–'}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>Traf.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>30 dni</th><th>Vs los</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
+    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td class="${m.r30?(m.r30.net>0?'pos':m.r30.n?'neg':''):''}">${m.r30?(m.r30.n?sgn(m.r30.net,0)+` <small>(${m.r30.n})</small>`:'0 tr.'):'–'}</td><td class="${m.rnd?(m.rnd.pct>=0.9?'pos':m.rnd.pct<0.5?'neg':''):''}">${m.rnd?fmt(100*m.rnd.pct,0)+'%':'–'}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
   <div><div class="fig" id="eqf"><svg role="img" aria-label="Krzywa kapitału z testu"></svg></div><div id="eqs"></div></div></div>`;
   out.querySelectorAll('#btt tr.click').forEach(r=>{const go=()=>{bt.sel={s:r.dataset.s,tf:r.dataset.t,k:r.dataset.k};renderBT()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   const m=btOf(bt.sel.s,bt.sel.tf,bt.sel.k),s=bt.sel;
@@ -1134,6 +1168,8 @@ function renderBT(){
    <span>Wynik netto</span><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b><span>Przed kosztami</span><b>${sgn(m.net+m.fees,0)} USDT</b>
    <span>Średnio</span><b>${m.avgR==null?'–':sgn(m.avgR,2)+' R'}</b><span>Profit factor</span><b>${pf(m.pf)}</b>
    <span>Okres kontrolny</span><b class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)} USDT · ${m.oos.n} tr.</b>
+   <span>Lepsza niż losowy kierunek</span><b class="${m.rnd&&m.rnd.pct>=0.9?'pos':''}">${m.rnd?fmt(100*m.rnd.pct,0)+'% z 40 prób':'–'}</b>
+   <span>Kup i trzymaj tę parę</span><b>${bt.res[s.s]&&bt.res[s.s][s.tf]&&bt.res[s.s][s.tf].hold!=null?pct(bt.res[s.s][s.tf].hold):'–'}</b>
    <span>Ostatnie 30 dni</span><b class="${m.r30&&m.r30.net>0?'pos':m.r30&&m.r30.n?'neg':''}">${m.r30?sgn(m.r30.net,0)+' USDT · '+m.r30.n+' tr.':'–'}</b>
    <span>Najgłębszy spadek</span><b>−${fmt(m.dd,0)} USDT</b><span>Spadek 95% (losowo)</span><b>${m.dd95!=null?'−'+fmt(m.dd95,0)+' USDT':'–'}</b><span>Seria strat</span><b>${m.ls}</b></div>
    <p class="${m.val.ok?'pos':'warn'}" style="font-size:14px">${m.val.ok?'✓ Dopuszczona: ':'✕ Nie gra: '}${esc(m.val.why)}</p>`;
