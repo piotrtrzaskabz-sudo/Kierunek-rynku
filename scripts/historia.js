@@ -85,7 +85,7 @@ function patterns(K,tf){
       const m=mean(r),hit=r.length?r.filter(x=>x>0).length/r.length:null,t=r.length>1&&base[h].sd?(m-bm)/(base[h].sd/Math.sqrt(r.length)):null;
       const h1=hits.filter(i=>i+h<n&&K[i].t<mid).map(i=>dir*(K[i+h].c/K[i].c-1)),h2=hits.filter(i=>i+h<n&&K[i].t>=mid).map(i=>dir*(K[i+h].c/K[i].c-1));
       row.h[h]={n:r.length,mean:m,net:m==null?null:m-COST,hit,base:bu,bmean:bm,t,m1:mean(h1),m2:mean(h2),
-        edge:r.length>=30&&t!=null&&t>=2&&m-COST>0&&mean(h1)-COST>0&&mean(h2)-COST>0}}
+        edge:r.length>=30&&t!=null&&t>=3&&m-COST>0&&mean(h1)-COST>0&&mean(h2)-COST>0}}
     res.push(row)}
   return{hz:HZ,rows:res,base}}
 
