@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '41 */6 * * *'
 permissions:
   contents: read
   pages: write
@@ -24,6 +26,10 @@ jobs:
           sed -i "s/__VERSION__/$VER/g" index.html sw.js
           mkdir -p _site && cp index.html sw.js manifest.webmanifest icon-*.png _site/
           echo "Wersja $VER"
+      - name: Test strategii na prawdziwych danych Bitget
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node scripts/tester.js _site/tester.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

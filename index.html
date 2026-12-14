@@ -204,7 +204,7 @@ tr.sel td{background:var(--line)}
 
 <main id="v-test" class="band" hidden>
   <h2>Tester – 12 miesięcy (15m: 3 miesiące)</h2>
-  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w okresie kontrolnym, czyli w ostatniej 1/3 historii, której nie użyto do oceny (4 miesiące, na 15m 1 miesiąc). Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl).</p>
+  <p class="sum">Tester symuluje każdą strategię na każdej parze i interwale na prawdziwych świecach z Bitget, z Twoim ryzykiem, opłatami i poślizgiem. Test liczy się sam co 6 godzin na serwerze GitHub na najnowszych świecach, a przycisk niżej powtarza go na tym urządzeniu. Strategia trafia do gry tylko, gdy ma co najmniej 30 transakcji, profit factor powyżej 1,1 i zarabia też w okresie kontrolnym, czyli w ostatniej 1/3 historii, której nie użyto do oceny (4 miesiące, na 15m 1 miesiąc). Najgorszy spadek liczony jest dodatkowo 500 razy na przetasowanej kolejności transakcji (95. percentyl). Dodatkowo Strateg odrzuca strategie, które tracą w ostatnich 30 dniach.</p>
   <div class="btc">
     <button id="btrun">Testuj pary ze skanera</button>
     <div class="prog" id="btp" hidden><i></i></div>
@@ -236,7 +236,7 @@ tr.sel td{background:var(--line)}
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
@@ -435,7 +435,7 @@ function validate(m){
   if(!(m.oos.net>0))return{ok:false,why:'traci w okresie kontrolnym'};
   return{ok:true,why:`PF ${n2(m.pf)}, okres kontrolny +${Math.round(m.oos.net)} USDT`};
 }
-function evalStrat(T,from,to){const cut=from+(to-from)*2/3,m=metrics(T,true);m.oos=metrics(T.filter(t=>t.t>=cut));m.dd95=bootDD(T);m.val=validate(m);return m}
+function evalStrat(T,from,to){const cut=from+(to-from)*2/3,m=metrics(T,true);m.oos=metrics(T.filter(t=>t.t>=cut));m.r30=metrics(T.filter(t=>t.t>=to-30*DAY));m.dd95=bootDD(T);m.val=validate(m);return m}
 function backtestTF(K,ms,now){
   const last=lastClosed(K,now,ms),I=indicators(K),fn=signals(I,WARM,last),out={};
   for(const[k]of STRATS)out[k]=evalStrat(runTrades(K,fn[k],WARM,last),K[WARM].t,K[last].t);
@@ -552,6 +552,7 @@ const CF=[
   ['minVol','Minimalny obrót 24h','mln USDT',1,100000,1],
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
+  ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
   ['btcFilter','Alty tylko zgodnie z BTC na 4h','Sentyment blokuje wejścia wbrew BTC',0,1,1,'b'],
   ['fngGuard','Połowa wielkości przy skrajnym Fear & Greed','od 80 dla longów, do 20 dla shortów',0,1,1,'b']];
 const cfgGet=k=>k==='takerP'?+(CFG.taker*100).toFixed(4):k==='slipP'?+(CFG.slip*100).toFixed(4):CFG[k];
@@ -577,7 +578,7 @@ async function cfgLoad(){
 
 // ===== wejście/wyjście: komputer (aplikacja Claude) albo telefon (PWA) =====
 const APP_VER='__VERSION__';
-function okUrl(u){return /^https:\/\/(api\.bitget\.com|api\.alternative\.me)\/[\w\-.\/?=&]*$/.test(u)}
+function okUrl(u){return /^https:\/\/(api\.bitget\.com|api\.alternative\.me|piotrtrzaskabz-sudo\.github\.io)\/[\w\-.\/?=&]*$/.test(u)}
 function ioDesktop(){return{mode:'desktop',
   async get(url){if(!okUrl(url))throw new Error('niedozwolony adres');const r=await desktop.childProcess.exec(`curl -sS --compressed --max-time 20 "${url}"`,{timeout:25000});if(r.code!==0)throw new Error('brak odpowiedzi (curl kod '+r.code+')');return r.stdout},
   async read(name){const f=JDIR+'/'+name;return desktop.fs&&await desktop.fs.exists(f)?await desktop.fs.readFile(f,'utf8'):null},
@@ -649,6 +650,7 @@ async function loadAll(){
     scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE);
     const need=[...scan.pick];
     for(const p of EX.pos)if(p.status==='open'&&!need.some(r=>r.s===p.sym)){const r=(tk||[]).find(t=>t.symbol===p.sym);need.push(r?{s:p.sym,p:+r.lastPr,ch:+r.change24h,vol:+(r.usdtVolume||0),fr:+r.fundingRate}:{s:p.sym,p:0})}
+    await btRemote();
     $('status').textContent=`Analityk liczy ${need.length} par…`;
     const res=await pool(need,4,loadSym);
     const prev={};for(const k in st)prev[k]=st[k]&&st[k].comb&&st[k].comb.v;
@@ -729,7 +731,8 @@ function gate(c,btcV){
   if(EX.susp[ck]){add(3,'no',`${SN[c.k]} ${c.tf} wstrzymana przez Recenzenta`);return done()}
   if(!m){if(CFG.needVal){add(3,'no','brak testu historii dla tej pary');return done()}add(3,'warn','bez testu historii')}
   else if(!m.val.ok){if(CFG.needVal){add(3,'no',`${SN[c.k]} ${c.tf}: ${m.val.why}`);return done()}add(3,'warn',`${SN[c.k]} ${c.tf}: ${m.val.why}`)}
-  else add(3,'ok',`${SN[c.k]} ${c.tf}: ${m.val.why}`);
+  else if(CFG.needRecent&&m.r30&&m.r30.n>=3&&!(m.r30.net>0)){add(3,'no',`${SN[c.k]} ${c.tf}: traci w ostatnich 30 dniach (${sgn(m.r30.net,0)} USDT, ${m.r30.n} tr.)`);return done()}
+  else add(3,'ok',`${SN[c.k]} ${c.tf}: ${m.val.why}${m.r30&&m.r30.n?` · 30 dni ${sgn(m.r30.net,0)} USDT`:''}`);
   // 05 ryzyko
   const s=c.dir==='LONG'?1:-1,e=c.op*(1+s*CFG.slip);
   if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){add(4,'no','cena przy otwarciu była już za stopem albo celem');return done()}
@@ -1002,13 +1005,24 @@ async function runBT(){
   }catch(e){btProg(null,'Test przerwany: '+e.message)}
   btBusy=false;$('btrun').disabled=false;
 }
-function btStore(){const txt=JSON.stringify({res:bt.res,cfg:bt.cfg});try{localStorage.setItem('kr-bt2',txt)}catch(e){
+// test liczony co 6 godzin przez GitHub Actions na prawdziwych danych Bitget
+const REMOTE='https://piotrtrzaskabz-sudo.github.io/Kierunek-rynku/tester.json';let remoteAt=0;
+async function btRemote(){
+  if(Date.now()-remoteAt<30*60000)return false;remoteAt=Date.now();
+  try{let txt;if(IO.mode==='web'){const r=await fetch('tester.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;txt=await r.text()}else txt=await IO.get(REMOTE+'?t='+Date.now());
+    const o=JSON.parse(txt);if(!o||!o.res||!isFinite(o.at))return false;
+    if(o.cfg!==cfgKey()){bt.remoteNote=`Serwer testuje przy zasadach domyślnych, a Twoje ryzyko, limity albo koszty są inne. Używam Twojego testu z telefonu, jeśli go uruchomisz.`;return false}
+    bt.remoteNote='';const fresh=Object.keys(o.res).filter(s=>!(bt.res[s]&&bt.res[s].at>=o.res[s].at));if(!fresh.length){bt.remote=o.at;return false}
+    for(const s of fresh)bt.res[s]=o.res[s];bt.cfg=o.cfg;bt.remote=o.at;bt.remoteData=o.data||null;btStore();return true;
+  }catch(e){return false}
+}
+function btStore(){const txt=JSON.stringify({res:bt.res,cfg:bt.cfg,remote:bt.remote||0});try{localStorage.setItem('kr-bt2',txt)}catch(e){
   // przy pełnej pamięci zostawiamy tylko pary ze skanu
   const keep={};for(const r of(scan?scan.pick:[]))if(bt.res[r.s])keep[r.s]=bt.res[r.s];try{localStorage.setItem('kr-bt2',JSON.stringify({res:keep,cfg:bt.cfg}))}catch(e2){}}
   IO.write('tester.json',txt).catch(()=>{})}
 async function btLoad(){let o=null;try{const t=await IO.read('tester.json');if(t)o=JSON.parse(t)}catch(e){}
   if(!o)try{o=JSON.parse(localStorage.getItem('kr-bt2')||'null')}catch(e){}
-  if(o&&o.res){bt.res=o.res;bt.cfg=o.cfg||null}}
+  if(o&&o.res){bt.res=o.res;bt.cfg=o.cfg||null;bt.remote=o.remote||0}}
 function renderBT(){
   $('btrun').textContent=scan?`Testuj ${scan.pick.length} par ze skanera (ok. ${Math.max(1,Math.round(scan.pick.length*(CFG.dt15?0.3:0.15)))} min)`:'Testuj pary ze skanera';
   const all=[];for(const s in bt.res)for(const[tf]of TF)if(bt.res[s][tf])for(const[k,n]of STRATS){const m=bt.res[s][tf][k];if(m)all.push({s,tf,k,n,m})}
@@ -1017,9 +1031,10 @@ function renderBT(){
   const okN=all.filter(a=>a.m.val.ok).length,ages=Object.values(bt.res).map(r=>r.at);
   if(!bt.sel||!btOf(bt.sel.s,bt.sel.tf,bt.sel.k))bt.sel={s:all[0].s,tf:all[0].tf,k:all[0].k};
   out.innerHTML=`<p class="sum"><b>${okN} z ${all.length}</b> kombinacji para, interwał i strategia przeszło walidację i może grać. Test z ${new Date(Math.min(...ages)).toLocaleDateString('pl-PL')}${ages.length>1?` – ${new Date(Math.max(...ages)).toLocaleDateString('pl-PL')}`:''}.</p>
+  <p class="note">${bt.remote?`Automatyczny test na serwerze: ${new Date(bt.remote).toLocaleString('pl-PL')}, prawdziwe świece Bitget aż do tej chwili. Serwer powtarza go co 6 godzin, a aplikacja pobiera wynik sama.`:'Wynik z serwera jeszcze nie dotarł. Możesz uruchomić test na tym urządzeniu.'}</p>${bt.remoteNote?`<p class="warn">${esc(bt.remoteNote)}</p>`:''}
   ${bt.cfg&&bt.cfg!==cfgKey()?'<p class="warn">Wyniki liczono przy innym ryzyku albo kosztach niż obecne. Uruchom test ponownie.</p>':''}
-  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>Traf.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
-    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="two" style="margin-top:16px"><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="btt"><thead><tr><th>Kombinacja</th><th>Tr.</th><th>Traf.</th><th>PF</th><th>Wynik</th><th>Kontrola</th><th>30 dni</th><th>Spadek 95%</th><th>Status</th></tr></thead><tbody>${all.map(a=>{const m=a.m,on=bt.sel.s===a.s&&bt.sel.tf===a.tf&&bt.sel.k===a.k;
+    return`<tr class="click" tabindex="0" aria-selected="${on}" data-s="${esc(a.s)}" data-t="${a.tf}" data-k="${a.k}"><td>${esc(base(a.s))} ${a.tf} · ${a.n}</td><td>${m.n}</td><td>${m.wr==null?'–':fmt(100*m.wr,0)+'%'}</td><td>${pf(m.pf)}</td><td class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)}</td><td class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)}</td><td class="${m.r30?(m.r30.net>0?'pos':m.r30.n?'neg':''):''}">${m.r30?(m.r30.n?sgn(m.r30.net,0)+` <small>(${m.r30.n})</small>`:'0 tr.'):'–'}</td><td>${m.dd95!=null?'−'+fmt(m.dd95,0):'–'}</td><td class="${m.val.ok?'pos':'note'}" style="white-space:normal;min-width:120px">${m.val.ok?'✓ gra':esc(m.val.why)}</td></tr>`}).join('')}</tbody></table></div>
   <div><div class="fig" id="eqf"><svg role="img" aria-label="Krzywa kapitału z testu"></svg></div><div id="eqs"></div></div></div>`;
   out.querySelectorAll('#btt tr.click').forEach(r=>{const go=()=>{bt.sel={s:r.dataset.s,tf:r.dataset.t,k:r.dataset.k};renderBT()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   const m=btOf(bt.sel.s,bt.sel.tf,bt.sel.k),s=bt.sel;
@@ -1031,6 +1046,7 @@ function renderBT(){
    <span>Wynik netto</span><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b><span>Przed kosztami</span><b>${sgn(m.net+m.fees,0)} USDT</b>
    <span>Średnio</span><b>${m.avgR==null?'–':sgn(m.avgR,2)+' R'}</b><span>Profit factor</span><b>${pf(m.pf)}</b>
    <span>Okres kontrolny</span><b class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)} USDT · ${m.oos.n} tr.</b>
+   <span>Ostatnie 30 dni</span><b class="${m.r30&&m.r30.net>0?'pos':m.r30&&m.r30.n?'neg':''}">${m.r30?sgn(m.r30.net,0)+' USDT · '+m.r30.n+' tr.':'–'}</b>
    <span>Najgłębszy spadek</span><b>−${fmt(m.dd,0)} USDT</b><span>Spadek 95% (losowo)</span><b>${m.dd95!=null?'−'+fmt(m.dd95,0)+' USDT':'–'}</b><span>Seria strat</span><b>${m.ls}</b></div>
    <p class="${m.val.ok?'pos':'warn'}" style="font-size:14px">${m.val.ok?'✓ Dopuszczona: ':'✕ Nie gra: '}${esc(m.val.why)}</p>`;
   const svg=$('eqf').querySelector('svg');bt.ro&&bt.ro.disconnect();bt.ro=new ResizeObserver(()=>eqChart(svg,[0].concat(m.eq||[]),'transakcja'));bt.ro.observe(svg);

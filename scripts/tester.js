@@ -1,0 +1,51 @@
+// Tester na serwerze: prawdziwe, najświeższe świece z Bitget -> tester.json dla aplikacji.
+// Uruchamiany przez GitHub Actions. Użycie: node scripts/tester.js <plik wyjściowy>
+const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const src=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
+const mod={exports:{}};new Function('module',src)(mod);const E=mod.exports;
+const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES';
+const CORE=['BTCUSDT','ETHUSDT','SOLUSDT'],N=+process.env.PAIRS||15,OUT=process.argv[2]||'tester.json';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let calls=0;
+async function get(p){
+  for(let a=0;a<5;a++){
+    if(a)await sleep(800*2**(a-1));
+    try{calls++;const r=await fetch(API+p,{headers:{'user-agent':'kierunek-rynku-tester'}});const t=await r.text();
+      let j;try{j=JSON.parse(t)}catch(e){if(a===4)throw new Error(`HTTP ${r.status}: ${t.slice(0,120)}`);continue}
+      if(j.code==='00000')return j.data;
+      if(!/429|limit|frequen|busy|timeout/i.test(String(j.msg)+j.code))throw new Error('Bitget: '+j.msg);
+    }catch(e){if(a===4)throw e}
+  }
+}
+async function hist(sym,g,stepMs,maxN){
+  let end=Date.now(),all=[];
+  for(let p=0;p<50;p++){const d=await get(`history-candles?symbol=${sym}&${PT}&granularity=${g}&endTime=${end}&limit=200`);if(!d||!d.length)break;
+    const k=E.toK(d);if(!k.length||k[0].t>=end)break;all=k.concat(all);end=k[0].t;if(all.length>=maxN)break;await sleep(60)}
+  return E.mergeK([],all);
+}
+async function pool(items,n,fn){const out=new Array(items.length);let i=0;
+  await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;try{out[k]={ok:true,v:await fn(items[k])}}catch(e){out[k]={ok:false,e}}}}));return out}
+(async()=>{
+  const t0=Date.now(),tk=await get(`tickers?${PT}`),scan=E.scanRank(tk,N,E.CFG.minVol,CORE),syms=scan.pick.map(r=>r.s);
+  console.log(`Bitget: ${scan.all} kontraktów, ${scan.liquid} płynnych. Testuję ${syms.length}: ${syms.join(', ')}`);
+  const got=await pool(syms,3,async s=>({s,K1:await hist(s,'1H',3600000,8800),K15:await hist(s,'15m',900000,8700)}));
+  const now=Date.now(),res={},data={};
+  for(const g of got){if(!g.ok){console.log('  błąd',g.e.message);continue}const{s,K1,K15}=g.v;
+    if(K1.length<2000){console.log(`  ${s}: za krótka historia (${K1.length} świec 1h)`);continue}
+    res[s]=E.backtestSym(K1,now,K15);data[s]={h1:[K1[0].t,K1[K1.length-1].t,K1.length],m15:K15.length?[K15[0].t,K15[K15.length-1].t,K15.length]:null}}
+  const C=E.CFG,cfg=JSON.stringify(['ryzyko','maxTr','maxStrata','dzwignia','margin','minRR','maxHold','taker','slip'].map(k=>C[k]));
+  fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',data,res}));
+  // podsumowanie w logu
+  const d=t=>new Date(t).toISOString().slice(0,16).replace('T',' ');
+  const rows=[];for(const s in res)for(const tf of['15m','1h','2h','4h'])if(res[s][tf])for(const[k,n]of E.STRATS){const m=res[s][tf][k];rows.push({s,tf,n,m})}
+  rows.sort((a,b)=>(b.m.val.ok-a.m.val.ok)||((b.m.pf||0)-(a.m.pf||0)));
+  const f=(x,p=2)=>x==null||!isFinite(x)?'–':x.toFixed(p);
+  const lines=[`Test na prawdziwych danych Bitget, ${d(now)} UTC, ${calls} zapytań, ${Math.round((Date.now()-t0)/1000)} s`,
+    `Świece 1h od ${d(Math.min(...Object.values(data).map(x=>x.h1[0])))} do ${d(Math.max(...Object.values(data).map(x=>x.h1[1])))} UTC`,
+    `Dopuszczone: ${rows.filter(r=>r.m.val.ok).length} z ${rows.length} kombinacji`,'',
+    '| Kombinacja | Tr. | Traf. | PF | Wynik USDT | Kontrola | 30 dni | Zwrot | Maks. spadek | Sharpe | Status |','|---|---|---|---|---|---|---|---|---|---|---|'];
+  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.val.ok?'gra':m.val.why} |`)}
+  const txt=lines.join('\n');console.log(txt);
+  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt+'\n');
+})().catch(e=>{console.error('Test przerwany:',e.message);process.exit(1)});
