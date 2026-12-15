@@ -42,6 +42,15 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   for(const g of got){if(!g.ok){console.log('  błąd',g.e.message);continue}const{s,K1,K15}=g.v;
     if(K1.length<2000){console.log(`  ${s}: za krótka historia (${K1.length} świec 1h)`);continue}
     res[s]=E.backtestSym(K1,now,K15);data[s]={h1:[K1[0].t,K1[K1.length-1].t,K1.length],m15:K15.length?[K15[0].t,K15[K15.length-1].t,K15.length]:null}}
+  // sito z poradnika: 1000 losowych wersji wykresu i odporność na ustawienia, dla strategii, które przeszły walidację
+  const RUNS=+process.env.PERM||1000,tP=Date.now();let nPerm=0;
+  for(const g of got){if(!g.ok||!res[g.v.s])continue;const{s,K1,K15}=g.v;
+    const Ks={'15m':[K15,900000],'1h':[K1,3600000],'2h':[E.agg(K1,7200000,2),7200000],'4h':[E.agg(K1,14400000,4),14400000]};
+    for(const tf in res[s]){if(!Ks[tf]||!res[s][tf])continue;for(const[k]of E.STRATS){const m=res[s][tf][k];if(!m||!m.val||!m.val.ok)continue;
+      const[K,ms]=Ks[tf],left=17*60000-(Date.now()-t0),runs=left<120000?100:RUNS;
+      m.perm=E.permTest(K,ms,now,k,m.net,runs,1234);m.rob=E.robust(K,ms,now,k);nPerm++;
+      console.log(`  ${s} ${tf} ${k}: losowe wykresy p=${m.perm.p.toFixed(3)} (${runs}), ustawienia ${m.rob.pos}/${m.rob.n} ${JSON.stringify(m.rob.nets)}`)}}}
+  console.log(`Sito losowych wykresów: ${nPerm} strategii w ${Math.round((Date.now()-tP)/1000)} s`);
   // kontrola uczciwości (wzorem lookahead-analysis z freqtrade): sygnał z danych uciętych do świecy i musi być taki sam jak z pełnych danych
   let chk=0,bad=0;for(const g of got){if(!g.ok||g.v.K1.length<2000)continue;const K1=g.v.K1,last=K1.length-2,Ifull=E.indicators(K1),full=E.signals(Ifull,E.WARM,last);
     for(let r=0;r<40;r++){const i=E.WARM+50+Math.floor((last-E.WARM-60)*r/40),cut=K1.slice(0,i+1),Ic=E.indicators(cut),part=E.signals(Ic,E.WARM,i);
@@ -58,8 +67,8 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   const lines=[`Test na prawdziwych danych Bitget, ${d(now)} UTC, ${calls} zapytań, ${Math.round((Date.now()-t0)/1000)} s`,
     `Świece 1h od ${d(Math.min(...Object.values(data).map(x=>x.h1[0])))} do ${d(Math.max(...Object.values(data).map(x=>x.h1[1])))} UTC`,
     `Dopuszczone: ${rows.filter(r=>r.m.val.ok).length} z ${rows.length} kombinacji`,'',
-    '| Kombinacja | Tr. | Traf. | PF | Wynik USDT | Kontrola | 30 dni | Zwrot | Maks. spadek | Sharpe | Status |','|---|---|---|---|---|---|---|---|---|---|---|'];
-  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.val.ok?'gra':m.val.why} |`)}
+    '| Kombinacja | Tr. | Traf. | PF | Wynik USDT | Kontrola | 30 dni | Zwrot | Maks. spadek | Sharpe | Losowe p | Ustaw. | Status |','|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.perm?m.perm.p.toFixed(3):'–'} | ${m.rob?m.rob.pos+'/'+m.rob.n:'–'} | ${m.val.ok?'gra':m.val.why} |`)}
   const txt=lines.join('\n');console.log(txt);
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt+'\n');
 })().catch(e=>{console.error('Test przerwany:',e.message);process.exit(1)});

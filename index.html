@@ -248,7 +248,7 @@ tr.sel td{background:var(--line)}
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:30,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1,onlyCore:1};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1,onlyCore:1,needPerm:1,needRob:1,paperDays:14};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
@@ -467,6 +467,23 @@ function backtestTF(K,ms,now){
   for(const[k]of STRATS){const m=evalStrat(runTrades(K,fn[k],WARM,last),K[WARM].t,K[last].t);if(m.n>=10)m.rnd=randDir(K,fn[k],WARM,last,m.net);out[k]=m}
   out.from=K[WARM].t;out.to=K[last].t;out.hold=K[last].c/K[WARM].c-1;return out;
 }
+// test na losowych wersjach wykresu (permutacja świec jak u T. Mastersa): rozgrzewka zostaje prawdziwa, dalej luki i korpusy świec są tasowane,
+// więc rozkład zmian ceny jest ten sam, ale prawdziwych wzorców brak. Strategia z przewagą musi wyraźnie wygrywać z takimi wersjami.
+function permK(K,seed,keep){keep=keep==null?WARM:keep;let x=(seed>>>0)||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};
+  const n=K.length,g=[],b=[];for(let i=keep+1;i<n;i++){const p=K[i-1].c,k=K[i];g.push(Math.log(k.o/p));b.push([Math.log(k.h/k.o),Math.log(k.l/k.o),Math.log(k.c/k.o)])}
+  for(const a of[g,b])for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}
+  const out=K.slice(0,keep+1);let c=K[keep].c;
+  for(let i=keep+1;i<n;i++){const o=c*Math.exp(g[i-keep-1]),z=b[i-keep-1],k={t:K[i].t,o,h:o*Math.exp(z[0]),l:o*Math.exp(z[1]),c:o*Math.exp(z[2]),v:K[i].v};out.push(k);c=k.c}
+  return out}
+function stratNet(K,ms,now,k){const last=lastClosed(K,now,ms),I=indicators(K),fn=signals(I,WARM,last);return runTrades(K,fn[k],WARM,last).reduce((s,t)=>s+t.pnl,0)}
+function permTest(K,ms,now,k,net,runs,seed){let ge=0;const nets=[];
+  for(let r=0;r<runs;r++){const v=stratNet(permK(K,(seed||1)+r*7919),ms,now,k);nets.push(v);if(v>=net)ge++}
+  nets.sort((a,b)=>a-b);return{n:runs,p:(ge+1)/(runs+1),med:nets[runs>>1],p95:nets[Math.min(runs-1,Math.floor(runs*0.95))]}}
+// odporność na ustawienia: ta sama strategia przy krótszym i dłuższym czasie wyjścia oraz podwójnym poślizgu
+function robust(K,ms,now,k){const keep={maxHold:CFG.maxHold,slip:CFG.slip},nets=[];
+  try{for(const h of[0.5,1,1.5])for(const sl of[1,2]){CFG.maxHold=Math.max(4,Math.round(keep.maxHold*h));CFG.slip=keep.slip*sl;nets.push(Math.round(stratNet(K,ms,now,k)))}}
+  finally{Object.assign(CFG,keep)}
+  return{n:nets.length,pos:nets.filter(x=>x>0).length,nets}}
 function backtestSym(K1,now,K15){const out={at:now};
   if(K15&&K15.length>600)out['15m']=backtestTF(K15,15*60000,now);
   for(const[tf,ms]of[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]]){const need=ms/HOUR,K=need>1?agg(K1,ms,need):K1;if(K.length>300)out[tf]=backtestTF(K,ms,now)}
@@ -540,7 +557,7 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,permK,stratNet,permTest,robust,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
@@ -596,6 +613,9 @@ const CF=[
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
+  ['needPerm','Musi bić losowe wykresy','Strateg dopuszcza strategię, która na prawdziwym wykresie zarabia więcej niż na 95% z 1000 losowych wersji (test serwera)',0,1,1,'b'],
+  ['needRob','Musi działać przy innych ustawieniach','co najmniej 5 z 6 wariantów (czas wyjścia, poślizg) na plusie (test serwera)',0,1,1,'b'],
+  ['paperDays','Dni na papierze przed kontem','strategia gra najpierw w symulacji na prawdziwych cenach; 0 wyłącza',0,90,1],
   ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, złoto, srebro, ropa; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
   ['cryptoOnly','Tylko kryptowaluty','Skaner pomija kontrakty na akcje, ETF i surowce',0,1,1,'b'],
   ['slGuard','Przerwa po serii stopów','4 stopy w 24 h: całe konto stoi 4 h; 2 na parze: para stoi 12 h',0,1,1,'b'],
@@ -612,7 +632,7 @@ function cfgForm(){
 async function cfgSave(e){
   e.preventDefault();const o={};
   for(const [k,l,,mn,mx,,ty] of CF){if(ty==='b'){o[k]=$('c-'+k).checked?1:0;continue}const v=parseFloat(String($('c-'+k).value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx){$('cfgmsg').textContent=`${l}: podaj liczbę od ${fmt(mn,mn<1?1:0)} do ${fmt(mx,0)}.`;$('c-'+k).focus();return}o[k]=v}
-  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan','cooldown'])o[k]=Math.round(o[k]);const tfCh=o.dt15!==CFG.dt15;delete o.takerP;delete o.slipP;
+  o.taker=o.takerP/100;o.slip=o.slipP/100;for(const k of['maxTr','maxHold','maxOpen','maxDir','nScan','cooldown','paperDays'])o[k]=Math.round(o[k]);const tfCh=o.dt15!==CFG.dt15;delete o.takerP;delete o.slipP;
   cfgApply(o);await cfgStore();$('cfgmsg').textContent='Zapisano. Agenci pracują już według nowych zasad.'+(tfCh&&CFG.dt15?' Uruchom ponownie Testera, by sprawdził interwał 15m.':'');
   if(tfCh)loadAll();else renderAll();
 }
@@ -718,12 +738,12 @@ async function loadAll(){
 
 // ===== stan wykonawcy (symulacja) =====
 let EX=null;
-function exNew(){const now=Date.now();return{v:2,start:Math.floor(now/HOUR)*HOUR,pos:[],dec:[],seen:{},susp:{},lastReport:wday(now)}}
+function exNew(){const now=Date.now();return{v:2,start:Math.floor(now/HOUR)*HOUR,pos:[],dec:[],seen:{},susp:{},okSince:{},lastReport:wday(now)}}
 function exValid(d){return d&&d.v===2&&isFinite(d.start)&&Array.isArray(d.pos)&&Array.isArray(d.dec)&&d.seen&&d.susp}
 async function exLoad(){let d=null;
   try{const t=await IO.read('wykonawca.json');if(t)d=JSON.parse(t)}catch(e){}
   if(!exValid(d))try{const l=JSON.parse(localStorage.getItem('kr-ex')||'null');if(exValid(l))d=l}catch(e){}
-  EX=exValid(d)?d:exNew();if(!exValid(d))await exSave()}
+  EX=exValid(d)?d:exNew();EX.okSince=EX.okSince||{};if(!exValid(d))await exSave()}
 let saving=Promise.resolve(),saveErr=null;
 function exSave(){saving=saving.then(async()=>{const txt=JSON.stringify(EX);
   try{localStorage.setItem('kr-ex',txt);saveErr=null}catch(e){saveErr='Pamięć jest pełna: symulacja nie została zapisana.'}
@@ -767,7 +787,7 @@ function runTeam(){
 }
 function gate(c,btcV){
   const steps=[],add=(a,s,m)=>steps.push({a,s,m}),d=c.d,sg=c.sg;let mult=1;
-  const done=()=>{for(let i=steps.length;i<6;i++)steps.push({a:i,s:'skip',m:'nie sprawdzano'});return{ok:false,steps}};
+  const done=()=>{if(steps[3]&&steps[3].s==='no'&&EX.okSince)delete EX.okSince[comboKey(c.sym,c.tf,c.k)];for(let i=steps.length;i<6;i++)steps.push({a:i,s:'skip',m:'nie sprawdzano'});return{ok:false,steps}};
   // 01 skaner
   add(0,'ok',d.rank?`#${d.rank} na liście płynności · obrót ${fmt(d.vol/1e6,0)} mln USDT`:'para z otwartą pozycją');
   // 02 analityk
@@ -787,11 +807,14 @@ function gate(c,btcV){
     steps[2].m+=' · '+txt+(an.sig?'':' (bez potwierdzonej przewagi)')}
   // 04 strateg
   const ck=comboKey(c.sym,c.tf,c.k),m=btOf(c.sym,c.tf,c.k);
-  if(EX.susp[ck]){add(3,'no',`${SN[c.k]} ${c.tf} wstrzymana przez Recenzenta`);return done()}
+  if(EX.susp[ck]){delete EX.okSince[ck];add(3,'no',`${SN[c.k]} ${c.tf} wstrzymana przez Recenzenta`);return done()}
   if(!m){if(CFG.needVal){add(3,'no','brak testu historii dla tej pary');return done()}add(3,'warn','bez testu historii')}
   else if(!m.val.ok){if(CFG.needVal){add(3,'no',`${SN[c.k]} ${c.tf}: ${m.val.why}`);return done()}add(3,'warn',`${SN[c.k]} ${c.tf}: ${m.val.why}`)}
   else if(CFG.needRecent&&m.r30&&m.r30.n>=3&&!(m.r30.net>0)){add(3,'no',`${SN[c.k]} ${c.tf}: traci w ostatnich 30 dniach (${sgn(m.r30.net,0)} USDT, ${m.r30.n} tr.)`);return done()}
-  else add(3,'ok',`${SN[c.k]} ${c.tf}: ${m.val.why}${m.r30&&m.r30.n?` · 30 dni ${sgn(m.r30.net,0)} USDT`:''}`);
+  else if(CFG.needPerm&&m.perm&&m.perm.p>0.05){add(3,'no',`${SN[c.k]} ${c.tf}: na losowych wersjach wykresu zarabia podobnie (p=${fmt(m.perm.p,2)}), więc przewaga może być przypadkiem`);return done()}
+  else if(CFG.needRob&&m.rob&&m.rob.pos<m.rob.n-1){add(3,'no',`${SN[c.k]} ${c.tf}: działa tylko przy części ustawień (${m.rob.pos} z ${m.rob.n} wariantów na plusie)`);return done()}
+  else add(3,'ok',`${SN[c.k]} ${c.tf}: ${m.val.why}${m.perm?` · lepsza niż ${fmt(100*(1-m.perm.p),0)}% losowych wykresów`:''}${m.r30&&m.r30.n?` · 30 dni ${sgn(m.r30.net,0)} USDT`:''}`);
+  if(steps[3]&&steps[3].s==='ok'){const ck2=comboKey(c.sym,c.tf,c.k);if(!EX.okSince[ck2])EX.okSince[ck2]=c.et}
   // 05 ryzyko
   const s=c.dir==='LONG'?1:-1,e=c.op*(1+s*CFG.slip);
   if(s*(e-sg.stop)<=0||s*(sg.target-e)<=0){add(4,'no','cena przy otwarciu była już za stopem albo celem');return done()}
@@ -1177,6 +1200,8 @@ function renderBT(){
    <span>Wynik netto</span><b class="${m.net>=0?'pos':'neg'}">${sgn(m.net,0)} USDT</b><span>Przed kosztami</span><b>${sgn(m.net+m.fees,0)} USDT</b>
    <span>Średnio</span><b>${m.avgR==null?'–':sgn(m.avgR,2)+' R'}</b><span>Profit factor</span><b>${pf(m.pf)}</b>
    <span>Okres kontrolny</span><b class="${m.oos.net>=0?'pos':'neg'}">${sgn(m.oos.net,0)} USDT · ${m.oos.n} tr.</b>
+   <span>Losowe wersje wykresu</span><b class="${m.perm?(m.perm.p<=0.05?'pos':'neg'):''}">${m.perm?`lepsza niż ${fmt(100*(1-m.perm.p),0)}% z ${m.perm.n}`:'– (liczy serwer)'}</b>
+   <span>Inne ustawienia</span><b class="${m.rob?(m.rob.pos>=m.rob.n-1?'pos':'neg'):''}">${m.rob?`${m.rob.pos} z ${m.rob.n} na plusie`:'– (liczy serwer)'}</b>
    <span>Lepsza niż losowy kierunek</span><b class="${m.rnd&&m.rnd.pct>=0.9?'pos':''}">${m.rnd?fmt(100*m.rnd.pct,0)+'% z 40 prób':'–'}</b>
    <span>Kup i trzymaj tę parę</span><b>${bt.res[s.s]&&bt.res[s.s][s.tf]&&bt.res[s.s][s.tf].hold!=null?pct(bt.res[s.s][s.tf].hold):'–'}</b>
    <span>Ostatnie 30 dni</span><b class="${m.r30&&m.r30.net>0?'pos':m.r30&&m.r30.n?'neg':''}">${m.r30?sgn(m.r30.net,0)+' USDT · '+m.r30.n+' tr.':'–'}</b>
@@ -1310,6 +1335,7 @@ async function lvOpen(c,pos){
   const today=wday(Date.now()),lossT=LV.trades.filter(t=>t.status==='closed'&&t.pnl!=null&&wday(t.te)===today).reduce((s,t)=>s+t.pnl,0);
   if(lossT<=-CFG.maxStrata)return skip(`dzienny limit straty (${sgn(lossT,0)} USDT)`);
   if(LV.trades.filter(t=>t.status!=='error'&&wday(t.t)===today).length>=CFG.maxTr)return skip(`limit ${CFG.maxTr} transakcji dziennie`);
+  const pp=paperState(sym,c.tf,c.k);if(pp&&!pp.ok)return skip(pp.why);
   const ct=CT[sym];if(!ct)return skip('brak danych kontraktu z Bitget');
   if(ct.symbolStatus&&ct.symbolStatus!=='normal')return skip('kontrakt ma status '+ct.symbolStatus);
   let px;try{const tk=await getJSON(`ticker?symbol=${sym}&${PT}`);px=+((tk&&tk[0])||tk).lastPr}catch(e){return skip('brak ceny: '+e.message)}
@@ -1329,6 +1355,13 @@ async function lvOpen(c,pos){
     const m=`Otwarta ${tag}: ${size} po ok. ${rPx(sym,px)} · stop ${t.stop} · cel ${t.target} · ${lev}×`;lvLog(m);notify('Na żywo: '+m)}
   catch(e){t.status='error';t.err=e.message;LV.errs++;const m=`${tag}: zlecenie odrzucone, ${e.message}`;lvLog(m);notify('Na żywo: '+m);lvAfterErr()}
   return t}
+// zasada z poradnika: strategia najpierw gra na papierze (symulacja Wykonawcy na prawdziwych cenach), dopiero potem na koncie
+function paperState(sym,tf,k){const days=CFG.paperDays|0;if(!days)return null;const ck=comboKey(sym,tf,k),since=EX.okSince&&EX.okSince[ck];
+  if(!since)return{ok:false,why:'strategia jeszcze nie grała na papierze',d:0};
+  const d=(Date.now()-since)/DAY,cl=EX.pos.filter(p=>p.status==='closed'&&p.sym===sym&&p.tf===tf&&p.k===k&&p.t>=since),net=cl.reduce((s,p)=>s+p.pnl,0);
+  if(d<days)return{ok:false,why:`gra na papierze dopiero ${fmt(d,1)} z ${days} dni`,d,net,n:cl.length};
+  if(net<0)return{ok:false,why:`na papierze traci (${sgn(net,0)} USDT w ${cl.length} tr.)`,d,net,n:cl.length};
+  return{ok:true,d,net,n:cl.length}}
 function lvAfterErr(){if(LV.errs>=3&&LV.on){LV.on=false;const m='3 błędy z rzędu: handel na żywo wyłączony. Sprawdź dziennik w zakładce Zasady.';lvLog(m);notify(m)}}
 async function lvSetup(sym,lev){
   if(!LV.posMode){try{await bg('POST','/api/v2/mix/account/set-position-mode',{productType:UPT,posMode:'one_way_mode'})}catch(e){lvLog('Tryb jednego kierunku: '+e.message)}LV.posMode=true}
@@ -1363,6 +1396,8 @@ function renderLive(){const el=$('live');if(!el)return;
    <div class="btc">
     ${LV.on?'<button id="lvoff">Wyłącz handel na żywo</button>':`<label class="note"><input type="checkbox" id="lvack"> Rozumiem, że bot składa prawdziwe zlecenia za prawdziwe pieniądze</label><button id="lvon" disabled>Włącz handel na żywo</button>`}
     <button id="lvchk" class="ghost">Sprawdź konto</button>${lvPos.length?'<button id="lvall" class="ghost">Zamknij wszystkie pozycje</button>':''}<button id="lvdel" class="ghost">Usuń klucz</button></div>
+   ${(()=>{const L=Object.keys(EX.okSince||{}).map(ck=>{const[sy,tf,k]=ck.split('|'),ps=paperState(sy,tf,k);return ps?`<li>${esc(base(sy))} ${tf} ${SN[k]||k}: ${ps.ok?'<b class="pos">gotowa na konto</b>':esc(ps.why)}${ps.n?` · na papierze ${ps.n} tr., ${sgn(ps.net,0)} USDT`:''}</li>`:''}).join('');
+     return CFG.paperDays?`<h3>Najpierw papier (${CFG.paperDays} dni)</h3><p class="note">Na konto trafiają tylko strategie, które przez ${CFG.paperDays} dni grały w symulacji na prawdziwych cenach i nie straciły.</p>${L?`<ul>${L}</ul>`:'<p class="note">Żadna strategia jeszcze nie zaczęła okresu na papierze.</p>'}`:''})()}
    <p class="note" id="lvconf" aria-live="polite"></p>
    ${LV.log.length?`<details class="how" open><summary>Dziennik handlu na żywo</summary><ul>${LV.log.slice(-15).reverse().map(l=>`<li>${new Date(l.t).toLocaleString('pl-PL')} · ${esc(l.m)}</li>`).join('')}</ul></details>`:''}`;
   if($('lvack'))$('lvack').onchange=e=>{$('lvon').disabled=!e.target.checked};
