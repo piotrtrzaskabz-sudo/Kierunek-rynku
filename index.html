@@ -224,6 +224,7 @@ tr.sel td{background:var(--line)}
 </main>
 
 <main id="v-zasady" class="band" hidden>
+  <section id="live" aria-label="Konto Bitget" style="margin:0 0 36px"></section>
   <h2>Twoje zasady</h2>
   <p class="sum">Te liczby trafiają do agentów Ryzyka, Wykonawcy, Testera i Skanera. Zmiana nie przelicza pozycji już zamkniętych. Test historii trzeba po zmianie kosztów albo ryzyka uruchomić ponownie.</p>
   <form id="cfgform" class="cfgf"></form>
@@ -246,7 +247,7 @@ tr.sel td{background:var(--line)}
 
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
-const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
+const CFG_DEF={ryzyko:30,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
   nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1,onlyCore:1};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
@@ -472,7 +473,7 @@ function backtestSym(K1,now,K15){const out={at:now};
   return out}
 
 // Twoja lista: kryptowaluty i wybrane kontrakty na surowce i akcje; ropa ma na Bitget różne nazwy, bierzemy pierwszą istniejącą
-const WATCH=[['BTCUSDT'],['ETHUSDT'],['SOLUSDT'],['HYPEUSDT'],['LINKUSDT'],['XRPUSDT'],['XAUUSDT'],['XAGUSDT'],['USOILUSDT','WTIUSDT','CLUSDT','OILUSDT','UKOILUSDT','BRENTUSDT'],['NVDAUSDT']];
+const WATCH=[['BTCUSDT'],['ETHUSDT'],['SOLUSDT'],['HYPEUSDT'],['LINKUSDT'],['XAUUSDT'],['XAGUSDT'],['CLUSDT','USOILUSDT','WTIUSDT','OILUSDT']];
 function resolveWatch(tickers){const have=new Set((tickers||[]).map(t=>String(t.symbol)));return WATCH.map(a=>a.find(s=>have.has(s))).filter(Boolean)}
 // ===== 01 Skaner =====
 // aktywa niekryptowalutowe na Bitget (akcje, ETF, surowce) – gdy giełda nie oznaczy ich w liście kontraktów
@@ -595,7 +596,7 @@ const CF=[
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
-  ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, XRP, złoto, srebro, ropa, Nvidia; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
+  ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, złoto, srebro, ropa; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
   ['cryptoOnly','Tylko kryptowaluty','Skaner pomija kontrakty na akcje, ETF i surowce',0,1,1,'b'],
   ['slGuard','Przerwa po serii stopów','4 stopy w 24 h: całe konto stoi 4 h; 2 na parze: para stoi 12 h',0,1,1,'b'],
   ['swanGuard','Połowa wielkości przez 3 dni po krachu BTC','czarny łabędź według analizy historii',0,1,1,'b'],
@@ -681,9 +682,9 @@ async function loadFng(){
   if(fng&&Date.now()-fng.at<HOUR)return;
   try{const j=JSON.parse(await IO.get(FNG)),d=j&&j.data&&j.data[0],v=d?+d.value:NaN;if(isFinite(v))fng={v,at:Date.now()}}catch(e){}
 }
-let nonCrypto=new Set(),ctAt=0;
+let nonCrypto=new Set(),ctAt=0;const CT={};
 async function loadContracts(){if(Date.now()-ctAt<24*HOUR)return;ctAt=Date.now();
-  try{const d=await getJSON(`contracts?${PT}`);const s=new Set();for(const c of d||[]){const v=x=>String(x||'').toLowerCase();if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')s.add(String(c.symbol))}nonCrypto=s}catch(e){}}
+  try{const d=await getJSON(`contracts?${PT}`);const s=new Set();for(const c of d||[]){CT[String(c.symbol)]=c;const v=x=>String(x||'').toLowerCase();if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')s.add(String(c.symbol))}nonCrypto=s}catch(e){}}
 async function loadSym(row){
   const s=row.s,[k1,k4,F0,k15]=await Promise.all([candles(s,'1H'),candles(s,'4H'),fundingCached(s).catch(()=>[]),CFG.dt15?candles(s,'15m').catch(()=>[]):[]]);
   if(k1.length<100)throw new Error('za mało świec');
@@ -707,7 +708,7 @@ async function loadAll(){
     res.forEach((r,i)=>{const s=need[i].s;if(r.ok){st[s]=r.v;delete st[s].err}else{st[s]=st[s]||{s};st[s].err=r.e&&r.e.message||'błąd'}});
     for(const s of Object.keys(st))if(!need.some(r=>r.s===s))delete st[s];
     if(!first)for(const s of CORE){const v=st[s]&&st[s].comb&&st[s].comb.v;if(prev[s]&&v&&prev[s]!==v)notify(`${base(s)}: kierunek zmienił się z ${prev[s]} na ${v}`)}
-    runTeam();
+    runTeam();liveTick();
     const bad=res.filter(r=>!r.ok).length;
     $('status').textContent=`Bitget USDT-M · ${scan.pick.length} par w skanie · odświeżono ${new Date().toLocaleTimeString('pl-PL')}`+(bad?` · błędy: ${bad}`:'');
   }catch(e){$('status').textContent='Nie udało się pobrać rynku: '+e.message}
@@ -748,6 +749,7 @@ function runTeam(){
     resolveUpTo(c.et);
     const r=gate(c,btcV);D.seen[c.key]=c.t;
     D.dec.push({t:c.et,sym:c.sym,tf:c.tf,k:c.k,dir:c.dir,ok:r.ok,steps:r.steps});
+    if(r.ok&&LV&&LV.on)lvNew.push({key:c.key,sym:c.sym,tf:c.tf,k:c.k,dir:c.dir,et:c.et,ms:c.ms,pos:r.pos});
     if(r.ok){D.pos.push(r.pos);ev.push(`Otwarta ${c.dir} ${base(c.sym)} ${c.tf} (${SN[c.k]}) po ${fmt(r.pos.e,c.d.d)}`)}
   }
   resolveUpTo(null);
@@ -842,7 +844,7 @@ function review(){
 function setView(v){if(!['zespol','rynek','test','historia','zasady'].includes(v))v='zespol';view=v;
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   ['zespol','rynek','test','historia','zasady'].forEach(x=>$('v-'+x).hidden=x!==v);renderAll()}
-function renderAll(){if(!EX)return;if(view==='zespol')renderTeam();else if(view==='rynek')renderMarket();else if(view==='test')renderBT();else if(view==='historia')renderHist();
+function renderAll(){if(!EX)return;if(view==='zespol')renderTeam();else if(view==='rynek')renderMarket();else if(view==='test')renderBT();else if(view==='historia')renderHist();else if(view==='zasady')renderLive();
   const nOpen=EX.pos.filter(p=>p.status==='open').length;$('tabs').querySelector('[data-v=zespol]').innerHTML='Zespół'+(nOpen?`<b>${nOpen}</b>`:'')}
 function agentState(){
   const now=Date.now(),D=EX,open=D.pos.filter(p=>p.status==='open'),closed=D.pos.filter(p=>p.status==='closed'),today=wday(now);
@@ -871,7 +873,7 @@ function renderTeam(){
   $('kpi').innerHTML=k('Kapitał symulacji',`${fmt(CFG.kapital+net,2)} <small>USDT</small>`)+k('Wynik dziś',sgn(dn,2),dn>0?'pos':dn<0?'neg':'')+k('Od startu',sgn(net,2),net>0?'pos':net<0?'neg':'')+k('Otwarte',`${open.length} <small>${open.length?sgn(ur,2)+' USDT':''}</small>`)+k('Trafione',closed.length?`${fmt(100*w/closed.length,0)}% <small>z ${closed.length}</small>`:'–');
   const ddv=team.dd||0,ddl=CFG.maxDD/100*CFG.kapital,halt=CFG.maxDD&&ddv>=ddl,tested=Object.keys(bt.res).length>0,dayStop=closed.filter(p=>wday(p.te)===today).reduce((s,p)=>s+p.pnl,0)<=-CFG.maxStrata;
   const status=EX.halt?['STOP RĘCZNY','neg']:halt?['WSTRZYMANY','neg']:!tested?['CZEKA NA TEST','wrn']:dayStop?['LIMIT DNIA','wrn']:busy?['ANALIZUJE','pos']:['DZIAŁA','pos'];
-  $('deskst').innerHTML=`<dt>RYNKI</dt><dd>${scan?'LIVE · Bitget':'–'}</dd><dt>PARY</dt><dd>${scan?scan.pick.length:'–'}</dd><dt>INTERWAŁY</dt><dd>${TF.map(t=>t[0]).join(' ')}</dd><dt>AGENCI</dt><dd>8</dd><dt>TRYB</dt><dd>PAPER</dd><dt>STATUS</dt><dd class="${status[1]}">${status[0]}</dd>`;
+  $('deskst').innerHTML=`<dt>RYNKI</dt><dd>${scan?'LIVE · Bitget':'–'}</dd><dt>PARY</dt><dd>${scan?scan.pick.length:'–'}</dd><dt>INTERWAŁY</dt><dd>${TF.map(t=>t[0]).join(' ')}</dd><dt>AGENCI</dt><dd>8</dd><dt>TRYB</dt><dd>${LV&&LV.on?'NA ŻYWO':'PAPER'}</dd><dt>STATUS</dt><dd class="${status[1]}">${status[0]}</dd>`;
   const ws=[['Skan',!!scan],['Analiza',Object.values(st).some(d=>d.comb)],['Plan',D.dec.length>0],['Wykonanie',D.pos.length>0],['Test',tested],['Recenzja',closed.length>0],['Poprawa',(team.rev||[]).some(x=>x.lvl==='imp')||Object.keys(D.susp).length>0]];
   $('halt').textContent=EX.halt?'Wznów handel':'Wstrzymaj handel';$('halt').onclick=async()=>{EX.halt=!EX.halt;await exSave();renderTeam()};
   $('wf').innerHTML=ws.map(([n,on])=>`<li class="${n==='Wykonanie'&&halt?'bad':on?'on':''}">${n}</li>`).join('');
@@ -1198,7 +1200,7 @@ function webExtras(){
 }
 async function start(){
   $('ctl').hidden=false;$('tabs').hidden=false;$('gate').hidden=true;
-  await cfgLoad();cfgForm();await btLoad();await exLoad();
+  await cfgLoad();cfgForm();await btLoad();await exLoad();if(IO.mode==='desktop')await lvLoad();
   $('cfgform').onsubmit=cfgSave;
   $('cfgdef').onclick=async()=>{cfgApply(CFG_DEF);cfgForm();await cfgStore();$('cfgmsg').textContent='Przywrócono domyślne zasady.';renderAll()};
   $('refresh').onclick=loadAll;$('btrun').onclick=runBT;$('xcsv').onclick=exportCSV;
@@ -1231,7 +1233,7 @@ async function init(){
   desktop.app&&desktop.app.dock&&desktop.app.dock.setIcon(icon()).catch(()=>{});
   let s='prompt';try{s=await desktop.permissions.state('full-access')}catch(e){}
   if(s==='granted'){start();return}
-  showGate(`<p>Aby pobierać dane z Bitget, aplikacja uruchamia na Twoim komputerze polecenie <b>curl</b> do publicznego API giełdy (bez kluczy i bez dostępu do konta). Potrzebuje do tego zgody na „pełny dostęp”. Opcjonalnie może też wysyłać powiadomienia o decyzjach zespołu.</p><button id="perm">Zezwól i pobierz dane</button>`);
+  showGate(`<p>Aby pobierać dane z Bitget, aplikacja uruchamia na Twoim komputerze polecenie <b>curl</b> do API giełdy. Dopóki w zakładce Zasady nie podłączysz klucza API, korzysta tylko z danych publicznych, bez dostępu do konta. Potrzebuje do tego zgody na „pełny dostęp”. Opcjonalnie może też wysyłać powiadomienia o decyzjach zespołu.</p><button id="perm">Zezwól i pobierz dane</button>`);
   $('perm').onclick=async()=>{
     try{const r=await desktop.permissions.request(['full-access','notifications']);
       if(r['full-access']==='granted')start();
@@ -1239,6 +1241,139 @@ async function init(){
     }catch(e){showGate(`<p class="err">${esc(e.message)}</p>`)}
   };
 }
+// ===== Handel na żywo na Bitget (tylko aplikacja na komputerze) =====
+// Klucz API leży w pliku na tym komputerze i nie trafia ani do telefonu, ani na GitHub. Każde zlecenie ma stop-loss i cel złożone od razu na giełdzie.
+const LIVE_ALLOW=new Set(WATCH.flat()),KDIR=JDIR+'/.bitget',KFILE=KDIR+'/klucz.json',BG='https://api.bitget.com',UPT='USDT-FUTURES';
+let LV=null,lvKey=null,lvQ=Promise.resolve(),lvNew=[],lvAcc=null,lvPos=[],lvOff=0,lvErr='',lvBusy=false;
+function lvFresh(){return{v:1,on:false,startEq:null,peakEq:null,trades:[],log:[],errs:0,setup:{},posMode:false}}
+async function lvLoad(){let d=null;try{const t=await IO.read('na-zywo.json');if(t)d=JSON.parse(t)}catch(e){}
+  LV=d&&d.v===1&&Array.isArray(d.trades)&&Array.isArray(d.log)?d:lvFresh();
+  try{if(await desktop.fs.exists(KFILE)){const k=JSON.parse(await desktop.fs.readFile(KFILE,'utf8'));if(k&&k.key&&k.secret&&k.pass)lvKey=k}}catch(e){lvKey=null}}
+function lvSave(){return IO.write('na-zywo.json',JSON.stringify(LV)).catch(()=>{})}
+function lvLog(m){LV.log.push({t:Date.now(),m});if(LV.log.length>300)LV.log=LV.log.slice(-300)}
+const liveOK=()=>!!(IO&&IO.mode==='desktop'&&window.crypto&&crypto.subtle&&LV);
+async function hmac64(secret,msg){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const b=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)));let x='';for(const c of b)x+=String.fromCharCode(c);return btoa(x)}
+const cq=v=>'"'+String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/[\r\n]/g,'')+'"';
+// zapytanie z podpisem: nagłówki i treść idą do curl przez stdin, więc klucza nie widać na liście procesów
+async function bg(method,path,params){
+  if(!lvKey)throw new Error('brak klucza API');
+  const q=method==='GET'&&params?new URLSearchParams(params).toString():'',body=method==='POST'?JSON.stringify(params||{}):'';
+  const ts=String(Date.now()+lvOff),sign=await hmac64(lvKey.secret,ts+method+path+(q?'?'+q:'')+body);
+  const cfg=[`url = ${cq(BG+path+(q?'?'+q:''))}`,`request = ${cq(method)}`,
+    ...[['ACCESS-KEY',lvKey.key],['ACCESS-SIGN',sign],['ACCESS-TIMESTAMP',ts],['ACCESS-PASSPHRASE',lvKey.pass],['Content-Type','application/json'],['locale','en-US']].map(([h,v])=>`header = ${cq(h+': '+v)}`)];
+  if(body)cfg.push(`data-binary = ${cq(body)}`);
+  const r=await desktop.childProcess.exec('curl -sS --compressed --max-time 20 -K -',{timeout:25000,input:cfg.join('\n')+'\n'});
+  if(r.code!==0)throw new Error('brak odpowiedzi Bitget (curl kod '+r.code+')');
+  let j;try{j=JSON.parse(r.stdout)}catch(e){throw new Error('nieczytelna odpowiedź Bitget')}
+  if(j.code!=='00000'){const e=new Error(`Bitget ${j.code}: ${j.msg}`);e.code=j.code;throw e}
+  return j.data}
+async function lvSync(){try{const j=JSON.parse(await IO.get(BG+'/api/v2/public/time'));const st=+(j.data&&j.data.serverTime);if(st)lvOff=st-Date.now()}catch(e){}}
+function rPx(sym,p){const c=CT[sym];if(!c)return String(p);const d=+c.pricePlace||0,stp=(+c.priceEndStep||1)/10**d;return(Math.round(p/stp)*stp).toFixed(d)}
+function rQty(sym,q){const c=CT[sym];if(!c)return null;const d=+c.volumePlace||0,m=+c.sizeMultiplier||1/10**d;return(Math.floor(q/m+1e-9)*m).toFixed(d)}
+function liveTick(){if(!liveOK()||!lvKey)return Promise.resolve();lvQ=lvQ.then(lvStep).catch(e=>{lvErr=e.message}).then(()=>{lvBusy=false;if(view==='zasady')renderLive()});return lvQ}
+async function lvStep(){
+  lvBusy=true;lvErr='';await lvSync();
+  const acc=(await bg('GET','/api/v2/mix/account/accounts',{productType:UPT}))||[],a=acc.find(x=>x.marginCoin==='USDT')||acc[0];
+  const eq=a?(+a.usdtEquity||+a.accountEquity):NaN;
+  const pos=((await bg('GET','/api/v2/mix/position/all-position',{productType:UPT,marginCoin:'USDT'}))||[]).filter(p=>+p.total>0);
+  lvAcc={eq,avail:a?+a.available:NaN,upl:a?+a.unrealizedPL:NaN,t:Date.now()};lvPos=pos;
+  const now=Date.now(),open=()=>LV.trades.filter(t=>t.status==='open');
+  // zlecenia bez potwierdzenia (np. zamknięta aplikacja w trakcie): rozstrzyga stan na giełdzie
+  for(const t of LV.trades.filter(t=>t.status==='sending'&&now-t.t>60000)){t.status=pos.some(p=>p.symbol===t.sym)?'open':'error';if(t.status==='error')t.err='brak potwierdzenia zlecenia'}
+  // pozycje zamknięte przez giełdę (stop albo cel)
+  for(const t of open()){if(pos.some(p=>p.symbol===t.sym)||now-t.t<90000)continue;
+    let x=null;try{const h=await bg('GET','/api/v2/mix/position/history-position',{productType:UPT,symbol:t.sym,limit:'10'});x=((h&&(h.list||h))||[]).filter(r=>+r.uTime>=t.t-60000).sort((a,b)=>+b.uTime-+a.uTime)[0]||null}catch(e){}
+    Object.assign(t,{status:'closed',te:x?+x.uTime:now,x:x?+x.closeAvgPrice:null,pnl:x?+x.netProfit:null,why:t.why||'giełda (stop albo cel)'});
+    const m=`${base(t.sym)} ${t.dir} zamknięta na Bitget: ${t.pnl!=null?sgn(t.pnl,2)+' USDT':'wynik nieznany'}`;lvLog(m);notify('Na żywo: '+m)}
+  if(!LV.on){lvNew=[];await lvSave();return}
+  if(LV.startEq==null&&isFinite(eq)){LV.startEq=eq;LV.peakEq=eq;lvLog(`Start handlu na żywo, kapitał ${fmt(eq,2)} USDT`)}
+  if(isFinite(eq))LV.peakEq=Math.max(LV.peakEq||eq,eq);
+  // twardy stop konta (jak w passivbot): spadek kapitału o maxDD% od startu zamyka wszystko
+  if(isFinite(eq)&&LV.startEq&&eq<=LV.startEq*(1-CFG.maxDD/100)){
+    const m=`Twardy stop konta: kapitał ${fmt(eq,2)} USDT, ${fmt(100*(1-eq/LV.startEq),1)}% poniżej startu. Zamykam wszystkie pozycje i wyłączam handel na żywo.`;
+    lvLog(m);notify(m);await lvCloseAll('twardy stop konta');LV.on=false;EX.halt=true;await exSave();lvNew=[];await lvSave();return}
+  // stop-loss musi leżeć na giełdzie; wyjście po czasie
+  let PL=null;try{const d=await bg('GET','/api/v2/mix/order/orders-plan-pending',{productType:UPT,planType:'profit_loss'});PL=(d&&(d.entrustedList||d))||[]}catch(e){}
+  for(const t of open()){if(!pos.some(p=>p.symbol===t.sym))continue;
+    if(PL){if(PL.some(o=>o.symbol===t.sym&&/loss/.test(String(o.planType))))t.noSL=0;else if(now-t.t>60000&&(t.noSL=(t.noSL||0)+1)>=2){await lvClose(t,'brak stop-lossa na giełdzie');continue}}
+    if(now>=t.t+t.hold*t.ms)await lvClose(t,`limit czasu ${t.hold} świec`)}
+  const q=lvNew;lvNew=[];for(const c of q)await lvOpen(c,pos);
+  await lvSave()}
+async function lvOpen(c,pos){
+  const sym=c.sym,tag=`${base(sym)} ${c.tf} ${c.dir}`,skip=m=>{lvLog(`${tag}: pominięte, ${m}`);return null};
+  if(!LIVE_ALLOW.has(sym))return skip('para spoza listy');
+  if(!LV.on||EX.halt)return skip('handel wstrzymany');
+  if(Date.now()-c.et>Math.min(c.ms/4,15*60000))return skip('sygnał sprzed zbyt dawna');
+  if(pos.some(p=>p.symbol===sym)||LV.trades.some(t=>(t.status==='open'||t.status==='sending')&&t.sym===sym))return skip('na tej parze jest już pozycja');
+  if(pos.length>=CFG.maxOpen)return skip(`limit ${CFG.maxOpen} otwartych pozycji`);
+  const today=wday(Date.now()),lossT=LV.trades.filter(t=>t.status==='closed'&&t.pnl!=null&&wday(t.te)===today).reduce((s,t)=>s+t.pnl,0);
+  if(lossT<=-CFG.maxStrata)return skip(`dzienny limit straty (${sgn(lossT,0)} USDT)`);
+  if(LV.trades.filter(t=>t.status!=='error'&&wday(t.t)===today).length>=CFG.maxTr)return skip(`limit ${CFG.maxTr} transakcji dziennie`);
+  const ct=CT[sym];if(!ct)return skip('brak danych kontraktu z Bitget');
+  if(ct.symbolStatus&&ct.symbolStatus!=='normal')return skip('kontrakt ma status '+ct.symbolStatus);
+  let px;try{const tk=await getJSON(`ticker?symbol=${sym}&${PT}`);px=+((tk&&tk[0])||tk).lastPr}catch(e){return skip('brak ceny: '+e.message)}
+  const s=c.dir==='LONG'?1:-1,stop=c.pos.stop,target=c.pos.target;
+  if(!(s*(px-stop)>0&&s*(target-px)>0))return skip('cena jest już za stopem albo celem');
+  const rr=Math.abs(target-px)/Math.abs(px-stop);if(rr<CFG.minRR-1e-9)return skip(`R:R przy obecnej cenie ${fmt(rr,2)}`);
+  const size=rQty(sym,sizeQty(s,px*(1+s*CFG.slip),stop,c.pos.mult));
+  if(!size||!(+size>=+ct.minTradeNum)||+size*px<(+ct.minTradeUSDT||5))return skip('pozycja mniejsza niż minimum giełdy');
+  const P=plan(c.dir,px,stop,target);if(P&&!P.liqOk)return skip('likwidacja za blisko stopu');
+  const lev=Math.max(1,Math.min(P?P.lev:CFG.dzwignia,+ct.maxLever||CFG.dzwignia,CFG.dzwignia));
+  try{await lvSetup(sym,lev)}catch(e){LV.errs++;lvAfterErr();return skip('ustawienia konta: '+e.message)}
+  const coid='kr'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const t={id:coid,key:c.key,sym,tf:c.tf,k:c.k,dir:c.dir,t:Date.now(),ms:c.ms,hold:CFG.maxHold,e:px,stop:+rPx(sym,stop),target:+rPx(sym,target),size:+size,lev,status:'sending'};
+  LV.trades.push(t);if(LV.trades.length>2000)LV.trades=LV.trades.slice(-2000);await lvSave();
+  try{const r=await bg('POST','/api/v2/mix/order/place-order',{symbol:sym,productType:UPT,marginMode:'isolated',marginCoin:'USDT',size,side:s>0?'buy':'sell',orderType:'market',clientOid:coid,presetStopSurplusPrice:rPx(sym,target),presetStopLossPrice:rPx(sym,stop)});
+    t.orderId=r&&r.orderId;t.status='open';LV.errs=0;
+    const m=`Otwarta ${tag}: ${size} po ok. ${rPx(sym,px)} · stop ${t.stop} · cel ${t.target} · ${lev}×`;lvLog(m);notify('Na żywo: '+m)}
+  catch(e){t.status='error';t.err=e.message;LV.errs++;const m=`${tag}: zlecenie odrzucone, ${e.message}`;lvLog(m);notify('Na żywo: '+m);lvAfterErr()}
+  return t}
+function lvAfterErr(){if(LV.errs>=3&&LV.on){LV.on=false;const m='3 błędy z rzędu: handel na żywo wyłączony. Sprawdź dziennik w zakładce Zasady.';lvLog(m);notify(m)}}
+async function lvSetup(sym,lev){
+  if(!LV.posMode){try{await bg('POST','/api/v2/mix/account/set-position-mode',{productType:UPT,posMode:'one_way_mode'})}catch(e){lvLog('Tryb jednego kierunku: '+e.message)}LV.posMode=true}
+  const su=LV.setup[sym]||{};
+  if(!su.iso){await bg('POST','/api/v2/mix/account/set-margin-mode',{symbol:sym,productType:UPT,marginCoin:'USDT',marginMode:'isolated'});su.iso=true}
+  if(su.lev!==lev){await bg('POST','/api/v2/mix/account/set-leverage',{symbol:sym,productType:UPT,marginCoin:'USDT',leverage:String(lev)});su.lev=lev}
+  LV.setup[sym]=su}
+async function lvClose(t,why){
+  try{await bg('POST','/api/v2/mix/order/close-positions',{symbol:t.sym,productType:UPT});t.why=why;const m=`${base(t.sym)} ${t.dir}: zamykam po rynku (${why})`;lvLog(m);notify('Na żywo: '+m)}
+  catch(e){lvLog(`${base(t.sym)}: nie udało się zamknąć (${why}): ${e.message}`);notify(`Na żywo: nie udało się zamknąć ${base(t.sym)}: ${e.message}`)}}
+async function lvCloseAll(why){for(const p of lvPos){const t=LV.trades.find(x=>x.status==='open'&&x.sym===p.symbol)||{sym:p.symbol,dir:p.holdSide==='short'?'SHORT':'LONG'};await lvClose(t,why)}}
+function renderLive(){const el=$('live');if(!el)return;
+  if(!IO||IO.mode!=='desktop'){el.innerHTML=`<h2>Konto Bitget</h2><p class="sum">Handel na żywo działa tylko w aplikacji na Macu. Klucz API nigdy nie trafia na telefon.</p>`;return}
+  if(!liveOK()){el.innerHTML=`<h2>Konto Bitget</h2><p class="err">Ta wersja aplikacji nie może podpisywać zleceń (brak WebCrypto).</p>`;return}
+  if(!lvKey){el.innerHTML=`<h2>Konto Bitget</h2>
+    <p class="sum">Podłącz subkonto Bitget tylko dla bota. W Bitget: subkonto → API Management → utwórz klucz z uprawnieniami <b>odczyt</b> i <b>handel kontraktami</b>. <b>Nie zaznaczaj wypłat ani przelewów.</b> Klucz zapisze się w ukrytym pliku w folderze „Kierunek rynku” na tym Macu i nigdzie nie zostanie wysłany poza Bitget.</p>
+    <form id="kform" class="cfgf" autocomplete="off"><label>API Key<input id="k1" type="password" autocomplete="off" required></label><label>Secret Key<input id="k2" type="password" autocomplete="off" required></label><label>Passphrase<input id="k3" type="password" autocomplete="off" required></label></form>
+    <div class="btc"><button type="submit" form="kform">Zapisz klucz</button><span class="note" id="kmsg" aria-live="polite"></span></div>`;
+    $('kform').onsubmit=async ev=>{ev.preventDefault();const k={key:$('k1').value.trim(),secret:$('k2').value.trim(),pass:$('k3').value.trim()};if(!k.key||!k.secret||!k.pass)return;
+      try{await desktop.fs.mkdir(KDIR,{recursive:true});await desktop.fs.writeFile(KFILE,JSON.stringify(k),'utf8');
+        await desktop.childProcess.exec('chmod 700 "$HOME/Kierunek rynku/.bitget" && chmod 600 "$HOME/Kierunek rynku/.bitget/klucz.json"',{timeout:5000}).catch(()=>{});
+        lvKey=k;$('k1').value=$('k2').value=$('k3').value='';renderLive();liveTick()}catch(e){$('kmsg').textContent='Nie udało się zapisać: '+e.message}};
+    return}
+  const A=lvAcc,dd=A&&LV.startEq?100*(1-A.eq/LV.startEq):null,tr=LV.trades.filter(t=>t.status!=='error'),cl=tr.filter(t=>t.status==='closed'&&t.pnl!=null);
+  const pnl=cl.reduce((s,t)=>s+t.pnl,0);
+  el.innerHTML=`<h2>Konto Bitget</h2>
+   <p class="sum">${LV.on?'<b class="pos">Handel na żywo włączony.</b> Wykonawca składa prawdziwe zlecenia na parach z Twojej listy, zawsze ze stop-lossem i celem na giełdzie.':'<b>Handel na żywo wyłączony.</b> Agenci działają tylko w symulacji.'} Twardy stop konta: spadek o ${CFG.maxDD}% od startu zamyka wszystko.</p>
+   <dl class="vd"><dt>Kapitał</dt><dd>${A?fmt(A.eq,2)+' USDT':'–'}${A&&isFinite(A.upl)?` (niezrealizowane ${sgn(A.upl,2)})`:''}</dd><dt>Dostępne</dt><dd>${A?fmt(A.avail,2)+' USDT':'–'}</dd>
+   <dt>Od startu</dt><dd>${LV.startEq?`start ${fmt(LV.startEq,2)} USDT · ${dd!=null?(dd>0?'−':'+')+fmt(Math.abs(dd),1)+'%':''}`:'–'}</dd><dt>Transakcje</dt><dd>${tr.length} (zamknięte ${cl.length}, wynik ${sgn(pnl,2)} USDT)</dd>
+   <dt>Stan</dt><dd>${lvBusy?'sprawdzam konto…':lvErr?`<span class="err">${esc(lvErr)}</span>`:A?'połączono '+new Date(A.t).toLocaleTimeString('pl-PL'):'jeszcze nie sprawdzono'}</dd></dl>
+   ${lvPos.length?`<h3>Otwarte pozycje na Bitget</h3><ul>${lvPos.map(p=>`<li>${esc(base(p.symbol))} ${p.holdSide==='short'?'SHORT':'LONG'} ${esc(p.total)} · wejście ${esc(p.openPriceAvg)} · ${sgn(+p.unrealizedPL,2)} USDT · likwidacja ${esc(p.liquidationPrice)} · ${esc(p.leverage)}×</li>`).join('')}</ul>`:''}
+   <div class="btc">
+    ${LV.on?'<button id="lvoff">Wyłącz handel na żywo</button>':`<label class="note"><input type="checkbox" id="lvack"> Rozumiem, że bot składa prawdziwe zlecenia za prawdziwe pieniądze</label><button id="lvon" disabled>Włącz handel na żywo</button>`}
+    <button id="lvchk" class="ghost">Sprawdź konto</button>${lvPos.length?'<button id="lvall" class="ghost">Zamknij wszystkie pozycje</button>':''}<button id="lvdel" class="ghost">Usuń klucz</button></div>
+   <p class="note" id="lvconf" aria-live="polite"></p>
+   ${LV.log.length?`<details class="how" open><summary>Dziennik handlu na żywo</summary><ul>${LV.log.slice(-15).reverse().map(l=>`<li>${new Date(l.t).toLocaleString('pl-PL')} · ${esc(l.m)}</li>`).join('')}</ul></details>`:''}`;
+  if($('lvack'))$('lvack').onchange=e=>{$('lvon').disabled=!e.target.checked};
+  if($('lvon'))$('lvon').onclick=async()=>{LV.on=true;LV.startEq=null;LV.errs=0;lvLog('Handel na żywo włączony');await lvSave();renderLive();liveTick();renderAll()};
+  if($('lvoff'))$('lvoff').onclick=async()=>{LV.on=false;lvNew=[];lvLog('Handel na żywo wyłączony (otwarte pozycje zostają ze stopem i celem na giełdzie)');await lvSave();renderLive();renderAll()};
+  $('lvchk').onclick=()=>{lvBusy=true;renderLive();liveTick()};
+  if($('lvall'))$('lvall').onclick=()=>{$('lvconf').innerHTML=`Zamknąć po rynku ${lvPos.length} pozycji na Bitget? <button id="lvallok">Tak, zamknij wszystkie</button>`;$('lvallok').onclick=()=>{lvQ=lvQ.then(()=>lvCloseAll('ręcznie')).then(()=>lvSave());liveTick()}};
+  $('lvdel').onclick=()=>{$('lvconf').innerHTML=`Usunąć klucz API z tego Maca? Handel na żywo się wyłączy. Klucz warto też usunąć na Bitget. <button id="lvdelok">Tak, usuń klucz</button>`;
+    $('lvdelok').onclick=async()=>{try{await desktop.fs.rm(KFILE,{force:true})}catch(e){}lvKey=null;LV.on=false;lvLog('Klucz API usunięty z komputera');await lvSave();renderLive();renderAll()}};
+}
+if(typeof window.__krTest==='function')window.__krTest({get LV(){return LV},get EX(){return EX},get lvPos(){return lvPos},get lvAcc(){return lvAcc},push:c=>lvNew.push(c),liveTick,get CFG(){return CFG}});
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#111';g.fillRect(0,0,256,256);
   [[60,150,110,'#ff4d5e',180],[110,90,150,'#2ecc8f',120],[160,60,120,'#2ecc8f',70],[205,40,90,'#2ecc8f',30]].forEach(([x,t,b,cl,wt])=>{g.fillStyle=cl;g.fillRect(x-4,wt,8,b-wt+40);g.fillRect(x-18,t,36,b-t)});return c.toDataURL('image/png')}
 function showGate(html){const gt=$('gate');gt.hidden=false;gt.innerHTML=html}
