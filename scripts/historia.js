@@ -28,7 +28,7 @@ async function bitget(syms,gran,from){for(const sym of syms){let end=Date.now(),
     if(out.length)return clean(out)}
   return[]}
 const SRC={BTC:{bs:'btcusd',cb:'BTC-USD',bn:'BTCUSDT'},ETH:{bs:'ethusd',cb:'ETH-USD',bn:'ETHUSDT'},SOL:{bs:'solusd',cb:'SOL-USD',bn:'SOLUSDT'},
-  HYPE:{cb:'HYPE-USD',bn:'HYPEUSDT',bg:['HYPEUSDT']},LINK:{bs:'linkusd',cb:'LINK-USD',bn:'LINKUSDT'},XRP:{bs:'xrpusd',cb:'XRP-USD',bn:'XRPUSDT'},
+  HYPE:{bn:'HYPEUSDT',bg:['HYPEUSDT']},LINK:{bs:'linkusd',cb:'LINK-USD',bn:'LINKUSDT'},XRP:{bs:'xrpusd',cb:'XRP-USD',bn:'XRPUSDT'},
   XAU:{bn:'PAXGUSDT',bg:['XAUUSDT']},XAG:{bg:['XAGUSDT']},OIL:{bg:['USOILUSDT','WTIUSDT','CLUSDT','OILUSDT','UKOILUSDT','BRENTUSDT']},NVDA:{bg:['NVDAUSDT']}};
 async function load(sym,tf){const from=Date.now()-YEARS*365.25*DAY,src=SRC[sym],step=tf==='1d'?86400:14400;const tries=[];
   const cands=[src.bs&&['Bitstamp',()=>bitstamp(src.bs,step,from)],src.bn&&['Binance'+(src.bn==='PAXGUSDT'?' (PAXG = złoto)':''),()=>binance(src.bn,tf==='1d'?'1d':'4h',from)],src.cb&&['Coinbase',()=>tf==='1d'?coinbase(src.cb,86400,from):Promise.resolve([])],src.bg&&['Bitget futures',()=>bitget(src.bg,tf==='1d'?'1D':'4H',from)]].filter(Boolean);
@@ -159,4 +159,5 @@ setTimeout(()=>{console.error('Przekroczony czas 18 min, przerywam');process.exi
     for(const h of a.hz)L.push(`+${h}: mediana ${P(a.agg[h].med)}, wzrost w ${Math.round(100*a.agg[h].pos)}% analogów, zakres 10–90% ${P(a.agg[h].p10)} … ${P(a.agg[h].p90)} | test wstecz: trafność ${Math.round(100*a.wf[h].acc)}% vs ${Math.round(100*a.wf[h].base)}% stałej odpowiedzi (n=${a.wf[h].n}, z=${a.wf[h].z.toFixed(1)}), silne sygnały ${a.wf[h].strong}: ${a.wf[h].strongAcc==null?'–':Math.round(100*a.wf[h].strongAcc)+'%'} (z=${a.wf[h].strongZ.toFixed(1)})`);
     L.push('Najbliższe: '+a.list.map(x=>`${x.d} (${P(x.f[a.hz[2]])})`).join(', '))}
   const txt=L.join('\n');console.log(txt);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n'+txt+'\n');
+  process.exit(0); // źródło, które przegrało wyścig z limitem czasu, mogłoby dalej trzymać proces
 })().catch(e=>{console.error('Analiza przerwana:',e.stack||e.message);process.exit(1)});
