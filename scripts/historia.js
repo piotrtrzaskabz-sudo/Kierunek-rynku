@@ -21,9 +21,17 @@ async function binance(sym,iv,from){let s=from,out=[];
   for(let i=0;i<400;i++){const d=await getJ(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${iv}&startTime=${s}&limit=1000`);if(!Array.isArray(d)||!d.length)break;
     for(const x of d)out.push({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]});const last=d[d.length-1][0];if(d.length<1000)break;s=last+1;await sleep(100)}
   return clean(out)}
-const SRC={BTC:{bs:'btcusd',cb:'BTC-USD',bn:'BTCUSDT'},ETH:{bs:'ethusd',cb:'ETH-USD',bn:'ETHUSDT'},SOL:{bs:'solusd',cb:'SOL-USD',bn:'SOLUSDT'}};
+// Bitget futures: krótsza historia, ale jedyne źródło dla części listy (HYPE, srebro, ropa, Nvidia)
+async function bitget(syms,gran,from){for(const sym of syms){let end=Date.now(),out=[];try{
+    for(let p=0;p<80;p++){const j=await getJ(`https://api.bitget.com/api/v2/mix/market/history-candles?symbol=${sym}&productType=USDT-FUTURES&granularity=${gran}&endTime=${end}&limit=200`);const d=j&&j.data||[];if(!d.length)break;
+      const k=d.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));const first=Math.min(...k.map(x=>x.t));if(first>=end)break;out=out.concat(k);end=first;if(first<=from)break;await sleep(80)}}catch(e){if(!out.length)continue}
+    if(out.length)return clean(out)}
+  return[]}
+const SRC={BTC:{bs:'btcusd',cb:'BTC-USD',bn:'BTCUSDT'},ETH:{bs:'ethusd',cb:'ETH-USD',bn:'ETHUSDT'},SOL:{bs:'solusd',cb:'SOL-USD',bn:'SOLUSDT'},
+  HYPE:{cb:'HYPE-USD',bn:'HYPEUSDT',bg:['HYPEUSDT']},LINK:{bs:'linkusd',cb:'LINK-USD',bn:'LINKUSDT'},XRP:{bs:'xrpusd',cb:'XRP-USD',bn:'XRPUSDT'},
+  XAU:{bn:'PAXGUSDT',bg:['XAUUSDT']},XAG:{bg:['XAGUSDT']},OIL:{bg:['USOILUSDT','WTIUSDT','CLUSDT','OILUSDT','UKOILUSDT','BRENTUSDT']},NVDA:{bg:['NVDAUSDT']}};
 async function load(sym,tf){const from=Date.now()-YEARS*365.25*DAY,src=SRC[sym],step=tf==='1d'?86400:14400;const tries=[];
-  const cands=[['Bitstamp',()=>bitstamp(src.bs,step,from)],['Binance',()=>binance(src.bn,tf==='1d'?'1d':'4h',from)],['Coinbase',()=>tf==='1d'?coinbase(src.cb,86400,from):Promise.resolve([])]];
+  const cands=[src.bs&&['Bitstamp',()=>bitstamp(src.bs,step,from)],src.bn&&['Binance'+(src.bn==='PAXGUSDT'?' (PAXG = złoto)':''),()=>binance(src.bn,tf==='1d'?'1d':'4h',from)],src.cb&&['Coinbase',()=>tf==='1d'?coinbase(src.cb,86400,from):Promise.resolve([])],src.bg&&['Bitget futures',()=>bitget(src.bg,tf==='1d'?'1D':'4H',from)]].filter(Boolean);
   let best=null;for(const[n,f]of cands){if(best&&best.K.length>=(tf==='1d'?1000:6000))break;const ts=Date.now();
     try{const K=await Promise.race([f(),sleep(150000).then(()=>{throw new Error('limit czasu')})]);tries.push(`${n} ${K.length} (${Math.round((Date.now()-ts)/1000)} s)`);if(K.length&&(!best||K[0].t<best.K[0].t-30*DAY))best={n,K}}catch(e){tries.push(`${n} błąd ${e.message}`)}
     if(best&&best.K[0].t<=from+60*DAY)break}
@@ -43,8 +51,11 @@ const NAMES=[['2017-09-14','Chiny zamykają giełdy krypto'],['2018-01-16','Krac
   ['2020-03-12','COVID-19, „czarny czwartek”'],['2021-05-19','Chiny i Tesla, krach majowy 2021'],['2021-12-04','Weekendowy krach z likwidacjami'],['2022-05-09','Upadek Terra/LUNA'],
   ['2022-06-13','Celsius i 3AC'],['2022-11-08','Upadek FTX'],['2024-08-05','Krach carry trade na jenie'],['2025-10-10','Cła USA, rekordowe likwidacje']];
 const nameOf=t=>{for(const[d,n]of NAMES)if(Math.abs(Date.parse(d)-t)<=3*DAY)return n;return null};
+// progi krachu: dzienny spadek, spadek w 3 dni, knot w dół (surowce i akcje są spokojniejsze niż altcoiny)
+const TH={BTC:[-0.10,-0.20,-0.12],XAU:[-0.04,-0.07,-0.05],XAG:[-0.07,-0.12,-0.08],OIL:[-0.07,-0.12,-0.08],NVDA:[-0.08,-0.14,-0.10]};
+const thOf=sym=>TH[sym]||[-0.15,-0.28,-0.18];
 function swans(K,sym){
-  const th1=sym==='BTC'?-0.10:-0.15,th3=sym==='BTC'?-0.20:-0.28,thW=sym==='BTC'?-0.12:-0.18,ev=[];
+  const[th1,th3,thW]=thOf(sym),ev=[];
   for(let i=3;i<K.length;i++){const r1=K[i].c/K[i-1].c-1,r3=K[i].c/K[i-3].c-1,w=K[i].l/K[i-1].c-1;
     if(r1<=th1||r3<=th3||w<=thW)ev.push({i,r1,r3,w,score:Math.min(r1,r3*0.7,w*0.8)})}
   const out=[];for(const e of ev){const p=out[out.length-1];if(p&&e.i-p.i<=14){if(e.score<p.score)out[out.length-1]=e}else out.push(e)}
@@ -123,11 +134,11 @@ function analogStudy(K,tf){
 
 setTimeout(()=>{console.error('Przekroczony czas 18 min, przerywam');process.exit(1)},18*60000).unref();
 (async()=>{
-  const t0=Date.now(),out={v:1,at:Date.now(),src:{},swans:{},swanStats:{},vol:{},pat:{},ana:{}};
-  for(const sym of['BTC','ETH','SOL']){
+  const t0=Date.now(),out={v:1,at:Date.now(),th:{},src:{},swans:{},swanStats:{},vol:{},pat:{},ana:{}};
+  for(const sym of Object.keys(SRC)){
     const d=await load(sym,'1d'),h=await load(sym,'4h');
     if(d&&d.K.length>400){const K=d.K;out.src[sym]={d1:[d.n,day(K[0].t),day(K[K.length-1].t),K.length]};
-      const E=swans(K,sym);out.swans[sym]=E;out.swanStats[sym]=swanStats(E);out.vol[sym]=volAfter(K,E);
+      out.th[sym]=thOf(sym);const E=swans(K,sym);out.swans[sym]=E;out.swanStats[sym]=swanStats(E);out.vol[sym]=volAfter(K,E);
       out.pat[sym]={'1d':patterns(K,'1d')};out.ana[sym]={'1d':analogStudy(K,'1d')}}
     if(h&&h.K.length>2000){const K=h.K;out.src[sym]=Object.assign(out.src[sym]||{},{h4:[h.n,day(K[0].t),day(K[K.length-1].t),K.length]});
       (out.pat[sym]=out.pat[sym]||{})['4h']=patterns(K,'4h');(out.ana[sym]=out.ana[sym]||{})['4h']=analogStudy(K,'4h')}

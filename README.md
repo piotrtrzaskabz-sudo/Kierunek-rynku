@@ -1,6 +1,6 @@
 # Kierunek rynku
 
-Pulpit tradera dla futures BTC, ETH i SOL na Bitget (USDT-M): kierunek z interwałów 1h/2h/4h, setupy od stref, plan pozycji, test historii z 12 miesięcy i dziennik automatu.
+Pulpit tradera dla futures Bitget (BTC, ETH, SOL, HYPE, LINK, XRP, złoto, srebro, ropa, Nvidia) (USDT-M): kierunek z interwałów 1h/2h/4h, setupy od stref, plan pozycji, test historii z 12 miesięcy i dziennik automatu.
 
 Ten sam plik `index.html` działa w dwóch miejscach:
 

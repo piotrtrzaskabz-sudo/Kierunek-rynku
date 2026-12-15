@@ -218,7 +218,7 @@ tr.sel td{background:var(--line)}
 
 <main id="v-historia" class="band" hidden>
   <h2>Historia – 10 lat</h2>
-  <p class="sum">Serwer co 6 godzin przegląda do 10 lat świec BTC, ETH i SOL z giełd spot (dzienne i 4h). Szuka czarnych łabędzi i sprawdza, co działo się po nich, mierzy formacje świecowe po kosztach i znajduje w historii układy najbardziej podobne do obecnego. Każdą metodę sprawdza testem wstecz bez zaglądania w przyszłość, więc widać, czy wzorce naprawdę się powtarzają.</p>
+  <p class="sum">Serwer co 6 godzin przegląda do 10 lat świec Twojej listy (dzienne i 4h; kryptowaluty z giełd spot, surowce i Nvidia z Bitget, gdzie historia jest krótsza). Szuka czarnych łabędzi i sprawdza, co działo się po nich, mierzy formacje świecowe po kosztach i znajduje w historii układy najbardziej podobne do obecnego. Każdą metodę sprawdza testem wstecz bez zaglądania w przyszłość, więc widać, czy wzorce naprawdę się powtarzają.</p>
   <div class="btc" id="hsym" role="group" aria-label="Moneta"></div>
   <div id="hout"><p class="note">Wczytuję analizę z serwera…</p></div>
 </main>
@@ -247,7 +247,7 @@ tr.sel td{background:var(--line)}
 <script id="engine">
 // ===== Silnik analizy (działa też w Web Workerze i w Node) =====
 const CFG_DEF={ryzyko:20,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:100,minRR:1.5,taker:0.0006,slip:0.0005,mmr:0.005,bufor:2,maxHold:48,
-  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1};
+  nScan:10,minVol:20,maxOpen:3,maxDir:2,btcFilter:1,needVal:1,fngGuard:1,maxFee:25,dt15:1,maxDD:15,needRecent:1,swanGuard:1,anaGate:1,slGuard:1,cooldown:2,spreadMax:0.1,cryptoOnly:1,onlyCore:1};
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
@@ -471,6 +471,9 @@ function backtestSym(K1,now,K15){const out={at:now};
   for(const[tf,ms]of[['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]]){const need=ms/HOUR,K=need>1?agg(K1,ms,need):K1;if(K.length>300)out[tf]=backtestTF(K,ms,now)}
   return out}
 
+// Twoja lista: kryptowaluty i wybrane kontrakty na surowce i akcje; ropa ma na Bitget różne nazwy, bierzemy pierwszą istniejącą
+const WATCH=[['BTCUSDT'],['ETHUSDT'],['SOLUSDT'],['HYPEUSDT'],['LINKUSDT'],['XRPUSDT'],['XAUUSDT'],['XAGUSDT'],['USOILUSDT','WTIUSDT','CLUSDT','OILUSDT','UKOILUSDT','BRENTUSDT'],['NVDAUSDT']];
+function resolveWatch(tickers){const have=new Set((tickers||[]).map(t=>String(t.symbol)));return WATCH.map(a=>a.find(s=>have.has(s))).filter(Boolean)}
 // ===== 01 Skaner =====
 // aktywa niekryptowalutowe na Bitget (akcje, ETF, surowce) – gdy giełda nie oznaczy ich w liście kontraktów
 const NONCRYPTO=new Set('XAU XAG XPT XPD PAXG XAUT OIL WTI BRENT NATGAS COPPER NVDA TSLA AAPL MSFT AMZN GOOGL GOOG META NFLX AMD INTC COIN MSTR HOOD CRCL PLTR SPY QQQ IWM DIA SOXL SOXS TQQQ SQQQ KORU EWY EWJ FXI TLT GLD SLV UVXY ARKK BABA TSM AVGO ORCL ADBE CRM UBER SHOP SQ PYPL JPM GS BAC DIS NKE MCD KO PEP WMT COST JNJ PFE LLY MRNA'.split(' '));
@@ -485,6 +488,7 @@ function scanRank(tickers,n,minVol,core,opt){
   const mv=[...liq].sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)),mr=new Map(mv.map((r,i)=>[r.s,i]));
   liq.forEach((r,i)=>{r.rank=i+1;r.sc=i+0.6*mr.get(r.s)});
   const pick=core.map(s=>rows.find(r=>r.s===s)).filter(Boolean);
+  if(opt.onlyCore!=null?opt.onlyCore:CFG.onlyCore)return{all:rows.length,liquid:liq.length,pick,drop};
   for(const r of[...liq].sort((a,b)=>a.sc-b.sc)){if(pick.length>=n)break;if(!pick.includes(r))pick.push(r)}
   return{all:rows.length,liquid:liq.length,pick,drop};
 }
@@ -535,12 +539,12 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
 {
-const CORE=['BTCUSDT','ETHUSDT','SOLUSDT'];
+let CORE=WATCH.map(a=>a[0]);
 const TFALL=[['15m',15*60000],['1h',HOUR],['2h',2*HOUR],['4h',4*HOUR]],TFMS=Object.fromEntries(TFALL);let TF=TFALL.slice(1);
 const tfSync=()=>{TF=TFALL.filter(([k])=>k!=='15m'||CFG.dt15)};
 const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES',FNG='https://api.alternative.me/fng/?limit=1';
@@ -586,11 +590,12 @@ const CF=[
   ['slipP','Poślizg','% ceny, na stronę',0,1,0.001],
   ['cooldown','Przerwa po zamknięciu','świec, zanim ta sama para znów zagra',0,50,1],
   ['spreadMax','Maksymalny spread','% ceny; Skaner pomija droższe pary',0,5,0.01],
-  ['nScan','Par w skanie','razem z BTC, ETH i SOL',3,30,1],
+  ['nScan','Par w skanie','gdy Skaner dobiera pary spoza Twojej listy',3,30,1],
   ['minVol','Minimalny obrót 24h','mln USDT',1,100000,1],
   ['dt15','Interwał 15m (day trading)','więcej sygnałów, krótsze stopy i większy udział kosztów',0,1,1,'b'],
   ['needVal','Tylko strategie sprawdzone przez Testera','bez tego Strateg tylko ostrzega',0,1,1,'b'],
   ['needRecent','Tylko strategie zyskowne w ostatnich 30 dniach','Strateg blokuje te, które teraz tracą (od 3 transakcji)',0,1,1,'b'],
+  ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, XRP, złoto, srebro, ropa, Nvidia; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
   ['cryptoOnly','Tylko kryptowaluty','Skaner pomija kontrakty na akcje, ETF i surowce',0,1,1,'b'],
   ['slGuard','Przerwa po serii stopów','4 stopy w 24 h: całe konto stoi 4 h; 2 na parze: para stoi 12 h',0,1,1,'b'],
   ['swanGuard','Połowa wielkości przez 3 dni po krachu BTC','czarny łabędź według analizy historii',0,1,1,'b'],
@@ -692,7 +697,7 @@ async function loadAll(){
   if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Skaner pobiera rynek z Bitget…';
   try{
     const [tk]=await Promise.all([getJSON(`tickers?${PT}`),loadFng(),loadContracts()]);
-    scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE,{exclude:nonCrypto});
+    CORE=resolveWatch(tk);scan=scanRank(tk,CFG.nScan,CFG.minVol,CORE,{exclude:nonCrypto});
     const need=[...scan.pick];
     for(const p of EX.pos)if(p.status==='open'&&!need.some(r=>r.s===p.sym)){const r=(tk||[]).find(t=>t.symbol===p.sym);need.push(r?{s:p.sym,p:+r.lastPr,ch:+r.change24h,vol:+(r.usdtVolume||0),fr:+r.fundingRate}:{s:p.sym,p:0})}
     await Promise.all([btRemote(),histLoad()]);
@@ -909,7 +914,7 @@ async function exportCSV(){
 
 // ----- Rynek -----
 function renderMarket(){
-  $('scanTxt').textContent=scan?`Skaner wybrał ${scan.pick.length} z ${scan.all} kontraktów USDT-M: zawsze BTC, ETH i SOL, potem pary z obrotem od ${fmt(CFG.minVol,0)} mln USDT, łącząc płynność i siłę ruchu z 24 godzin${scan.drop?` (pominięte: ${scan.drop.non} kontraktów na akcje i surowce, ${scan.drop.spread} z dużym spreadem)`:''}. Kliknij parę, aby zobaczyć analizę.`:'Czekam na dane ze skanera.';
+  $('scanTxt').textContent=scan?CFG.onlyCore?`Skaner śledzi Twoją listę: ${scan.pick.map(r=>base(r.s)).join(', ')} (${scan.pick.length} z ${scan.all} kontraktów USDT-M na Bitget).`:`Skaner wybrał ${scan.pick.length} z ${scan.all} kontraktów USDT-M: zawsze Twoja lista, potem pary z obrotem od ${fmt(CFG.minVol,0)} mln USDT, łącząc płynność i siłę ruchu z 24 godzin${scan.drop?` (pominięte: ${scan.drop.non} kontraktów na akcje i surowce, ${scan.drop.spread} z dużym spreadem)`:''}. Kliknij parę, aby zobaczyć analizę.`:'Czekam na dane ze skanera.';
   const rows=Object.values(st).filter(d=>d.comb).sort((a,b)=>(a.rank||999)-(b.rank||999));
   if(!st[selSym]||!st[selSym].comb)selSym=rows[0]?rows[0].s:selSym;
   $('mkt').innerHTML=`<thead><tr><th>Para</th><th>Cena</th><th>24h</th><th>Obrót mln</th><th>Kierunek</th><th>Wynik</th><th>Setup</th><th>Funding</th></tr></thead><tbody>`+rows.map(d=>{const lv=TF.map(([tf])=>d.tfs[tf]&&d.tfs[tf].lv&&d.tfs[tf].lv.stop?`<span class="${d.tfs[tf].lv.dir}">●</span>${tf}`:'').filter(Boolean).join(' ');
@@ -1061,6 +1066,7 @@ async function runBT(){
 }
 // ===== Historia (analiza 10 lat liczona na serwerze) =====
 let HI=null,hiAt=0,hSym='BTC',hTf='1d',hRO=null;
+const hName=s=>({XAU:'złoto',XAG:'srebro',OIL:'ropa',NVDA:'Nvidia'})[s]||s;
 async function histLoad(){
   if(Date.now()-hiAt<60*60000&&HI)return;hiAt=Date.now();
   if(!HI)try{const c=localStorage.getItem('kr-hist');if(c)HI=JSON.parse(c)}catch(e){}
@@ -1072,11 +1078,12 @@ function swanNow(t){
   const b=st.BTCUSDT;if(b&&b.ch!=null&&b.ch<=-0.10&&t>Date.now()-DAY)return`krach BTC ${pct(b.ch)} w 24h`;
   const E=HI&&HI.swans&&HI.swans.BTC;if(E&&E.length){const e=E[E.length-1];if(t>=e.t&&t-e.t<=3*DAY)return`czarny łabędź BTC ${dd(e.d)}`}
   return null}
-function anaFor(sym){const a=HI&&HI.ana&&HI.ana[base(sym)]&&HI.ana[base(sym)]['4h'];if(!a||!a.agg[12])return null;const w=a.wf[12];
+const hKey=sym=>{const b=base(sym);return/OIL|WTI|BRENT|^CL$/.test(b)?'OIL':b};
+function anaFor(sym){const a=HI&&HI.ana&&HI.ana[hKey(sym)]&&HI.ana[hKey(sym)]['4h'];if(!a||!a.agg[12])return null;const w=a.wf[12];
   return{pos:a.agg[12].pos,acc:w.acc,sig:w.z>=2&&w.acc>w.base&&w.strongAcc!=null&&w.strongZ>=2}}
 function renderHist(){
   const syms=HI?Object.keys(HI.ana||{}):[];if(syms.length&&!syms.includes(hSym))hSym=syms[0];
-  $('hsym').innerHTML=syms.map(s=>`<button class="ghost" aria-pressed="${s===hSym}" data-s="${s}">${s}</button>`).join('');
+  $('hsym').innerHTML=syms.map(s=>`<button class="ghost" aria-pressed="${s===hSym}" data-s="${s}">${hName(s)}</button>`).join('');
   $('hsym').querySelectorAll('button').forEach(b=>b.onclick=()=>{hSym=b.dataset.s;renderHist()});
   if(!HI){$('hout').innerHTML='<p class="note">Analiza historii jeszcze nie dotarła z serwera. Sprawdź połączenie albo zajrzyj za chwilę.</p>';return}
   const P=x=>x==null?'–':(x>=0?'+':'−')+fmt(Math.abs(100*x),1)+'%',cls=x=>x==null?'':x>0?'pos':'neg';
@@ -1097,7 +1104,7 @@ function renderHist(){
     <h4>Najbardziej podobne momenty</h4><p>${a.list.map(x=>`${dd(x.d)} <b class="${cls(x.f[hz[hz.length-1]])}">${P(x.f[hz[hz.length-1]])}</b>`).join(' · ')}</p>`}
   // czarne łabędzie
   if(S){o+=`<h3 style="margin-top:28px">Czarne łabędzie i co było potem</h3>
-    <p class="sum">${E.length} krachów ${hSym}: spadek ${hSym==='BTC'?'10%':'15%'} w dobę, ${hSym==='BTC'?'20%':'28%'} w 3 dni albo knot ${hSym==='BTC'?'12%':'18%'} w dół. Zmiany liczone od zamknięcia dnia krachu.</p>
+    <p class="sum">${E.length} krachów ${hName(hSym)}: ${(()=>{const t=(HI.th&&HI.th[hSym])||(hSym==='BTC'?[-.1,-.2,-.12]:[-.15,-.28,-.18]),p=x=>Math.round(-100*x)+'%';return`spadek ${p(t[0])} w dobę, ${p(t[1])} w 3 dni albo knot ${p(t[2])} w dół.`})()} Zmiany liczone od zamknięcia dnia krachu.</p>
     <div class="hcards">${[7,30,90,180].map(h=>`<div><span>Mediana po ${h} dniach</span><b class="${cls(S[h].med)}">${P(S[h].med)}</b><span>wzrost w ${S[h].pos==null?'–':Math.round(100*S[h].pos)+'%'} z ${S[h].n}</span></div>`).join('')}
       <div><span>Dalszy spadek w 30 dni</span><b class="neg">${P(S.dd30.med)}</b><span>mediana · w gorszych 10%: ${P(S.dd30.p10)}</span></div>
       <div><span>Powrót do ceny sprzed krachu</span><b>${S.rec.med==null?'–':Math.round(S.rec.med)+' dni'}</b><span>mediana · ${S.rec.n} z ${S.rec.of} wróciło</span></div>

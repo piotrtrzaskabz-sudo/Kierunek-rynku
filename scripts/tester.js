@@ -5,7 +5,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const src=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
 const mod={exports:{}};new Function('module',src)(mod);const E=mod.exports;
 const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES';
-const CORE=['BTCUSDT','ETHUSDT','SOLUSDT'],N=+process.env.PAIRS||15,OUT=process.argv[2]||'tester.json';
+const N=+process.env.PAIRS||15,OUT=process.argv[2]||'tester.json';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let calls=0;
 async function get(p){
@@ -32,6 +32,8 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
     for(const c of ct||[])if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')nonC.add(String(c.symbol));
     const x=(ct||[]).find(c=>/^(XAU|NVDA|TSLA)USDT$/.test(c.symbol));if(x)console.log('Pola kontraktu',x.symbol,JSON.stringify({symbolType:x.symbolType,isRwa:x.isRwa,isReality:x.isReality}));
     console.log(`Bitget oznacza ${nonC.size} kontraktów jako akcje/surowce`)}catch(e){console.log('Lista kontraktów niedostępna:',e.message)}
+  const CORE=E.resolveWatch(tk);console.log('Twoja lista na Bitget:',CORE.join(', '),'| brak:',E.WATCH.filter(a=>!a.some(x=>CORE.includes(x))).map(a=>a[0]).join(', ')||'–');
+  const oil=(tk||[]).map(t=>t.symbol).filter(x=>/OIL|WTI|BRENT|^CL/.test(x));console.log('Kontrakty z ropą:',oil.join(', ')||'brak');
   const scan=E.scanRank(tk,N,E.CFG.minVol,CORE,{exclude:nonC}),syms=scan.pick.map(r=>r.s);
   console.log(`Pominięte: ${scan.drop.non} akcje/surowce, ${scan.drop.spread} duży spread`);
   console.log(`Bitget: ${scan.all} kontraktów, ${scan.liquid} płynnych. Testuję ${syms.length}: ${syms.join(', ')}`);

@@ -1,7 +1,7 @@
 {
   "name": "Kierunek rynku",
   "short_name": "Kierunek",
-  "description": "Kierunek BTC, ETH i SOL na futures Bitget: setupy, plan pozycji, test historii i dziennik.",
+  "description": "Kierunek BTC, ETH, SOL, HYPE, LINK, XRP, złota, srebra, ropy i Nvidii na futures Bitget: setupy, plan pozycji, test historii i dziennik.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
