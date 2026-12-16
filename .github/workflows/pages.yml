@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Testy silnika (zepsuty kod nie trafi na telefon)
+        run: sh tests/run.sh
       - name: Numer wersji w aplikacji i service workerze
         run: |
           VER="$(TZ=Europe/Warsaw date +%Y.%m.%d-%H%M)-${GITHUB_SHA::7}"

@@ -1,0 +1,11 @@
+const fs=require('fs'),html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const m={exports:{}};new Function('module',html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1])(m);const E=m.exports,H=E.HOUR,assert=require('assert');
+E.CFG.maxTr=10;E.CFG.maxStrata=1000;const T0=Date.UTC(2026,11,10,12),P=(sym,te,why,pnl,dir='LONG')=>({sym,t:te-5*H,te,why,pnl,dir,status:'closed'});
+let pos=['A','B','C','D'].map((s,i)=>P(s+'USDT',T0-(10-i*2.5)*H,'stop',-20));
+console.log(E.riskCheck({sym:'EUSDT',dir:'LONG',et:T0,ms:H},pos,0));assert(/4 stopy/.test(E.riskCheck({sym:'EUSDT',dir:'LONG',et:T0,ms:H},pos,0)||''));
+pos=[P('AUSDT',T0-20*H,'stop',-20),P('AUSDT',T0-6*H,'stop',-20)];console.log(E.riskCheck({sym:'AUSDT',dir:'LONG',et:T0,ms:H},pos,0));assert(/2 stopy/.test(E.riskCheck({sym:'AUSDT',dir:'LONG',et:T0,ms:H},pos,0)));
+assert(!E.riskCheck({sym:'AUSDT',dir:'LONG',et:T0+7*H,ms:H},pos,0));
+pos=[P('AUSDT',T0-H,'cel',30)];console.log(E.riskCheck({sym:'AUSDT',dir:'LONG',et:T0,ms:H},pos,0),'|',E.riskCheck({sym:'AUSDT',dir:'SHORT',et:T0+5*H,ms:H},pos,0));
+assert(!E.riskCheck({sym:'AUSDT',dir:'LONG',et:T0+3*H,ms:H},pos,0));
+const tk=[{symbol:'BTCUSDT',lastPr:1,usdtVolume:9e9,bidPr:1,askPr:1.0001},{symbol:'XAUUSDT',lastPr:1,usdtVolume:8e9,bidPr:1,askPr:1},{symbol:'FOOUSDT',lastPr:1,usdtVolume:7e9,bidPr:1,askPr:1.01},{symbol:'BARUSDT',lastPr:1,usdtVolume:6e9,bidPr:1,askPr:1.0002},{symbol:'ZZZUSDT',lastPr:1,usdtVolume:6e9}];
+const sc=E.scanRank(tk,5,20,['BTCUSDT'],{exclude:new Set(['ZZZUSDT'])});console.log(sc.pick.map(r=>r.s),sc.drop);assert.deepStrictEqual(sc.drop,{non:2,spread:1});
+console.log('protections ok');

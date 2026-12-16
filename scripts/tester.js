@@ -68,7 +68,7 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
     `Świece 1h od ${d(Math.min(...Object.values(data).map(x=>x.h1[0])))} do ${d(Math.max(...Object.values(data).map(x=>x.h1[1])))} UTC`,
     `Dopuszczone: ${rows.filter(r=>r.m.val.ok).length} z ${rows.length} kombinacji`,'',
     '| Kombinacja | Tr. | Traf. | PF | Wynik USDT | Kontrola | 30 dni | Zwrot | Maks. spadek | Sharpe | Losowe p | Ustaw. | Status |','|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
-  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.perm?m.perm.p.toFixed(3):'–'} | ${m.rob?m.rob.pos+'/'+m.rob.n:'–'} | ${m.val.ok?'gra':m.val.why} |`)}
+  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.perm?m.perm.p.toFixed(3):'–'} | ${m.rob?m.rob.pos+'/'+m.rob.n:'–'} | ${!m.val.ok?m.val.why:m.r30&&m.r30.n&&m.r30.net<0?'traci w ostatnich 30 dniach':m.perm&&m.perm.p>0.05?'odpada na losowych wykresach':m.rob&&m.rob.pos<5?'nieodporna na ustawienia':'przechodzi sito, potem 14 dni papieru'} |`)}
   const txt=lines.join('\n');console.log(txt);
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt+'\n');
 })().catch(e=>{console.error('Test przerwany:',e.message);process.exit(1)});
