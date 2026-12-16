@@ -1,1 +1,74 @@
-[]
+[
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "trpb20",
+  "name": "Cofnięcie do EMA20 w trendzie",
+  "idea": "W silnym trendzie (e50 nad e200) instytucje dokupują na płytkich korektach do EMA20. Odrzucenie średniej z rosnącym histogramem MACD sygnalizuje wznowienie ruchu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.37, losowe wykresy p=0.058"
+ },
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "assweep",
+  "name": "Wybicie płynności sesji azjatyckiej",
+  "idea": "Londyn i Nowy Jork często wybijają stopy za zakresem Azji, po czym cena wraca do zakresu. Świeca, która przebija min/max Azji i zamyka się z powrotem w środku, łapie to polowanie na stopy.",
+  "tfs": [
+   "1h"
+  ],
+  "result": "odpada: najlepiej CL 1h, PF 0.83, brak przewagi (PF 0,83)"
+ },
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "vwrng",
+  "name": "Powrót do VWAP w rynku bocznym",
+  "idea": "Gdy ADX jest niski, rynek nie ma kierunku i skrajne odchylenia od VWAP dnia są wygaszane przez animatorów rynku. Wejście dopiero po powrocie ceny do wstęgi ogranicza łapanie spadającego noża.",
+  "tfs": [
+   "1h"
+  ],
+  "result": "odpada: najlepiej HYPE 1h, PF 0.92, brak przewagi (PF 0,92)"
+ },
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "wtdip",
+  "name": "WaveTrend wyprzedanie w trendzie",
+  "idea": "Skrajne wyprzedanie WaveTrend przeciw dominującemu trendowi (EMA200) to zwykle chwilowa panika; przecięcie linii sygnałowej w górę oznacza powrót kupujących zgodnie z trendem.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ETH 2h, PF 3.16, za mało transakcji (27 z 30)"
+ },
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "ststoch",
+  "name": "Supertrend + Stoch RSI odbicie",
+  "idea": "Kierunek Supertrend wyznacza trend, a wyprzedany Stoch RSI pokazuje koniec korekty. Wejście przy przecięciu %K nad %D daje dobry stosunek zysku do ryzyka zgodnie z trendem.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.90, losowe wykresy p=0.014"
+ },
+ {
+  "at": "2026-12-16",
+  "by": "Claude",
+  "id": "insbrk",
+  "name": "Wybicie świecy wewnętrznej w trendzie",
+  "idea": "Świeca wewnętrzna to lokalne ściśnięcie zmienności; wybicie jej zakresu zgodnie z trendem i przy podwyższonym wolumenie zapowiada ekspansję zmienności w kierunku trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: LINK 4h (PF 2.44, p=0.003, 6/6)"
+ }
+]

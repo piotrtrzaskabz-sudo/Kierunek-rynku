@@ -1,1 +1,86 @@
-{"updated":0,"note":"Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.","list":[]}
+{
+ "updated": 1797441350862,
+ "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
+ "list": [
+  {
+   "id": "insbrk",
+   "name": "Wybicie świecy wewnętrznej w trendzie",
+   "idea": "Świeca wewnętrzna to lokalne ściśnięcie zmienności; wybicie jej zakresu zgodnie z trendem i przy podwyższonym wolumenie zapowiada ekspansję zmienności w kierunku trendu.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "h@1",
+     "op": "<",
+     "b": "h@2"
+    },
+    {
+     "a": "l@1",
+     "op": ">",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 18
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    }
+   ],
+   "short": [
+    {
+     "a": "h@1",
+     "op": "<",
+     "b": "h@2"
+    },
+    {
+     "a": "l@1",
+     "op": ">",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 18
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    }
+   ],
+   "stopATR": 1.5,
+   "rr": 2.5,
+   "since": "2026-12-16",
+   "pass": [
+    "LINK 4h (PF 2.44, p=0.003, 6/6)"
+   ]
+  }
+ ]
+}
