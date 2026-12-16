@@ -232,7 +232,7 @@ tr.sel td{background:var(--line)}
   <details class="how">
     <summary>Jak pracuje każdy agent</summary>
     <p><b>01 Skaner.</b> Pobiera wszystkie kontrakty USDT-M z Bitget, odrzuca te z obrotem poniżej limitu, z dużym spreadem oraz (domyślnie) kontrakty na akcje, ETF i surowce i wybiera najpłynniejsze oraz najmocniej poruszające się. BTC, ETH i SOL są zawsze w skanie.</p>
-    <p><b>02 Analityk.</b> Na każdej zamkniętej świecy 15m (day trading, można wyłączyć), 1h, 2h i 4h liczy wynik kierunku z siedmiu składników (EMA20/50, EMA200, MACD, RSI, struktura szczytów i dołków, wolumen, formacja świecy; od −100 do +100, osłabiany przy ADX poniżej 18) oraz strefy wsparcia i oporu. Daje sygnały trzech strategii: Trend (wynik przecina ±30, stop 1,5 ATR), Poziomy (odrzucenie strefy dotkniętej co najmniej 2 razy, cel przed następną strefą, maks. 3 R) i Poziomy z trendem (to samo, tylko zgodnie z EMA50 względem EMA200).</p>
+    <p><b>02 Analityk.</b> Na każdej zamkniętej świecy 15m (day trading, można wyłączyć), 1h, 2h i 4h liczy wynik kierunku z siedmiu składników (EMA20/50, EMA200, MACD, RSI, struktura szczytów i dołków, wolumen, formacja świecy; od −100 do +100, osłabiany przy ADX poniżej 18) oraz strefy wsparcia i oporu. Daje sygnały trzech strategii: Trend (wynik przecina ±30, stop 1,5 ATR), Poziomy (odrzucenie strefy dotkniętej co najmniej 2 razy, cel przed następną strefą, maks. 3 R) Poziomy z trendem (to samo, tylko zgodnie z EMA50 względem EMA200) oraz pięciu strategii na wskaźnikach z TradingView, przepisanych z ich otwartego kodu: Supertrend (10, 3; zmiana kierunku przy ADX ≥ 20, zgodnie z EMA50/200), Squeeze (Squeeze Momentum LazyBeara: koniec ściśnięcia wstęg Bollingera w kanale Keltnera, wejście w stronę pędu), WaveTrend (przecięcie linii w strefie wyprzedania poniżej −53 lub wykupienia powyżej +53, zgodnie z trendem), Powrót do VWAP (tylko 15m i 1h: cena wraca zza wstęgi ±2σ dziennego VWAP przy ADX &lt; 20, cel VWAP) i Wybicie sesji (tylko 15m i 1h: zamknięcie poza zakresem sesji azjatyckiej 00–07 UTC do 15:00 UTC, stop w połowie zakresu). Strategie trendowe mają cel co najmniej 2 R. Każda przechodzi to samo sito co pozostałe.</p>
     <p><b>03 Sentyment.</b> Blokuje wejście w stronę przegrzaną fundingiem: stawka co najmniej ±0,03% albo w górnych 10% z 30 dni i powyżej bazowych 0,01% (dla shortów: w dolnych 10% i ujemna). Blokuje longi i shorty na altach wbrew kierunkowi BTC na 4h. Przy skrajnym indeksie Fear &amp; Greed (od 80 dla longów, do 20 dla shortów) przepuszcza transakcję o połowę mniejszą.</p>
     <p><b>04 Strateg.</b> Przepuszcza tylko kombinacje para, interwał i strategia, które Tester dopuścił i których Recenzent nie wstrzymał.</p>
     <p><b>05 Ryzyko.</b> Pilnuje limitu transakcji i straty dziennej (dzień według czasu polskiego), maksymalnej liczby otwartych pozycji, pozycji w jednym kierunku, jednej pozycji na parę, minimalnego R:R, udziału kosztów w ryzyku i odległości likwidacji. Robi przerwę po serii stopów (4 w 24 h na koncie albo 2 na parze), nie wraca na parę przez kilka świec po zamknięciu i nie odwraca kierunku na parze w ciągu 12 h. Zatrzymuje cały handel, gdy obsunięcie od szczytu kapitału przekroczy Twój limit; wznowienie wymaga Twojej decyzji. Wielkość pozycji jest tak dobrana, by strata ze stopu z opłatami i poślizgiem równała się Twojemu ryzyku.</p>
@@ -252,7 +252,9 @@ const CFG_DEF={ryzyko:30,dzwignia:27,margin:300,kapital:1000,maxTr:3,maxStrata:1
 const CFG=Object.assign({},CFG_DEF);
 const TFW={'15m':0.5,'1h':1,'2h':1.5,'4h':2};
 const TH=30,DAY=86400000,HOUR=3600000,WARM=210;
-const STRATS=[['trend','Trend'],['lvl','Poziomy'],['lvlT','Poziomy z trendem']];
+const STRATS=[['trend','Trend'],['lvl','Poziomy'],['lvlT','Poziomy z trendem'],['st','Supertrend'],['sqz','Squeeze'],['wt','WaveTrend'],['vwap','Powrót do VWAP'],['orb','Wybicie sesji']];
+// strategie tylko na krótkie interwały (sesja dnia)
+const INTRA=new Set(['vwap','orb']);
 
 function ema(a,n){const k=2/(n+1),o=new Array(a.length).fill(null);let p=null,s=0,c=0;
   for(let i=0;i<a.length;i++){const x=a[i];if(x==null)continue;if(p===null){s+=x;c++;if(c===n){p=s/n;o[i]=p}}else{p=x*k+p*(1-k);o[i]=p}}return o}
@@ -270,7 +272,39 @@ function indicators(K){
   const adx=wilder(dx,14),mid=sma(c,20);
   const P=3,ph=[],pl=[];
   for(let i=P;i<n-P;i++){let H=true,L=true;for(let j=i-P;j<=i+P;j++){if(j===i)continue;if(h[j]>=h[i])H=false;if(l[j]<=l[i])L=false}if(H)ph.push(i);if(L)pl.push(i)}
-  return{c,h,l,v,o:K.map(k=>k.o),e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:rsi(c),hist:macd(c),atr,adx,mid,vma:sma(v,20),ph,pl,P};
+  const I={t:K.map(k=>k.t),c,h,l,v,o:K.map(k=>k.o),e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:rsi(c),hist:macd(c),atr,adx,mid,vma:sma(v,20),ph,pl,P};
+  Object.assign(I,tvInd(K,I,tr));return I;
+}
+// ===== Wskaźniki z TradingView (przepisane z otwartego kodu Pine) =====
+function smaN(a,n){const o=new Array(a.length).fill(null);let s=0,c=0;for(let i=0;i<a.length;i++){if(a[i]==null){s=0;c=0;continue}s+=a[i];c++;if(c>n){s-=a[i-n];c=n}if(c===n)o[i]=s/n}return o}
+function hiN(a,n,i){let m=-Infinity;for(let j=Math.max(0,i-n+1);j<=i;j++)if(a[j]>m)m=a[j];return m}
+function loN(a,n,i){let m=Infinity;for(let j=Math.max(0,i-n+1);j<=i;j++)if(a[j]<m)m=a[j];return m}
+function tvInd(K,I,tr){
+  const n=K.length,{c,h,l,v}=I;
+  // Supertrend (10, 3) – ta.supertrend
+  const a10=wilder(tr,10),stL=new Array(n).fill(null),stD=new Array(n).fill(0);let up=null,dn=null,d=1;
+  for(let i=1;i<n;i++){if(a10[i]==null)continue;const m=(h[i]+l[i])/2,u=m-3*a10[i],w=m+3*a10[i];
+    const nu=up==null||u>up||c[i-1]<up?u:up,nd=dn==null||w<dn||c[i-1]>dn?w:dn;
+    if(up!=null){if(d<0&&c[i]>dn)d=1;else if(d>0&&c[i]<up)d=-1}else d=c[i]>m?1:-1;
+    up=nu;dn=nd;stD[i]=d;stL[i]=d>0?up:dn}
+  // Squeeze Momentum (LazyBear): BB(20,2) wewnątrz KC(20,1.5)
+  const bm=sma(c,20),rm=smaN(tr,20),sq=new Array(n).fill(null),dv=new Array(n).fill(null),mo=new Array(n).fill(null);
+  for(let i=19;i<n;i++){let s2=0;for(let j=i-19;j<=i;j++)s2+=(c[j]-bm[i])**2;const sd=2*Math.sqrt(s2/20);
+    if(rm[i]!=null)sq[i]=sd<1.5*rm[i];dv[i]=c[i]-((hiN(h,20,i)+loN(l,20,i))/2+bm[i])/2}
+  for(let i=38;i<n;i++){let sx=0,sy=0,sxy=0,sxx=0;for(let k=0;k<20;k++){const y=dv[i-19+k];sx+=k;sy+=y;sxy+=k*y;sxx+=k*k}
+    const b=(20*sxy-sx*sy)/(20*sxx-sx*sx);mo[i]=(sy-b*sx)/20+b*19}
+  // WaveTrend (LazyBear, 10, 21)
+  const ap=K.map(k=>(k.h+k.l+k.c)/3),esa=ema(ap,10),dd=ema(ap.map((x,i)=>esa[i]==null?null:Math.abs(x-esa[i])),10);
+  const wt1=ema(ap.map((x,i)=>dd[i]==null||!dd[i]?null:(x-esa[i])/(0.015*dd[i])),21),wt2=smaN(wt1,4);
+  // Stoch RSI (14,14,3,3)
+  const r=I.rsi,sr=r.map((x,i)=>{if(x==null||i<13||r[i-13]==null)return null;const hi=hiN(r,14,i),lo=loN(r,14,i);return hi>lo?100*(x-lo)/(hi-lo):50}),sk=smaN(sr,3),sdd=smaN(sk,3);
+  // VWAP sesji (dzień UTC) z odchyleniem + zakres azjatycki 00–07 UTC
+  const vw=new Array(n).fill(null),vsd=new Array(n).fill(null),asH=new Array(n).fill(null),asL=new Array(n).fill(null);
+  let day=-1,sv=0,spv=0,spv2=0,ah=-Infinity,al=Infinity;
+  for(let i=0;i<n;i++){const t=K[i].t,dy=Math.floor(t/DAY);if(dy!==day){day=dy;sv=spv=spv2=0;ah=-Infinity;al=Infinity}
+    const tp=ap[i],vv=v[i]||0;sv+=vv;spv+=tp*vv;spv2+=tp*tp*vv;if(sv>0){vw[i]=spv/sv;vsd[i]=Math.sqrt(Math.max(0,spv2/sv-vw[i]**2))}
+    if(t-dy*DAY<7*HOUR){ah=Math.max(ah,h[i]);al=Math.min(al,l[i])}else if(ah>-Infinity){asH[i]=ah;asL[i]=al}}
+  return{stL,stD,sq,mo,wt1,wt2,sk,sd:sdd,vw,vsd,asH,asL};
 }
 function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m}return lo}
 function pivotsBefore(list,i,P){const k=lb(list,i-P+1)-1;return k>=1?[list[k],list[k-1]]:k===0?[list[0]]:[]}
@@ -379,12 +413,39 @@ function trendSig(I,i,sc){
   if(a<=-TH&&b>-TH)return{dir:'SHORT',stop:c+1.5*atr,target:c-1.5*atr*CFG.minRR,rr:CFG.minRR,score:a};
   return null;
 }
+// cel = R:R × ryzyko; ryzyko musi mieścić się w rozsądnym przedziale ATR
+function mk(I,i,dir,stop,rr,txt,target){const c=I.c[i],atr=I.atr[i],s=dir==='LONG'?1:-1,risk=s*(c-stop);
+  if(!atr||risk<0.4*atr||risk>3*atr)return null;if(target==null)target=c+s*rr*risk;else rr=s*(target-c)/risk;
+  if(rr<CFG.minRR)return null;return{dir,stop,target,rr,txt}}
+const rrT=()=>Math.max(CFG.minRR,2);
+function stSig(I,i){if(i<2||!I.stD[i-1]||I.stD[i]===I.stD[i-1]||I.adx[i]==null||I.adx[i]<20)return null;
+  const dir=I.stD[i]>0?'LONG':'SHORT';if(!trendOK(I,i,dir))return null;
+  const sg=dir==='LONG'?1:-1,a=I.atr[i];return mk(I,i,dir,sg>0?Math.max(I.stL[i],I.c[i]-2.5*a):Math.min(I.stL[i],I.c[i]+2.5*a),rrT(),`Supertrend (10, 3) zmienił kierunek · ADX ${I.adx[i].toFixed(0)} · zgodnie z EMA50/200`)}
+function sqzSig(I,i){if(i<2||I.sq[i-1]!==true||I.sq[i]!==false||I.mo[i]==null||I.mo[i-1]==null)return null;
+  const m=I.mo[i],dir=m>0&&m>I.mo[i-1]?'LONG':m<0&&m<I.mo[i-1]?'SHORT':null;if(!dir||!trendOK(I,i,dir))return null;
+  const s=dir==='LONG'?1:-1;return mk(I,i,dir,I.c[i]-s*1.5*I.atr[i],rrT(),'Squeeze Momentum: koniec ściśnięcia, pęd '+(s>0?'w górę':'w dół')+' · zgodnie z EMA50/200')}
+function wtSig(I,i){const a=I.wt1,b=I.wt2;if(i<6||a[i]==null||b[i]==null||a[i-1]==null||b[i-1]==null)return null;
+  let dir=null;if(a[i-1]<=b[i-1]&&a[i]>b[i]&&a[i-1]<-53)dir='LONG';else if(a[i-1]>=b[i-1]&&a[i]<b[i]&&a[i-1]>53)dir='SHORT';
+  if(!dir||!trendOK(I,i,dir))return null;const s=dir==='LONG'?1:-1,ext=s>0?loN(I.l,5,i):hiN(I.h,5,i);
+  return mk(I,i,dir,ext-s*0.2*I.atr[i],rrT(),`WaveTrend przeciął sygnał w strefie ${s>0?'wyprzedania':'wykupienia'} (${a[i-1].toFixed(0)}) · zgodnie z EMA50/200`)}
+function vwapSig(I,i){const vw=I.vw[i],sd=I.vsd[i];if(vw==null||!sd||I.adx[i]==null||I.adx[i]>=20||I.t[i]%DAY<2*HOUR)return null;
+  const c=I.c[i],atr=I.atr[i];
+  if(I.l[i-1]<vw-2*sd&&c>vw-2*sd&&c<vw)return mk(I,i,'LONG',Math.min(I.l[i],I.l[i-1])-0.3*atr,0,`powrót znad dolnej wstęgi VWAP −2σ · ADX ${I.adx[i].toFixed(0)} (rynek w bok) · cel VWAP`,vw);
+  if(I.h[i-1]>vw+2*sd&&c<vw+2*sd&&c>vw)return mk(I,i,'SHORT',Math.max(I.h[i],I.h[i-1])+0.3*atr,0,`powrót spod górnej wstęgi VWAP +2σ · ADX ${I.adx[i].toFixed(0)} (rynek w bok) · cel VWAP`,vw);
+  return null}
+function orbSig(I,i,ms){const H=I.asH[i],L=I.asL[i];if(H==null||I.asH[i-1]==null)return null;const off=(I.t[i]%DAY)+ms;if(off>15*HOUR)return null;
+  const c=I.c[i],w=H-L,atr=I.atr[i];if(!atr||w<0.5*atr||w>5*atr)return null;
+  if(c>H&&I.c[i-1]<=H)return mk(I,i,'LONG',(H+L)/2,rrT(),`wybicie w górę zakresu sesji azjatyckiej (00–07 UTC) · stop w połowie zakresu`);
+  if(c<L&&I.c[i-1]>=L)return mk(I,i,'SHORT',(H+L)/2,rrT(),`wybicie w dół zakresu sesji azjatyckiej (00–07 UTC) · stop w połowie zakresu`);
+  return null}
 function trendOK(I,i,dir){if(I.e200[i]==null)return false;return(dir==='LONG')===(I.e50[i]>I.e200[i])}
 function scoreSeries(I,from,to){const o=new Array(I.c.length).fill(null);for(let i=Math.max(from,1);i<=(to==null?I.c.length-1:to);i++){const r=scoreAt(I,i);o[i]=r?r.score:null}return o}
 function signals(I,from,to){
   const sc=scoreSeries(I,from-1,to),LV=new Map();
   const lv=i=>{if(!LV.has(i))LV.set(i,levelSig(I,i));return LV.get(i)};
-  return{trend:i=>trendSig(I,i,sc),lvl:lv,lvlT:i=>{const s=lv(i);return s&&s.stop&&trendOK(I,i,s.dir)?s:null}};
+  const ms=I.t.length>1?I.t[1]-I.t[0]:HOUR,intra=ms<=HOUR,no=()=>null;
+  return{trend:i=>trendSig(I,i,sc),lvl:lv,lvlT:i=>{const s=lv(i);return s&&s.stop&&trendOK(I,i,s.dir)?s:null},
+    st:i=>stSig(I,i),sqz:i=>sqzSig(I,i),wt:i=>wtSig(I,i),vwap:intra?i=>vwapSig(I,i):no,orb:intra?i=>orbSig(I,i,ms):no};
 }
 function makeCrowd(F){if(!F||!F.length)return()=>null;const T=F.map(f=>f.t);
   return t=>{const k=lb(T,t+1)-1;if(k<29)return null;const r=F[k].r,w=F.slice(Math.max(0,k-89),k+1).map(f=>f.r).sort((a,b)=>a-b),pct=lb(w,r)/(w.length-1||1);
@@ -557,7 +618,7 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,permK,stratNet,permTest,robust,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={INTRA,tvInd,CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,permK,stratNet,permTest,robust,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
@@ -791,7 +852,7 @@ function gate(c,btcV){
   // 01 skaner
   add(0,'ok',d.rank?`#${d.rank} na liście płynności · obrót ${fmt(d.vol/1e6,0)} mln USDT`:'para z otwartą pozycją');
   // 02 analityk
-  add(1,'ok',c.k==='trend'?`wynik ${c.tf} przeciął ${c.dir==='LONG'?'+30':'−30'} (${sg.score>0?'+':''}${sg.score}) · stop 1,5 ATR`:`${c.dir} od ${c.dir==='LONG'?'wsparcia':'oporu'} ${zt(sg.zone,d.d)} (×${sg.zone.n}) · R:R ${fmt(sg.rr,1)}${c.k==='lvlT'?' · zgodnie z EMA50/200':''}`);
+  add(1,'ok',sg.txt?`${sg.txt} · R:R ${fmt(sg.rr,1)}`:c.k==='trend'?`wynik ${c.tf} przeciął ${c.dir==='LONG'?'+30':'−30'} (${sg.score>0?'+':''}${sg.score}) · stop 1,5 ATR`:`${c.dir} od ${c.dir==='LONG'?'wsparcia':'oporu'} ${zt(sg.zone,d.d)} (×${sg.zone.n}) · R:R ${fmt(sg.rr,1)}${c.k==='lvlT'?' · zgodnie z EMA50/200':''}`);
   // 03 sentyment
   const crowd=d.cw&&d.cw.side;
   if(crowd&&crowd===(c.dir==='LONG'?'long':'short')){add(2,'no',`funding ${fmt(d.fr*100,4)}%: ${crowd==='long'?'longi':'shorty'} przegrzane`);return done()}
