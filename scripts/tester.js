@@ -68,14 +68,14 @@ if(require.main===module)(async()=>{
   fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',checks,data,res,ai:AIRAW.filter(x=>{const c=E.dslCheck(x);return c&&E.getAI().some(a=>a.id===c.id)})}));
   // podsumowanie w logu
   const d=t=>new Date(t).toISOString().slice(0,16).replace('T',' ');
-  const rows=[];for(const s in res)for(const tf of['15m','1h','2h','4h'])if(res[s][tf])for(const[k,n]of E.STRATS){const m=res[s][tf][k];rows.push({s,tf,n,m})}
+  const rows=[];for(const s in res)for(const tf of['15m','1h','2h','4h'])if(res[s][tf])for(const[k,n]of E.STRATS){const m=res[s][tf][k];rows.push({s,tf,k,n,m})}
   rows.sort((a,b)=>(b.m.val.ok-a.m.val.ok)||((b.m.pf||0)-(a.m.pf||0)));
   const f=(x,p=2)=>x==null||!isFinite(x)?'–':x.toFixed(p);
   const lines=[`Test na prawdziwych danych Bitget, ${d(now)} UTC, ${calls} zapytań, ${Math.round((Date.now()-t0)/1000)} s`,
     `Świece 1h od ${d(Math.min(...Object.values(data).map(x=>x.h1[0])))} do ${d(Math.max(...Object.values(data).map(x=>x.h1[1])))} UTC`,
     `Dopuszczone: ${rows.filter(r=>r.m.val.ok).length} z ${rows.length} kombinacji`,'',
     '| Kombinacja | Tr. | Traf. | PF | Wynik USDT | Kontrola | 30 dni | Zwrot | Maks. spadek | Sharpe | Losowe p | Ustaw. | Status |','|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
-  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.perm?m.perm.p.toFixed(3):'–'} | ${m.rob?m.rob.pos+'/'+m.rob.n:'–'} | ${!m.val.ok?m.val.why:m.r30&&m.r30.n&&m.r30.net<0?'traci w ostatnich 30 dniach':m.perm&&m.perm.p>0.05?'odpada na losowych wykresach':m.rob&&m.rob.pos<5?'nieodporna na ustawienia':'przechodzi sito, potem 14 dni papieru'} |`)}
+  for(const r of rows){const m=r.m;lines.push(`| ${r.s.replace('USDT','')} ${r.tf} ${r.n} | ${m.n} | ${f(100*m.wr,0)}% | ${f(m.pf)} | ${f(m.net,0)} | ${f(m.oos.net,0)} (${m.oos.n}) | ${m.r30?f(m.r30.net,0)+' ('+m.r30.n+')':'–'} | ${f(100*m.ret,1)}% | ${f(100*m.ddp,1)}% | ${f(m.sharpe)} | ${m.perm?m.perm.p.toFixed(3):'–'} | ${m.rob?m.rob.pos+'/'+m.rob.n:'–'} | ${!m.val.ok?m.val.why:m.r30&&m.r30.n&&m.r30.net<0?'traci w ostatnich 30 dniach':m.perm&&m.perm.p>(r.k&&r.k.startsWith('ai_')?0.02:0.05)?'odpada na losowych wykresach':m.rob&&m.rob.pos<5?'nieodporna na ustawienia':'przechodzi sito, potem 14 dni papieru'} |`)}
   const txt=lines.join('\n');console.log(txt);
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt+'\n');
 })().catch(e=>{console.error('Test przerwany:',e.message);process.exit(1)});
