@@ -1,0 +1,38 @@
+name: Badacz AI (Claude i ChatGPT)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: badacz
+  cancel-in-progress: false
+jobs:
+  badacz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testy silnika
+        run: sh tests/run.sh
+      - name: Biblioteki Claude i OpenAI
+        run: npm install --no-save --no-audit --no-fund @anthropic-ai/sdk@1 openai@7 zod@4
+      - name: Nowe strategie od Claude i ChatGPT, sprawdzone sitem na danych Bitget
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: node scripts/badacz.mjs
+      - name: Zapis wyników i publikacja aplikacji
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "badacz-ai"
+          git config user.email "badacz-ai@users.noreply.github.com"
+          git add strategies.json badacz-log.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -m "Badacz AI: wyniki $(date -u +%Y-%m-%d)"
+          git push
+          gh workflow run pages.yml --ref main

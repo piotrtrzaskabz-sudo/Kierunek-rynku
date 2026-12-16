@@ -4,6 +4,9 @@ const fs=require('fs'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const src=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
 const mod={exports:{}};new Function('module',src)(mod);const E=mod.exports;
+// strategie od badacza AI, które przeszły sito (zapisuje je scripts/badacz.js)
+const AIF=path.join(__dirname,'..','strategies.json');
+let AIRAW=[];if(fs.existsSync(AIF))try{AIRAW=JSON.parse(fs.readFileSync(AIF,'utf8')).list||[];const n=E.setAI(AIRAW).length;if(n)console.log(`Strategie od badacza AI: ${n}`)}catch(e){console.log('strategies.json nieczytelny:',e.message)}
 const API='https://api.bitget.com/api/v2/mix/market/',PT='productType=USDT-FUTURES';
 const N=+process.env.PAIRS||15,OUT=process.argv[2]||'tester.json';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -26,8 +29,8 @@ async function hist(sym,g,stepMs,maxN){
 }
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;try{out[k]={ok:true,v:await fn(items[k])}}catch(e){out[k]={ok:false,e}}}}));return out}
-(async()=>{
-  const t0=Date.now(),tk=await get(`tickers?${PT}`);
+async function loadData(){
+  const tk=await get(`tickers?${PT}`);
   let nonC=new Set();try{const ct=await get(`contracts?${PT}`),v=x=>String(x||'').toLowerCase();
     for(const c of ct||[])if(v(c.isRwa)==='yes'||v(c.isReality)==='yes'||v(c.symbolType)==='stock'||v(c.symbolType)==='rwa')nonC.add(String(c.symbol));
     const x=(ct||[]).find(c=>/^(XAU|NVDA|TSLA)USDT$/.test(c.symbol));if(x)console.log('Pola kontraktu',x.symbol,JSON.stringify({symbolType:x.symbolType,isRwa:x.isRwa,isReality:x.isReality}));
@@ -38,6 +41,10 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   console.log(`Pominięte: ${scan.drop.non} akcje/surowce, ${scan.drop.spread} duży spread`);
   console.log(`Bitget: ${scan.all} kontraktów, ${scan.liquid} płynnych. Testuję ${syms.length}: ${syms.join(', ')}`);
   const got=await pool(syms,3,async s=>({s,K1:await hist(s,'1H',3600000,8800),K15:await hist(s,'15m',900000,8700)}));
+  return got}
+module.exports={E,loadData,calls:()=>calls};
+if(require.main===module)(async()=>{
+  const t0=Date.now(),got=await loadData();
   const now=Date.now(),res={},data={};
   for(const g of got){if(!g.ok){console.log('  błąd',g.e.message);continue}const{s,K1,K15}=g.v;
     if(K1.length<2000){console.log(`  ${s}: za krótka historia (${K1.length} świec 1h)`);continue}
@@ -58,7 +65,7 @@ async function pool(items,n,fn){const out=new Array(items.length);let i=0;
   const checks=bad?`UWAGA: ${bad} z ${chk} sygnałów zmienia się po dodaniu przyszłych świec`:`${chk} sygnałów sprawdzonych, żaden nie korzysta z przyszłych świec`;
   console.log('Kontrola uczciwości:',checks);
   const C=E.CFG,cfg=JSON.stringify(['ryzyko','maxTr','maxStrata','dzwignia','margin','minRR','maxHold','taker','slip'].map(k=>C[k]));
-  fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',checks,data,res}));
+  fs.writeFileSync(OUT,JSON.stringify({v:1,at:now,cfg,src:'Bitget USDT-M, GitHub Actions',checks,data,res,ai:AIRAW.filter(x=>{const c=E.dslCheck(x);return c&&E.getAI().some(a=>a.id===c.id)})}));
   // podsumowanie w logu
   const d=t=>new Date(t).toISOString().slice(0,16).replace('T',' ');
   const rows=[];for(const s in res)for(const tf of['15m','1h','2h','4h'])if(res[s][tf])for(const[k,n]of E.STRATS){const m=res[s][tf][k];rows.push({s,tf,n,m})}

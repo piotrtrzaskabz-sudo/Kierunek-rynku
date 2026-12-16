@@ -214,6 +214,8 @@ tr.sel td{background:var(--line)}
     <span class="note" id="btst" aria-live="polite"></span>
   </div>
   <div id="btout"></div>
+  <h3>Badacz AI</h3>
+  <div id="aiout"></div>
 </main>
 
 <main id="v-historia" class="band" hidden>
@@ -438,6 +440,28 @@ function orbSig(I,i,ms){const H=I.asH[i],L=I.asL[i];if(H==null||I.asH[i-1]==null
   if(c>H&&I.c[i-1]<=H)return mk(I,i,'LONG',(H+L)/2,rrT(),`wybicie w górę zakresu sesji azjatyckiej (00–07 UTC) · stop w połowie zakresu`);
   if(c<L&&I.c[i-1]>=L)return mk(I,i,'SHORT',(H+L)/2,rrT(),`wybicie w dół zakresu sesji azjatyckiej (00–07 UTC) · stop w połowie zakresu`);
   return null}
+// ===== Strategie od badacza AI: proste reguły na wskaźnikach (JSON), liczone tym samym silnikiem =====
+const DSL_F=['c','o','h','l','v','vma','e20','e50','e200','rsi','hist','atr','adx','mid','stL','stD','mo','wt1','wt2','sk','sd','vw','vsd','vwU','vwL','asH','asL'],DSL_OP=['>','<','crossAbove','crossBelow'],TFN={900000:'15m',3600000:'1h',7200000:'2h',14400000:'4h'};
+let AI=[];
+function dslVal(I,x,i){if(typeof x==='number')return isFinite(x)?x:null;const m=/^([A-Za-z0-9]+)(?:@([1-5]))?$/.exec(String(x));if(!m||!DSL_F.includes(m[1]))return null;
+  const j=i-(+m[2]||0);if(j<0)return null;if(m[1]==='vwU'||m[1]==='vwL'){const w=I.vw[j],q=I.vsd[j];return w==null||q==null?null:w+(m[1]==='vwU'?2:-2)*q}
+  const v=I[m[1]][j];return v==null||v===true||v===false?(typeof v==='boolean'?+v:null):v}
+function dslCond(I,c,i){const A=dslVal(I,c.a,i),B=dslVal(I,c.b,i);if(A==null||B==null)return false;
+  if(c.op==='>')return A>B;if(c.op==='<')return A<B;const A1=dslVal(I,c.a,i-1),B1=dslVal(I,c.b,i-1);if(A1==null||B1==null)return false;
+  return c.op==='crossAbove'?A>B&&A1<=B1:A<B&&A1>=B1}
+// sprawdza i czyści propozycję; zwraca null, jeśli coś jest nie tak
+function dslCheck(sp){if(!sp||typeof sp!=='object')return null;const id=String(sp.id||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);if(id.length<2)return null;
+  const tfs=(Array.isArray(sp.tfs)?sp.tfs:[]).filter(t=>Object.values(TFN).includes(t));if(!tfs.length)return null;
+  const okV=x=>typeof x==='number'?isFinite(x):/^([A-Za-z0-9]+)(?:@([1-5]))?$/.test(String(x))&&DSL_F.includes(String(x).split('@')[0]);
+  const side=a=>Array.isArray(a)&&a.length<=6&&a.every(c=>c&&DSL_OP.includes(c.op)&&okV(c.a)&&okV(c.b)&&typeof c.a!=='number')?a.map(c=>({a:c.a,op:c.op,b:c.b})):null;
+  const L=sp.long==null?[]:side(sp.long),S=sp.short==null?[]:side(sp.short);if(!L||!S||(!L.length&&!S.length))return null;
+  const st=+sp.stopATR,rr=+sp.rr;if(!(st>=0.5&&st<=3&&rr>=1.2&&rr<=4))return null;
+  return{id,name:String(sp.name||id).replace(/[<>&"]/g,'').slice(0,40),idea:String(sp.idea||'').replace(/[<>&"]/g,'').slice(0,300),by:String(sp.by||'').replace(/[^A-Za-z0-9 .+-]/g,'').slice(0,30),tfs,long:L,short:S,stopATR:st,rr}}
+function dslSig(I,i,sp){for(const[dir,cs]of[['LONG',sp.long],['SHORT',sp.short]]){if(!cs.length||!cs.every(c=>dslCond(I,c,i)))continue;const s=dir==='LONG'?1:-1,a=I.atr[i];if(!a)return null;
+  return mk(I,i,dir,I.c[i]-s*sp.stopATR*a,Math.max(sp.rr,CFG.minRR),`AI: ${sp.name} · stop ${sp.stopATR} ATR`)}return null}
+// rejestruje strategie badacza jako dodatkowe pozycje w STRATS (klucz ai_<id>)
+function setAI(list){AI=(list||[]).map(dslCheck).filter(Boolean).slice(0,12);for(let k=STRATS.length-1;k>=0;k--)if(STRATS[k][0].startsWith('ai_'))STRATS.splice(k,1);
+  for(const sp of AI)STRATS.push(['ai_'+sp.id,'AI: '+sp.name]);return AI}
 function trendOK(I,i,dir){if(I.e200[i]==null)return false;return(dir==='LONG')===(I.e50[i]>I.e200[i])}
 function scoreSeries(I,from,to){const o=new Array(I.c.length).fill(null);for(let i=Math.max(from,1);i<=(to==null?I.c.length-1:to);i++){const r=scoreAt(I,i);o[i]=r?r.score:null}return o}
 function signals(I,from,to){
@@ -445,7 +469,8 @@ function signals(I,from,to){
   const lv=i=>{if(!LV.has(i))LV.set(i,levelSig(I,i));return LV.get(i)};
   const ms=I.t.length>1?I.t[1]-I.t[0]:HOUR,intra=ms<=HOUR,no=()=>null;
   return{trend:i=>trendSig(I,i,sc),lvl:lv,lvlT:i=>{const s=lv(i);return s&&s.stop&&trendOK(I,i,s.dir)?s:null},
-    st:i=>stSig(I,i),sqz:i=>sqzSig(I,i),wt:i=>wtSig(I,i),vwap:intra?i=>vwapSig(I,i):no,orb:intra?i=>orbSig(I,i,ms):no};
+    st:i=>stSig(I,i),sqz:i=>sqzSig(I,i),wt:i=>wtSig(I,i),vwap:intra?i=>vwapSig(I,i):no,orb:intra?i=>orbSig(I,i,ms):no,
+    ...Object.fromEntries(AI.map(sp=>['ai_'+sp.id,sp.tfs.includes(TFN[ms])?i=>dslSig(I,i,sp):no]))};
 }
 function makeCrowd(F){if(!F||!F.length)return()=>null;const T=F.map(f=>f.t);
   return t=>{const k=lb(T,t+1)-1;if(k<29)return null;const r=F[k].r,w=F.slice(Math.max(0,k-89),k+1).map(f=>f.r).sort((a,b)=>a-b),pct=lb(w,r)/(w.length-1||1);
@@ -618,7 +643,7 @@ function reviewCombo(live,bt){
   const n=live.length,avg=live.reduce((s,p)=>s+p.pnl,0)/n/CFG.ryzyko,z=(avg-bt.avgR)/((bt.sdR||1)/Math.sqrt(n));
   return{n,avg,exp:bt.avgR,z,suspend:z<-2};
 }
-if(typeof module!=='undefined')module.exports={INTRA,tvInd,CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,permK,stratNet,permTest,robust,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
+if(typeof module!=='undefined')module.exports={INTRA,tvInd,setAI,dslCheck,dslSig,DSL_F,DSL_OP,getAI:()=>AI,CFG,CFG_DEF,ema,rsi,macd,indicators,scoreAt,verdict,combine,plan,unitRisk,sizeQty,toK,mergeK,agg,zonesAt,nearZones,levelSig,trendSig,trendOK,signals,makeCrowd,wday,runTrades,settle,metrics,bootDD,validate,evalStrat,backtestTF,backtestSym,scanRank,liveSignals,idxT,resolvePos,unreal,riskCheck,resolveWatch,WATCH,permK,stratNet,permTest,robust,protBlock,ddNow,sharpe,randDir,NONCRYPTO,reviewCombo,lastClosed,STRATS,HOUR,DAY,WARM};
 </script>
 
 <script>
@@ -640,7 +665,7 @@ const fmt=(n,d)=>n==null||!isFinite(n)?'–':n.toLocaleString('pl-PL',{minimumFr
 const sgn=(n,d)=>n==null||!isFinite(n)?'–':(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),d);
 const pct=x=>sgn(x*100,2)+'%';
 const col=v=>v==='LONG'?'var(--up)':v==='SHORT'?'var(--dn)':'var(--neu)';
-const SN=Object.fromEntries(STRATS);
+const SN={};function refreshSN(){for(const[k,n]of STRATS)SN[k]=n}refreshSN();
 const base=s=>s.replace(/USDT$/,'');
 const dec=p=>p>=1000?1:p>=100?2:p>=1?3:p>=0.01?5:7;
 const qd=p=>p>=1000?4:p>=10?2:p>=1?1:0;
@@ -872,7 +897,7 @@ function gate(c,btcV){
   if(!m){if(CFG.needVal){add(3,'no','brak testu historii dla tej pary');return done()}add(3,'warn','bez testu historii')}
   else if(!m.val.ok){if(CFG.needVal){add(3,'no',`${SN[c.k]} ${c.tf}: ${m.val.why}`);return done()}add(3,'warn',`${SN[c.k]} ${c.tf}: ${m.val.why}`)}
   else if(CFG.needRecent&&m.r30&&m.r30.n>=3&&!(m.r30.net>0)){add(3,'no',`${SN[c.k]} ${c.tf}: traci w ostatnich 30 dniach (${sgn(m.r30.net,0)} USDT, ${m.r30.n} tr.)`);return done()}
-  else if(CFG.needPerm&&m.perm&&m.perm.p>0.05){add(3,'no',`${SN[c.k]} ${c.tf}: na losowych wersjach wykresu zarabia podobnie (p=${fmt(m.perm.p,2)}), więc przewaga może być przypadkiem`);return done()}
+  else if(CFG.needPerm&&m.perm&&m.perm.p>(c.k.startsWith('ai_')?0.02:0.05)){add(3,'no',`${SN[c.k]} ${c.tf}: na losowych wersjach wykresu zarabia podobnie (p=${fmt(m.perm.p,3)}${c.k.startsWith('ai_')?', dla strategii AI próg 0,02':''}), więc przewaga może być przypadkiem`);return done()}
   else if(CFG.needRob&&m.rob&&m.rob.pos<m.rob.n-1){add(3,'no',`${SN[c.k]} ${c.tf}: działa tylko przy części ustawień (${m.rob.pos} z ${m.rob.n} wariantów na plusie)`);return done()}
   else add(3,'ok',`${SN[c.k]} ${c.tf}: ${m.val.why}${m.perm?` · lepsza niż ${fmt(100*(1-m.perm.p),0)}% losowych wykresów`:''}${m.r30&&m.r30.n?` · 30 dni ${sgn(m.r30.net,0)} USDT`:''}`);
   if(steps[3]&&steps[3].s==='ok'){const ck2=comboKey(c.sym,c.tf,c.k);if(!EX.okSince[ck2])EX.okSince[ck2]=c.et}
@@ -1227,18 +1252,22 @@ async function btRemote(){
   try{let txt;if(IO.mode==='web'){const r=await fetch('tester.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;txt=await r.text()}else txt=await IO.get(REMOTE+'?t='+Date.now());
     const o=JSON.parse(txt);if(!o||!o.res||!isFinite(o.at))return false;
     if(o.cfg!==cfgKey()){bt.remoteNote=`Serwer testuje przy zasadach domyślnych, a Twoje ryzyko, limity albo koszty są inne. Używam Twojego testu z telefonu, jeśli go uruchomisz.`;return false}
-    bt.remoteNote='';bt.checks=o.checks||'';const fresh=Object.keys(o.res).filter(s=>!(bt.res[s]&&bt.res[s].at>=o.res[s].at));if(!fresh.length){bt.remote=o.at;return false}
+    bt.remoteNote='';bt.checks=o.checks||'';if(Array.isArray(o.ai)&&JSON.stringify(o.ai)!==JSON.stringify(bt.ai||[])){bt.ai=o.ai;setAI(o.ai);refreshSN();btStore()}const fresh=Object.keys(o.res).filter(s=>!(bt.res[s]&&bt.res[s].at>=o.res[s].at));if(!fresh.length){bt.remote=o.at;return false}
     for(const s of fresh)bt.res[s]=o.res[s];bt.cfg=o.cfg;bt.remote=o.at;bt.remoteData=o.data||null;bt.checks=o.checks||'';btStore();return true;
   }catch(e){return false}
 }
-function btStore(){const txt=JSON.stringify({res:bt.res,cfg:bt.cfg,remote:bt.remote||0});try{localStorage.setItem('kr-bt2',txt)}catch(e){
+function btStore(){const txt=JSON.stringify({res:bt.res,cfg:bt.cfg,remote:bt.remote||0,ai:bt.ai||[]});try{localStorage.setItem('kr-bt2',txt)}catch(e){
   // przy pełnej pamięci zostawiamy tylko pary ze skanu
   const keep={};for(const r of(scan?scan.pick:[]))if(bt.res[r.s])keep[r.s]=bt.res[r.s];try{localStorage.setItem('kr-bt2',JSON.stringify({res:keep,cfg:bt.cfg}))}catch(e2){}}
   IO.write('tester.json',txt).catch(()=>{})}
 async function btLoad(){let o=null;try{const t=await IO.read('tester.json');if(t)o=JSON.parse(t)}catch(e){}
   if(!o)try{o=JSON.parse(localStorage.getItem('kr-bt2')||'null')}catch(e){}
-  if(o&&o.res){bt.res=o.res;bt.cfg=o.cfg||null;bt.remote=o.remote||0}}
-function renderBT(){
+  if(o&&o.res){bt.res=o.res;bt.cfg=o.cfg||null;bt.remote=o.remote||0;if(Array.isArray(o.ai)){bt.ai=o.ai;setAI(o.ai);refreshSN()}}}
+function renderAI(){const el=$('aiout');if(!el)return;const L=bt.ai||[];
+  el.innerHTML=`<p class="note">Codziennie Claude i ChatGPT proponują nowe strategie w prostym języku reguł. Serwer liczy je na prawdziwych danych Bitget i dopuszcza tylko te, które biją 99% losowych wersji wykresu i działają w co najmniej 5 z 6 wariantów ustawień. Potem i tak przechodzą zwykłe sito Stratega (próg dla AI p ≤ 0,02) i 14 dni na papierze. AI nie składa zleceń i nie zmienia Twoich zasad.</p>`+
+  (L.length?L.map(x=>{const c=dslCheck(x);if(!c)return'';const cond=a=>a.map(q=>`${q.a} ${({'>':'>','<':'<',crossAbove:'przecina w górę',crossBelow:'przecina w dół'})[q.op]} ${q.b}`).join(' i ');
+    return`<div class="card"><b>${esc(c.name)}</b> <span class="note">od ${esc(c.by||'AI')} · ${c.tfs.join(', ')}${x.since?' · w aplikacji od '+esc(String(x.since)):''}</span><p style="margin:.35em 0">${esc(c.idea)}</p><p class="note" style="margin:.35em 0">${c.long.length?'LONG gdy '+esc(cond(c.long)):''}${c.long.length&&c.short.length?'<br>':''}${c.short.length?'SHORT gdy '+esc(cond(c.short)):''} · stop ${fmt(c.stopATR,1)} ATR · cel ${fmt(c.rr,1)} R</p>${Array.isArray(x.pass)?`<p class="note" style="margin:.35em 0">Przeszła sito: ${esc(x.pass.join('; '))}</p>`:''}</div>`}).join(''):'<p class="note">Na razie żadna strategia od AI nie przeszła sita. Badacz działa po dodaniu kluczy ANTHROPIC_API_KEY i OPENAI_API_KEY w sekretach repozytorium na GitHubie.</p>')}
+function renderBT(){renderAI();
   $('btrun').textContent=scan?`Testuj ${scan.pick.length} par ze skanera (ok. ${Math.max(1,Math.round(scan.pick.length*(CFG.dt15?0.3:0.15)))} min)`:'Testuj pary ze skanera';
   const all=[];for(const s in bt.res)for(const[tf]of TF)if(bt.res[s][tf])for(const[k,n]of STRATS){const m=bt.res[s][tf][k];if(m)all.push({s,tf,k,n,m})}
   const out=$('btout');if(!all.length){out.innerHTML='<p class="note">Brak wyników. Uruchom test, żeby Strateg wiedział, które kombinacje mają przewagę.</p>';return}
