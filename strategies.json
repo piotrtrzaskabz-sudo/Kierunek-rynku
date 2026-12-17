@@ -1,5 +1,5 @@
 {
- "updated": 1797441350862,
+ "updated": 1797501708723,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -80,6 +80,86 @@
    "since": "2026-12-16",
    "pass": [
     "LINK 4h (PF 2.44, p=0.003, 6/6)"
+   ]
+  },
+  {
+   "id": "vcp3",
+   "name": "Wybicie 3 świec po spadku zmienności",
+   "idea": "Spadek ATR oznacza zbieranie pozycji. Zamknięcie powyżej maksimów trzech poprzednich świec zgodnie z trendem uwalnia zgromadzoną energię, jak przy ściśnięciu zmienności.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@3"
+    },
+    {
+     "a": "atr@1",
+     "op": "<",
+     "b": "atr@5"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    },
+    {
+     "a": "e50",
+     "op": ">",
+     "b": "e200"
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@3"
+    },
+    {
+     "a": "atr@1",
+     "op": "<",
+     "b": "atr@5"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    },
+    {
+     "a": "e50",
+     "op": "<",
+     "b": "e200"
+    }
+   ],
+   "stopATR": 1.2,
+   "rr": 2.5,
+   "since": "2026-12-17",
+   "pass": [
+    "XAU 4h (PF 1.41, p=0.008, 6/6)"
    ]
   }
  ]

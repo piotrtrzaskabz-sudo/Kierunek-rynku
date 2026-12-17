@@ -70,5 +70,78 @@
    "4h"
   ],
   "result": "przechodzi: LINK 4h (PF 2.44, p=0.003, 6/6)"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "assweep",
+  "name": "Fałszywe wybicie zakresu azjatyckiego",
+  "idea": "Po 07:00 UTC Londyn często zbiera zlecenia stop tuż poza zakresem Azji i cena wraca do środka. Wejście następuje dopiero po zamknięciu świecy z powrotem w zakresie. Filtr ADX ogranicza sygnały do dni bez silnego trendu.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej SOL 2h, PF 0.76, brak przewagi (PF 0,76)"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "histturn",
+  "name": "Zwrot histogramu MACD w trendzie",
+  "idea": "W trendzie korekta wygasa, gdy ujemny histogram MACD przestaje się pogłębiać. Wejście na pierwszym zwrocie pędu zgodnie z trendem (EMA50/200 i Supertrend) łapie wznowienie ruchu przy małym ryzyku.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.86, losowe wykresy p=0.125"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "rsiregime",
+  "name": "Przejście RSI w strefę byka/niedźwiedzia",
+  "idea": "Przebicie RSI powyżej 60 (lub poniżej 40) przy ułożonych średnich i wolumenie powyżej średniej oznacza, że rynek wchodzi w fazę impulsu. Momentum w trendzie ma tendencję do kontynuacji, a ADX odsiewa rynek boczny.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAU 4h, PF 1.50, za mało transakcji (29 z 30)"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "vcp3",
+  "name": "Wybicie 3 świec po spadku zmienności",
+  "idea": "Spadek ATR oznacza zbieranie pozycji. Zamknięcie powyżej maksimów trzech poprzednich świec zgodnie z trendem uwalnia zgromadzoną energię, jak przy ściśnięciu zmienności.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: XAU 4h (PF 1.41, p=0.008, 6/6)"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "vwreclaim",
+  "name": "Odzyskanie VWAP dnia w trendzie",
+  "idea": "Instytucje oceniają wykonanie zleceń względem dziennego VWAP. Powrót ceny ponad VWAP w trendzie wyższego rzędu, przy dodatnim MACD, sygnalizuje przejęcie kontroli przez stronę trendu na resztę dnia.",
+  "tfs": [
+   "1h"
+  ],
+  "result": "odpada: najlepiej HYPE 1h, PF 1.08, brak przewagi (PF 1,08)"
+ },
+ {
+  "at": "2026-12-17",
+  "by": "Claude",
+  "id": "rangersi",
+  "name": "Odbicie RSI w rynku bez trendu",
+  "idea": "Przy niskim ADX skrajne wartości RSI częściej oznaczają przesadę niż początek trendu. Powrót RSI z wyprzedania lub wykupienia ze świecą potwierdzającą daje powrót w stronę środka zakresu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 1h, PF 1.92, za mało transakcji (7 z 30)"
  }
 ]
