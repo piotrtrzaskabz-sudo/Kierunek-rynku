@@ -576,7 +576,7 @@ function backtestSym(K1,now,K15){const out={at:now};
   return out}
 
 // Twoja lista: kryptowaluty i wybrane kontrakty na surowce i akcje; ropa ma na Bitget różne nazwy, bierzemy pierwszą istniejącą
-const WATCH=[['BTCUSDT'],['ETHUSDT'],['SOLUSDT'],['HYPEUSDT'],['LINKUSDT'],['XAUUSDT'],['XAGUSDT'],['CLUSDT','USOILUSDT','WTIUSDT','OILUSDT']];
+const WATCH=[['BTCUSDT'],['ETHUSDT'],['SOLUSDT'],['HYPEUSDT'],['LINKUSDT'],['SUIUSDT'],['NEARUSDT'],['AAVEUSDT'],['ZECUSDT'],['XAUUSDT'],['XAGUSDT'],['CLUSDT','USOILUSDT','WTIUSDT','OILUSDT']];
 function resolveWatch(tickers){const have=new Set((tickers||[]).map(t=>String(t.symbol)));return WATCH.map(a=>a.find(s=>have.has(s))).filter(Boolean)}
 // ===== 01 Skaner =====
 // aktywa niekryptowalutowe na Bitget (akcje, ETF, surowce) – gdy giełda nie oznaczy ich w liście kontraktów
@@ -702,7 +702,7 @@ const CF=[
   ['needPerm','Musi bić losowe wykresy','Strateg dopuszcza strategię, która na prawdziwym wykresie zarabia więcej niż na 95% z 1000 losowych wersji (test serwera)',0,1,1,'b'],
   ['needRob','Musi działać przy innych ustawieniach','co najmniej 5 z 6 wariantów (czas wyjścia, poślizg) na plusie (test serwera)',0,1,1,'b'],
   ['paperDays','Dni na papierze przed kontem','strategia gra najpierw w symulacji na prawdziwych cenach; 0 wyłącza',0,90,1],
-  ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, złoto, srebro, ropa; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
+  ['onlyCore','Tylko moja lista','BTC, ETH, SOL, HYPE, LINK, SUI, NEAR, AAVE, ZEC, złoto, srebro, ropa; wyłącz, by Skaner dobierał inne płynne pary',0,1,1,'b'],
   ['cryptoOnly','Tylko kryptowaluty','Skaner pomija kontrakty na akcje, ETF i surowce',0,1,1,'b'],
   ['slGuard','Przerwa po serii stopów','4 stopy w 24 h: całe konto stoi 4 h; 2 na parze: para stoi 12 h',0,1,1,'b'],
   ['swanGuard','Połowa wielkości przez 3 dni po krachu BTC','czarny łabędź według analizy historii',0,1,1,'b'],

@@ -28,7 +28,7 @@ async function bitget(syms,gran,from){for(const sym of syms){let end=Date.now(),
     if(out.length)return clean(out)}
   return[]}
 const SRC={BTC:{bs:'btcusd',cb:'BTC-USD',bn:'BTCUSDT'},ETH:{bs:'ethusd',cb:'ETH-USD',bn:'ETHUSDT'},SOL:{bs:'solusd',cb:'SOL-USD',bn:'SOLUSDT'},
-  HYPE:{bn:'HYPEUSDT',bg:['HYPEUSDT']},LINK:{bs:'linkusd',cb:'LINK-USD',bn:'LINKUSDT'},  XAU:{bn:'PAXGUSDT',bg:['XAUUSDT']},XAG:{bg:['XAGUSDT']},OIL:{bg:['CLUSDT','USOILUSDT','WTIUSDT','OILUSDT']}};
+  HYPE:{bn:'HYPEUSDT',bg:['HYPEUSDT']},LINK:{bs:'linkusd',cb:'LINK-USD',bn:'LINKUSDT'},SUI:{bn:'SUIUSDT',cb:'SUI-USD',bg:['SUIUSDT']},NEAR:{bn:'NEARUSDT',cb:'NEAR-USD',bg:['NEARUSDT']},AAVE:{bs:'aaveusd',bn:'AAVEUSDT',cb:'AAVE-USD',bg:['AAVEUSDT']},ZEC:{bn:'ZECUSDT',cb:'ZEC-USD',bg:['ZECUSDT']},  XAU:{bn:'PAXGUSDT',bg:['XAUUSDT']},XAG:{bg:['XAGUSDT']},OIL:{bg:['CLUSDT','USOILUSDT','WTIUSDT','OILUSDT']}};
 async function load(sym,tf){const from=Date.now()-YEARS*365.25*DAY,src=SRC[sym],step=tf==='1d'?86400:14400;const tries=[];
   const cands=[src.bs&&['Bitstamp',()=>bitstamp(src.bs,step,from)],src.bn&&['Binance'+(src.bn==='PAXGUSDT'?' (PAXG = złoto)':''),()=>binance(src.bn,tf==='1d'?'1d':'4h',from)],src.cb&&['Coinbase',()=>tf==='1d'?coinbase(src.cb,86400,from):Promise.resolve([])],src.bg&&['Bitget futures',()=>bitget(src.bg,tf==='1d'?'1D':'4H',from)]].filter(Boolean);
   let best=null;for(const[n,f]of cands){if(best&&best.K.length>=(tf==='1d'?1000:6000))break;const ts=Date.now();
