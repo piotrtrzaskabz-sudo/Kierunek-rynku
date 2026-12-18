@@ -1,7 +1,88 @@
 {
- "updated": 1797501708723,
+ "updated": 1797587339402,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
+  {
+   "id": "don4brk",
+   "name": "Wybicie 4-świecowego szczytu z wolumenem",
+   "idea": "Momentum szeregów czasowych: zamknięcie ponad maksimami 4 poprzednich świec przy ponadprzeciętnym wolumenie i zgodnym trendzie długoterminowym ma tendencję do kontynuacji.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@3"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@4"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "e50",
+     "op": ">",
+     "b": "e200"
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@3"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@4"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "e50",
+     "op": "<",
+     "b": "e200"
+    }
+   ],
+   "stopATR": 2,
+   "rr": 2.5,
+   "since": "2026-12-18",
+   "pass": [
+    "ETH 2h (PF 1.64, p=0.003, 6/6)",
+    "XAU 4h (PF 1.81, p=0.001, 6/6)"
+   ]
+  },
   {
    "id": "insbrk",
    "name": "Wybicie świecy wewnętrznej w trendzie",
@@ -79,13 +160,13 @@
    "rr": 2.5,
    "since": "2026-12-16",
    "pass": [
-    "LINK 4h (PF 2.44, p=0.003, 6/6)"
+    "LINK 4h (PF 2.29, p=0.005, 6/6)"
    ]
   },
   {
-   "id": "vcp3",
-   "name": "Wybicie 3 świec po spadku zmienności",
-   "idea": "Spadek ATR oznacza zbieranie pozycji. Zamknięcie powyżej maksimów trzech poprzednich świec zgodnie z trendem uwalnia zgromadzoną energię, jak przy ściśnięciu zmienności.",
+   "id": "pbrev2",
+   "name": "Świeca odwrotu po dwóch spadkowych",
+   "idea": "W uporządkowanym trendzie dwie świece korekty, a po nich zamknięcie nad szczytem poprzedniej świecy, pokazują koniec realizacji zysków i powrót kupujących.",
    "by": "Claude",
    "tfs": [
     "2h",
@@ -93,27 +174,22 @@
    ],
    "long": [
     {
+     "a": "c@1",
+     "op": "<",
+     "b": "o@1"
+    },
+    {
+     "a": "c@2",
+     "op": "<",
+     "b": "o@2"
+    },
+    {
      "a": "c",
      "op": ">",
      "b": "h@1"
     },
     {
-     "a": "c",
-     "op": ">",
-     "b": "h@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@3"
-    },
-    {
-     "a": "atr@1",
-     "op": "<",
-     "b": "atr@5"
-    },
-    {
-     "a": "c",
+     "a": "e20",
      "op": ">",
      "b": "e50"
     },
@@ -121,31 +197,31 @@
      "a": "e50",
      "op": ">",
      "b": "e200"
+    },
+    {
+     "a": "rsi",
+     "op": ">",
+     "b": 45
     }
    ],
    "short": [
+    {
+     "a": "c@1",
+     "op": ">",
+     "b": "o@1"
+    },
+    {
+     "a": "c@2",
+     "op": ">",
+     "b": "o@2"
+    },
     {
      "a": "c",
      "op": "<",
      "b": "l@1"
     },
     {
-     "a": "c",
-     "op": "<",
-     "b": "l@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@3"
-    },
-    {
-     "a": "atr@1",
-     "op": "<",
-     "b": "atr@5"
-    },
-    {
-     "a": "c",
+     "a": "e20",
      "op": "<",
      "b": "e50"
     },
@@ -153,13 +229,18 @@
      "a": "e50",
      "op": "<",
      "b": "e200"
+    },
+    {
+     "a": "rsi",
+     "op": "<",
+     "b": 55
     }
    ],
-   "stopATR": 1.2,
-   "rr": 2.5,
-   "since": "2026-12-17",
+   "stopATR": 1.5,
+   "rr": 2,
+   "since": "2026-12-18",
    "pass": [
-    "XAU 4h (PF 1.41, p=0.008, 6/6)"
+    "SUI 2h (PF 1.73, p=0.007, 6/6)"
    ]
   }
  ]

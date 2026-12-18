@@ -143,5 +143,79 @@
    "4h"
   ],
   "result": "odpada: najlepiej CL 1h, PF 1.92, za mało transakcji (7 z 30)"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "vwband1",
+  "name": "Wybicie pasma VWAP w dniu trendowym",
+  "idea": "Zamknięcie powyżej VWAP+2σ przy wysokim wolumenie i trendzie zwykle oznacza dzień trendowy. Instytucje dokupują wtedy w kierunku ruchu, zamiast grać powrót do średniej.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.39, losowe wykresy p=0.043"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "don4brk",
+  "name": "Wybicie 4-świecowego szczytu z wolumenem",
+  "idea": "Momentum szeregów czasowych: zamknięcie ponad maksimami 4 poprzednich świec przy ponadprzeciętnym wolumenie i zgodnym trendzie długoterminowym ma tendencję do kontynuacji.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: ETH 2h (PF 1.64, p=0.003, 6/6); XAU 4h (PF 1.81, p=0.001, 6/6)"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "stflipv",
+  "name": "Zwrot Supertrend z wolumenem w trendzie",
+  "idea": "Zmiana kierunku Supertrendu zgodna z EMA200 i potwierdzona wolumenem filtruje fałszywe zwroty. Kierunek zmienia się wtedy, gdy wchodzi nowy kapitał.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 2.65, za mało transakcji (14 z 30)"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "pbrev2",
+  "name": "Świeca odwrotu po dwóch spadkowych",
+  "idea": "W uporządkowanym trendzie dwie świece korekty, a po nich zamknięcie nad szczytem poprzedniej świecy, pokazują koniec realizacji zysków i powrót kupujących.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: SUI 2h (PF 1.73, p=0.007, 6/6)"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "panicdip",
+  "name": "Kupno paniki w hossie",
+  "idea": "Głębokie wyprzedanie RSI w silnym trendzie wzrostowym to zwykle przymusowe likwidacje dźwigni, po których cena wraca. Wejście następuje dopiero po wyjściu RSI ze strefy i poprawie pędu MACD.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej SOL 2h, PF 3.92, za mało transakcji (11 z 30)"
+ },
+ {
+  "at": "2026-12-18",
+  "by": "Claude",
+  "id": "sqzadx",
+  "name": "Pęd Squeeze przez zero przy rosnącym ADX",
+  "idea": "Przejście pędu Squeeze przez zero przy rosnącym ADX i zgodnym trendzie oznacza wyjście z konsolidacji w ekspansję zmienności. Wariant sqz dawał przewagę na BTC 1h, a filtr ADX ma odsiać słabe sygnały.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 2.30, losowe wykresy p=0.073"
  }
 ]
