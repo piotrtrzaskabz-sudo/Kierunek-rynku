@@ -1,5 +1,5 @@
 {
- "updated": 1797587339402,
+ "updated": 1797672273381,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -79,8 +79,9 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.64, p=0.003, 6/6)",
-    "XAU 4h (PF 1.81, p=0.001, 6/6)"
+    "ETH 2h (PF 1.52, p=0.004, 6/6)",
+    "ZEC 2h (PF 1.44, p=0.010, 6/6)",
+    "XAU 4h (PF 1.75, p=0.002, 6/6)"
    ]
   },
   {
@@ -160,87 +161,7 @@
    "rr": 2.5,
    "since": "2026-12-16",
    "pass": [
-    "LINK 4h (PF 2.29, p=0.005, 6/6)"
-   ]
-  },
-  {
-   "id": "pbrev2",
-   "name": "Świeca odwrotu po dwóch spadkowych",
-   "idea": "W uporządkowanym trendzie dwie świece korekty, a po nich zamknięcie nad szczytem poprzedniej świecy, pokazują koniec realizacji zysków i powrót kupujących.",
-   "by": "Claude",
-   "tfs": [
-    "2h",
-    "4h"
-   ],
-   "long": [
-    {
-     "a": "c@1",
-     "op": "<",
-     "b": "o@1"
-    },
-    {
-     "a": "c@2",
-     "op": "<",
-     "b": "o@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@1"
-    },
-    {
-     "a": "e20",
-     "op": ">",
-     "b": "e50"
-    },
-    {
-     "a": "e50",
-     "op": ">",
-     "b": "e200"
-    },
-    {
-     "a": "rsi",
-     "op": ">",
-     "b": 45
-    }
-   ],
-   "short": [
-    {
-     "a": "c@1",
-     "op": ">",
-     "b": "o@1"
-    },
-    {
-     "a": "c@2",
-     "op": ">",
-     "b": "o@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@1"
-    },
-    {
-     "a": "e20",
-     "op": "<",
-     "b": "e50"
-    },
-    {
-     "a": "e50",
-     "op": "<",
-     "b": "e200"
-    },
-    {
-     "a": "rsi",
-     "op": "<",
-     "b": 55
-    }
-   ],
-   "stopATR": 1.5,
-   "rr": 2,
-   "since": "2026-12-18",
-   "pass": [
-    "SUI 2h (PF 1.73, p=0.007, 6/6)"
+    "LINK 4h (PF 2.33, p=0.003, 6/6)"
    ]
   }
  ]

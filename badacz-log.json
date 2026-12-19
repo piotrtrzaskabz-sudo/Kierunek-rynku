@@ -217,5 +217,79 @@
    "4h"
   ],
   "result": "odpada: najlepiej LINK 4h, PF 2.30, losowe wykresy p=0.073"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "outbar",
+  "name": "Świeca objęcia zewnętrznego w trendzie",
+  "idea": "Świeca zewnętrzna zamknięta poza ekstremum poprzedniej pokazuje, że jedna strona zebrała płynność z obu stron i przejęła kontrolę. W kierunku trendu (EMA50 względem EMA200) często zapoczątkowuje kolejną falę.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.52, losowe wykresy p=0.081"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "voldry",
+  "name": "Cichy pullback i głośne wybicie",
+  "idea": "Korekta na niskim wolumenie oznacza brak presji przeciwnej strony. Powrót wolumenu powyżej średniej z wybiciem poprzedniej świecy sygnalizuje wznowienie trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.43, losowe wykresy p=0.064"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "stairlo",
+  "name": "Schody rosnących dołków z wybiciem",
+  "idea": "Dwa kolejne wyższe dołki pokazują systematyczną akumulację; zamknięcie nad szczytem poprzedniej świecy przy ADX20 potwierdza, że kupujący przyspieszają w istniejącym trendzie.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SUI 4h, PF 1.54, losowe wykresy p=0.138"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "adxbirth",
+  "name": "Narodziny trendu ADX",
+  "idea": "Przejście ADX powyżej 20 oznacza wyjście rynku z konsolidacji w fazę kierunkową; kierunek wyznaczony zgodnie przez EMA50, MACD i Supertrend zwiększa szansę na dłuższy ruch.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.55, losowe wykresy p=0.104"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "sweeprev",
+  "name": "Zebranie dołków i odrzucenie w trendzie",
+  "idea": "Przebicie minimów dwóch poprzednich świec wyzwala stopy słabych rąk, a zamknięcie wzrostowe nad poprzednim zamknięciem pokazuje absorpcję podaży; w trendzie wzrostowym to tani punkt wejścia.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SUI 4h, PF 1.81, losowe wykresy p=0.066"
+ },
+ {
+  "at": "2026-12-19",
+  "by": "Claude",
+  "id": "wtstadx",
+  "name": "Haczyk WaveTrend w trendzie Supertrend",
+  "idea": "Krzyżowanie WaveTrend po stronie przeciwnej do trendu oznacza koniec krótkiej korekty; filtr Supertrend i ADX20 ogranicza sygnały do rynków kierunkowych, a łagodniejszy próg daje więcej transakcji niż wariant z wyprzedaniem.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej HYPE 4h, PF 9.25, za mało transakcji (5 z 30)"
  }
 ]
