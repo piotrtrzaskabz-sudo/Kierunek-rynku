@@ -291,5 +291,80 @@
    "4h"
   ],
   "result": "odpada: najlepiej HYPE 4h, PF 9.25, za mało transakcji (5 z 30)"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "stwick",
+  "name": "Test knota linii Supertrend",
+  "idea": "W trendzie Supertrend knot przebijający jego linię i zamknięcie po stronie trendu oznacza zebranie stopów i obronę poziomu przez stronę dominującą. Wejście ma bliski, logiczny punkt unieważnienia.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ETH 4h, PF 2.78, za mało transakcji (6 z 30)"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "moreacc",
+  "name": "Ponowne przyspieszenie pędu",
+  "idea": "Gdy dodatni pęd Squeeze chwilowo słabnie, a potem znów rośnie z wybiciem poprzedniego szczytu, to koniec płytkiej konsolidacji w trendzie i wznowienie przepływu kapitału.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 4h, PF 2.11, za mało transakcji (23 z 30)"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "emacrs",
+  "name": "Krzyż EMA20/50 zgodny z EMA200",
+  "idea": "Przecięcie EMA20 i EMA50 po stronie EMA200 z potwierdzeniem MACD łapie początek nowej fali trendu; szeroki cel wykorzystuje grube ogony rozkładu zwrotów.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 2.17, za mało transakcji (14 z 30)"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "burst2",
+  "name": "Dwa kolejne wybicia z wolumenem",
+  "idea": "Dwie świece z rzędu zamykające się ponad szczytem poprzedniej przy wyższym wolumenie i rosnącym ADX sygnalizują impuls instytucjonalny, który zwykle ma kontynuację.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: SOL 4h (PF 1.78, p=0.009, 6/6)"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "wtzero",
+  "name": "WaveTrend przez zero w trendzie",
+  "idea": "Przejście WaveTrend przez linię zero (a nie ze strefy skrajnej) potwierdza zmianę przewagi kupujących po korekcie i daje więcej sygnałów niż wersja z wyprzedania.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej HYPE 2h, PF 1.65, walidacja ok"
+ },
+ {
+  "at": "2026-12-20",
+  "by": "Claude",
+  "id": "e50rej",
+  "name": "Odrzucenie EMA50 w trendzie",
+  "idea": "EMA50 jest powszechnie obserwowanym wsparciem w trendzie; knot pod nią i zamknięcie świecą wzrostową powyżej pokazuje obronę poziomu przez większych graczy.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 1.81, losowe wykresy p=0.088"
  }
 ]

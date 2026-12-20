@@ -1,5 +1,5 @@
 {
- "updated": 1797672273381,
+ "updated": 1797759152609,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -79,9 +79,7 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.52, p=0.004, 6/6)",
-    "ZEC 2h (PF 1.44, p=0.010, 6/6)",
-    "XAU 4h (PF 1.75, p=0.002, 6/6)"
+    "ETH 2h (PF 1.54, p=0.002, 6/6)"
    ]
   },
   {
@@ -161,7 +159,87 @@
    "rr": 2.5,
    "since": "2026-12-16",
    "pass": [
-    "LINK 4h (PF 2.33, p=0.003, 6/6)"
+    "LINK 4h (PF 2.31, p=0.005, 6/6)"
+   ]
+  },
+  {
+   "id": "burst2",
+   "name": "Dwa kolejne wybicia z wolumenem",
+   "idea": "Dwie świece z rzędu zamykające się ponad szczytem poprzedniej przy wyższym wolumenie i rosnącym ADX sygnalizują impuls instytucjonalny, który zwykle ma kontynuację.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c@1",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 20
+    },
+    {
+     "a": "rsi",
+     "op": "<",
+     "b": 75
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c@1",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 20
+    },
+    {
+     "a": "rsi",
+     "op": ">",
+     "b": 25
+    }
+   ],
+   "stopATR": 1.5,
+   "rr": 2,
+   "since": "2026-12-20",
+   "pass": [
+    "SOL 4h (PF 1.78, p=0.009, 6/6)"
    ]
   }
  ]
