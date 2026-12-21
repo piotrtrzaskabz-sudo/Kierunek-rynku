@@ -366,5 +366,78 @@
    "4h"
   ],
   "result": "odpada: najlepiej AAVE 4h, PF 1.81, losowe wykresy p=0.088"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "soldiers3",
+  "name": "Trzech żołnierzy nad EMA50",
+  "idea": "Trzy kolejne świece wzrostowe, z których każda zamyka się nad poprzednim szczytem, oznaczają trwały napływ zleceń. Instytucje rozkładają duże pozycje na kilka świec, więc po takiej sekwencji ruch zwykle trwa dalej, zwłaszcza zgodnie z EMA50.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: NEAR 2h (PF 1.37, p=0.009, 6/6)"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "rsishallow",
+  "name": "Płytka korekta RSI w silnym trendzie",
+  "idea": "Gdy ADX potwierdza silny trend, korekty są płytkie, a RSI rzadko schodzi niżej niż 40–45. Zwrot RSI w górę razem z wybiciem szczytu poprzedniej świecy wyznacza koniec realizacji zysków i powrót trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 5.74, za mało transakcji (5 z 30)"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "midreclaim",
+  "name": "Odzyskanie SMA20 po korekcie",
+  "idea": "Zejście pod środek wstęg Bollingera w trendzie wzrostowym wypłukuje słabe ręce. Powrót nad SMA20 przy rosnącym pędzie i ponadprzeciętnym wolumenie pokazuje, że kupujący znów przejęli kontrolę.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 1.73, losowe wykresy p=0.044"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "e200flip",
+  "name": "Zmiana reżimu na EMA200 z wolumenem",
+  "idea": "EMA200 to poziom obserwowany przez większość uczestników rynku, a jego przebicie z wolumenem i dodatnim MACD często uruchamia napływ kapitału podążającego za trendem. Duży cel ma wyłapać początek nowej fazy rynku.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 2.46, za mało transakcji (11 z 30)"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "atrexpand",
+  "name": "Rozszerzenie zmienności z pędem",
+  "idea": "Zmienność występuje falami: dwie kolejne świece z rosnącym ATR i zamknięciem nad poprzednim szczytem zgodnie z Supertrendem oznaczają początek fazy ekspansji. Takie fazy zwykle trwają kilka świec, a nie kończą się od razu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 4h, PF 1.80, walidacja ok"
+ },
+ {
+  "at": "2026-12-21",
+  "by": "Claude",
+  "id": "skthrust",
+  "name": "Pchnięcie Stoch RSI z dna na szczyt",
+  "idea": "Skok Stoch RSI z wyprzedania do wykupienia w ciągu dwóch świec to impuls, a nie sygnał do sprzedaży. W trendzie zgodnym z EMA200 taki gwałtowny zwrot pędu kończy korektę i rozpoczyna kolejną falę.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SOL 4h, PF Infinity, za mało transakcji (1 z 30)"
  }
 ]

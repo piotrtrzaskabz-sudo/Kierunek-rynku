@@ -1,167 +1,7 @@
 {
- "updated": 1797759152609,
+ "updated": 1797850185159,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
-  {
-   "id": "don4brk",
-   "name": "Wybicie 4-świecowego szczytu z wolumenem",
-   "idea": "Momentum szeregów czasowych: zamknięcie ponad maksimami 4 poprzednich świec przy ponadprzeciętnym wolumenie i zgodnym trendzie długoterminowym ma tendencję do kontynuacji.",
-   "by": "Claude",
-   "tfs": [
-    "2h",
-    "4h"
-   ],
-   "long": [
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@1"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@3"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@4"
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    },
-    {
-     "a": "e50",
-     "op": ">",
-     "b": "e200"
-    }
-   ],
-   "short": [
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@1"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@3"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@4"
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    },
-    {
-     "a": "e50",
-     "op": "<",
-     "b": "e200"
-    }
-   ],
-   "stopATR": 2,
-   "rr": 2.5,
-   "since": "2026-12-18",
-   "pass": [
-    "ETH 2h (PF 1.54, p=0.002, 6/6)"
-   ]
-  },
-  {
-   "id": "insbrk",
-   "name": "Wybicie świecy wewnętrznej w trendzie",
-   "idea": "Świeca wewnętrzna to lokalne ściśnięcie zmienności; wybicie jej zakresu zgodnie z trendem i przy podwyższonym wolumenie zapowiada ekspansję zmienności w kierunku trendu.",
-   "by": "Claude",
-   "tfs": [
-    "2h",
-    "4h"
-   ],
-   "long": [
-    {
-     "a": "h@1",
-     "op": "<",
-     "b": "h@2"
-    },
-    {
-     "a": "l@1",
-     "op": ">",
-     "b": "l@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@1"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "e50"
-    },
-    {
-     "a": "adx",
-     "op": ">",
-     "b": 18
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    }
-   ],
-   "short": [
-    {
-     "a": "h@1",
-     "op": "<",
-     "b": "h@2"
-    },
-    {
-     "a": "l@1",
-     "op": ">",
-     "b": "l@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@1"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "e50"
-    },
-    {
-     "a": "adx",
-     "op": ">",
-     "b": 18
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    }
-   ],
-   "stopATR": 1.5,
-   "rr": 2.5,
-   "since": "2026-12-16",
-   "pass": [
-    "LINK 4h (PF 2.31, p=0.005, 6/6)"
-   ]
-  },
   {
    "id": "burst2",
    "name": "Dwa kolejne wybicia z wolumenem",
@@ -239,7 +79,168 @@
    "rr": 2,
    "since": "2026-12-20",
    "pass": [
-    "SOL 4h (PF 1.78, p=0.009, 6/6)"
+    "SOL 4h (PF 1.75, p=0.005, 6/6)",
+    "XAU 2h (PF 1.23, p=0.006, 5/6)"
+   ]
+  },
+  {
+   "id": "don4brk",
+   "name": "Wybicie 4-świecowego szczytu z wolumenem",
+   "idea": "Momentum szeregów czasowych: zamknięcie ponad maksimami 4 poprzednich świec przy ponadprzeciętnym wolumenie i zgodnym trendzie długoterminowym ma tendencję do kontynuacji.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@3"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@4"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "e50",
+     "op": ">",
+     "b": "e200"
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@3"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@4"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "e50",
+     "op": "<",
+     "b": "e200"
+    }
+   ],
+   "stopATR": 2,
+   "rr": 2.5,
+   "since": "2026-12-18",
+   "pass": [
+    "ETH 2h (PF 1.56, p=0.004, 6/6)"
+   ]
+  },
+  {
+   "id": "soldiers3",
+   "name": "Trzech żołnierzy nad EMA50",
+   "idea": "Trzy kolejne świece wzrostowe, z których każda zamyka się nad poprzednim szczytem, oznaczają trwały napływ zleceń. Instytucje rozkładają duże pozycje na kilka świec, więc po takiej sekwencji ruch zwykle trwa dalej, zwłaszcza zgodnie z EMA50.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "o"
+    },
+    {
+     "a": "c@1",
+     "op": ">",
+     "b": "o@1"
+    },
+    {
+     "a": "c@2",
+     "op": ">",
+     "b": "o@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c@1",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "o"
+    },
+    {
+     "a": "c@1",
+     "op": "<",
+     "b": "o@1"
+    },
+    {
+     "a": "c@2",
+     "op": "<",
+     "b": "o@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c@1",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    }
+   ],
+   "stopATR": 1.5,
+   "rr": 2,
+   "since": "2026-12-21",
+   "pass": [
+    "NEAR 2h (PF 1.37, p=0.009, 6/6)"
    ]
   }
  ]
