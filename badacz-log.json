@@ -439,5 +439,79 @@
    "4h"
   ],
   "result": "odpada: najlepiej SOL 4h, PF Infinity, za mało transakcji (1 z 30)"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "pb1brk",
+  "name": "Wybicie po jednoświecowej korekcie",
+  "idea": "W pełnym układzie EMA (2050200) jedna świeca korekty z niższym szczytem i zamknięciem to tylko pauza. Zamknięcie ponad szczytem sprzed dwóch świec pokazuje powrót kupujących i wznowienie trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.95, za mało transakcji (23 z 30)"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "brkretest",
+  "name": "Retest wybicia i odrzucenie",
+  "idea": "Po wybiciu ponad szczyty z dwóch poprzednich świec cena często wraca przetestować poziom wybicia. Zejście knotem poniżej zamknięcia wybicia i zamknięcie nad nim potwierdza, że stary opór stał się wsparciem.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SUI 2h, PF 1.65, losowe wykresy p=0.032"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "rsidiv",
+  "name": "Dywergencja RSI zgodna z EMA200",
+  "idea": "Nowy dołek ceny przy wyższym RSI w rynku nad EMA200 oznacza słabnącą podaż w korekcie. Wejście dopiero po zamknięciu nad szczytem poprzedniej świecy filtruje łapanie spadającego noża.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 2.99, za mało transakcji (14 z 30)"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "ema20hug",
+  "name": "Trend przyklejony nad EMA20",
+  "idea": "Gdy przez trzy świece minima nie dotykają EMA20 przy ADX powyżej 25, trend napędza silny, systematyczny popyt. Kolejne zamknięcie nad szczytem poprzedniej świecy łapie kontynuację takiego trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 4h, PF 1.31, losowe wykresy p=0.013"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "adxcoolmacd",
+  "name": "Restart MACD po ostygnięciu ADX",
+  "idea": "W dojrzałym trendzie spadek ADX oznacza konsolidację, a nie koniec ruchu. Przecięcie zera przez histogram MACD w kierunku trendu wyższego rzędu sygnalizuje koniec pauzy i wznowienie impulsu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 4.46, za mało transakcji (9 z 30)"
+ },
+ {
+  "at": "2026-12-22",
+  "by": "Claude",
+  "id": "momnoob",
+  "name": "Pęd z rosnącym ATR bez wykupienia",
+  "idea": "Zamknięcie ponad szczytami dwóch świec przy rosnącym ATR to początek ekspansji zmienności. RSI w strefie 55–70 wskazuje siłę, która jeszcze nie jest wyczerpana, więc ruch ma miejsce na kontynuację.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.48, walidacja ok"
  }
 ]
