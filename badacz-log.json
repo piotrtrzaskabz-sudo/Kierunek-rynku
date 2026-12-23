@@ -513,5 +513,79 @@
    "4h"
   ],
   "result": "odpada: najlepiej CL 4h, PF 1.48, walidacja ok"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "exhrev1",
+  "name": "Odrzucenie po skrajnym RSI z wolumenem",
+  "idea": "Po skrajnym wyprzedaniu lub wykupieniu wolumenowa świeca, która zamyka się za ekstremum poprzedniej, sygnalizuje kapitulację i wymuszone zamykanie pozycji. Zwykle następuje wtedy odreagowanie w stronę średniej.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ETH 2h, PF 1.53, losowe wykresy p=0.044"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "mother3",
+  "name": "Wybicie z konsolidacji w świecy matce",
+  "idea": "Dwie kolejne świece zamknięte w zakresie świecy matki oznaczają głęboką kompresję zmienności i równowagę zleceń. Wybicie zakresu matki zgodne z EMA50 uwalnia nagromadzone zlecenia stop.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAU 4h, PF 1.78, za mało transakcji (22 z 30)"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "skpush80",
+  "name": "Stoch RSI wchodzi w strefę siły w trendz",
+  "idea": "W ustalonym trendzie wejście Stoch RSI w strefę skrajną to sygnał przyspieszenia, a nie odwrócenia. Momentum na rynkach krypto i surowców ma tendencję do utrzymywania się przy rosnącym ADX.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 2.08, za mało transakcji (15 z 30)"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "wtrange",
+  "name": "Zwrot WaveTrend w rynku bocznym",
+  "idea": "Przy niskim ADX cena oscyluje wokół średniej, więc przecięcie WaveTrend w strefie skrajnej poniżej lub powyżej SMA20 daje statystyczny powrót do środka zakresu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej HYPE 4h, PF Infinity, za mało transakcji (3 z 30)"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "vwhold",
+  "name": "Świece w całości nad VWAP dnia",
+  "idea": "Gdy dwie świece z rzędu w całości handlują po jednej stronie VWAP dnia, instytucjonalni kupujący lub sprzedający kontrolują sesję. Nowe ekstremum z wolumenem w kierunku trendu zwykle kontynuuje dzień trendowy.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 1.65, za mało transakcji (27 z 30)"
+ },
+ {
+  "at": "2026-12-23",
+  "by": "Claude",
+  "id": "asretest",
+  "name": "Retest granicy sesji azjatyckiej",
+  "idea": "Po wybiciu zakresu azjatyckiego dawny opór staje się wsparciem. Obronienie maksimum Azji przy cenie nad VWAP i w trendzie pozwala wejść z krótszym stopem w ruch sesji europejskiej lub amerykańskiej.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.09, brak przewagi (PF 1,09)"
  }
 ]
