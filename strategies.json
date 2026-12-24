@@ -1,5 +1,5 @@
 {
- "updated": 1798021313139,
+ "updated": 1798108691930,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -79,7 +79,8 @@
    "rr": 2,
    "since": "2026-12-20",
    "pass": [
-    "XAU 2h (PF 1.26, p=0.003, 5/6)"
+    "SOL 4h (PF 1.64, p=0.009, 6/6)",
+    "XAU 2h (PF 1.23, p=0.006, 5/6)"
    ]
   },
   {
@@ -159,7 +160,7 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.58, p=0.004, 6/6)"
+    "ETH 2h (PF 1.59, p=0.004, 6/6)"
    ]
   },
   {
@@ -239,7 +240,7 @@
    "rr": 2,
    "since": "2026-12-21",
    "pass": [
-    "NEAR 2h (PF 1.40, p=0.006, 6/6)"
+    "NEAR 2h (PF 1.38, p=0.003, 6/6)"
    ]
   }
  ]

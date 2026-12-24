@@ -587,5 +587,78 @@
    "2h"
   ],
   "result": "odpada: najlepiej ZEC 2h, PF 1.09, brak przewagi (PF 1,09)"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "don5adx",
+  "name": "Wybicie 5 świec przy rosnącym ADX",
+  "idea": "Zamknięcie ponad maksimami pięciu poprzednich świec przy rosnącym ADX oznacza, że trend nabiera siły, a nie wygasa. Filtr ADX odsiewa wybicia z bocznego szumu, które zwykle wracają do zakresu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej NEAR 4h, PF 1.76, losowe wykresy p=0.059"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "sqzhook",
+  "name": "Haczyk pędu Squeeze w trendzie",
+  "idea": "Gdy pęd Squeeze jest jeszcze ujemny, ale zawraca w kierunku głównego trendu, korekta wyczerpuje się wcześnie i wejście ma lepszą cenę niż przy przejściu pędu przez zero. Potwierdzenie zamknięciem nad poprzednim maksimum ogranicza łapanie spadających noży.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej NEAR 4h, PF 2.21, losowe wykresy p=0.017"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "lhbrk",
+  "name": "Wybicie linii spadkowej korekty",
+  "idea": "Trzy coraz niższe szczyty w hossie to uporządkowana korekta; zamknięcie nad szczytem sprzed trzech świec łamie jej strukturę i zwykle wznawia trend. Sprzedający korektę muszą zamykać pozycje, co napędza ruch.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.79, walidacja ok"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "macd0st",
+  "name": "Histogram MACD przez zero z Supertrendem",
+  "idea": "Przejście histogramu MACD przez zero zgodnie z Supertrendem i EMA200 oznacza powrót przyspieszenia po pauzie w trendzie. Rosnący ADX powyżej 20 potwierdza, że rynek jest kierunkowy, a nie boczny.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 2.72, za mało transakcji (24 z 30)"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "stochadx",
+  "name": "Reset Stoch RSI przy silnym ADX",
+  "idea": "W silnym trendzie (ADX25) krótkie schłodzenie oscylatora to okazja do dołączenia, bo korekty są płytkie. Krzyżowanie %K i %D poniżej 40 ze świecą w kierunku trendu wyznacza koniec cofnięcia.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SUI 4h, PF 1.52, losowe wykresy p=0.056"
+ },
+ {
+  "at": "2026-12-24",
+  "by": "Claude",
+  "id": "e200rej",
+  "name": "Odrzucenie EMA200 w hossie",
+  "idea": "EMA200 jest obserwowana przez wielu uczestników, więc knot pod nią i zamknięcie nad nią przy rosnącej EMA50 pokazuje obronę długoterminowego trendu. Stop tuż pod knotem daje korzystny stosunek zysku do ryzyka.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej BTC 4h, PF 6.31, za mało transakcji (4 z 30)"
  }
 ]
