@@ -660,5 +660,79 @@
    "4h"
   ],
   "result": "odpada: najlepiej BTC 4h, PF 6.31, za mało transakcji (4 z 30)"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "vwbandtr",
+  "name": "Odbicie od pasma VWAP w trendzie",
+  "idea": "W trendzie wyznaczonym przez EMA50 i EMA200 wybicie poza dolne lub górne pasmo VWAP dnia to zwykle wyrzucenie stopów, a nie zmiana trendu. Powrót ceny do pasma na zamknięciu daje wejście w kierunku trendu z dobrą ceną.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "przechodzi: ETH 2h (PF 1.27, p=0.005, 6/6)"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "stfirstpb",
+  "name": "Pierwsza korekta po zwrocie Supertrendu",
+  "idea": "Świeżo odwrócony Supertrend oznacza nowy impuls, a pierwsza płytka korekta przyciąga spóźnionych uczestników. Wznowienie ruchu ponad szczyt poprzedniej świecy potwierdza, że nowy trend się utrzymuje.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 2.14, za mało transakcji (14 z 30)"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "asbrk24",
+  "name": "Wybicie zakresu Azji z trendem i wolumen",
+  "idea": "Na wyższych interwałach wybicie zakresu sesji azjatyckiej przez sesję europejską lub amerykańską, przy zgodnym trendzie i podwyższonym wolumenie, pokazuje napływ dużego kapitału. Taki ruch często trwa przez resztę dnia.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.40, losowe wykresy p=0.067"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "slopebrk",
+  "name": "Wybicie po pauzie przy rosnących EMA",
+  "idea": "Gdy obie średnie EMA mają wyraźne nachylenie, trend jest aktywny. Pierwsze zamknięcie ponad szczyt poprzedniej świecy po świecy pauzy, z wolumenem i bez wykupienia RSI, wznawia impuls.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.47, traci w okresie kontrolnym"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "conn3dn",
+  "name": "Trzy spadkowe zamknięcia w hossie",
+  "idea": "Krótkoterminowy powrót do średniej: w rynku byka seria trzech niższych zamknięć ze słabnącym RSI to zwykle realizacja zysków, a nie zmiana trendu. Kupujący wracają w ciągu kilku świec. W bessie działa to analogicznie w drugą stronę.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.88, za mało transakcji (26 z 30)"
+ },
+ {
+  "at": "2026-12-25",
+  "by": "Claude",
+  "id": "beartrap",
+  "name": "Pułapka na niedźwiedzie w trendzie",
+  "idea": "Świeca zamyka się poniżej minimum poprzedniej, wciągając sprzedających, a następna od razu zamyka się ponad jej szczytem. Uwięzieni sprzedający muszą odkupować pozycje, co w trendzie wzrostowym napędza kontynuację.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.38, za mało transakcji (22 z 30)"
  }
 ]
