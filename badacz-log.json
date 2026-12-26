@@ -734,5 +734,77 @@
    "4h"
   ],
   "result": "odpada: najlepiej XAG 4h, PF 1.38, za mało transakcji (22 z 30)"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "mowt1",
+  "name": "Pęd Squeeze dodatni + haczyk WaveTrend",
+  "idea": "Gdy pęd Squeeze rośnie powyżej zera, a WaveTrend dopiero kończy krótką korektę krzyżem w górę, wchodzimy w kontynuację dużego ruchu po chwilowym ochłodzeniu. Dwa niezależne oscylatory na różnych horyzontach odsiewają przypadkowe sygnały.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 5.73, za mało transakcji (9 z 30)"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "rsihk2",
+  "name": "Haczyk RSI pod 50 w trendzie Supertrend",
+  "idea": "W trendzie wzrostowym spadek RSI poniżej 50 i jego zawrócenie oznacza koniec korekty bez złamania struktury (Supertrend nadal w górę). Kupujemy pierwszy sygnał powrotu siły zamiast czekać na wybicie.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 1.97, za mało transakcji (28 z 30)"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "vwbrk3",
+  "name": "Wybicie przy rosnącym VWAP dnia",
+  "idea": "Rosnący VWAP dnia oznacza, że przeciętny uczestnik sesji kupuje coraz drożej, czyli dzień jest trendowy. Wybicie szczytu poprzedniej świecy z wolumenem nad VWAP łapie kontynuację przepływu zleceń.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.17, walidacja ok"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "vsdex4",
+  "name": "Ekspansja odchylenia od VWAP",
+  "idea": "Rosnące odchylenie standardowe wokół VWAP przez dwie świece z rzędu pokazuje, że zmienność dnia się rozszerza, a cena po jednej stronie VWAP wskazuje kierunek tej ekspansji. Wejście przed wykupieniem (RSI poniżej 70) daje miejsce na dalszy ruch.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej NEAR 2h, PF 1.18, losowe wykresy p=0.135"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "stmac5",
+  "name": "Reset Stoch RSI przy dodatnim MACD",
+  "idea": "Krótkoterminowe wyprzedanie Stoch RSI, gdy histogram MACD nadal jest po stronie trendu, to zwykle tylko oddech, a nie zwrot. Krzyż %K nad %D w takim układzie wyznacza wznowienie ruchu w kierunku EMA200.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 3.77, za mało transakcji (3 z 30)"
+ },
+ {
+  "at": "2026-12-26",
+  "by": "Claude",
+  "id": "e50rc6",
+  "name": "Odzyskanie EMA50 z wolumenem w hossie",
+  "idea": "W reżimie wzrostowym (EMA50 nad EMA200) zamknięcie z powrotem nad EMA50 na podwyższonym wolumenie oznacza, że głębsza korekta została wykupiona przez większych graczy. Symetrycznie w bessie utrata EMA50 z wolumenem wznawia spadki.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.41, losowe wykresy p=0.159"
  }
 ]
