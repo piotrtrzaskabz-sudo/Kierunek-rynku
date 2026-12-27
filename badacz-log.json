@@ -806,5 +806,78 @@
    "4h"
   ],
   "result": "odpada: najlepiej LINK 4h, PF 1.41, losowe wykresy p=0.159"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "fvgtrend",
+  "name": "Luka wartości godziwej z trendem",
+  "idea": "Luka między maksimum sprzed 2 świec a minimum bieżącej świecy oznacza agresywne, jednostronne zlecenia instytucji. W kierunku trendu EMA50/200 taka luka często zapowiada kontynuację, a nie powrót.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 4h, PF 1.58, losowe wykresy p=0.102"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "e20rej",
+  "name": "Odbicie od EMA20 w ułożonym trendzie",
+  "idea": "Gdy EMA20, EMA50 i EMA200 są ułożone w jednym kierunku, a ADX potwierdza trend, płytkie dotknięcie EMA20 z odrzuceniem knotem to typowe miejsce dokładania pozycji przez uczestników trendu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.55, losowe wykresy p=0.126"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "volstair",
+  "name": "Rosnący wolumen z rosnącymi zamknięciami",
+  "idea": "Trzy kolejne wyższe zamknięcia przy stale rosnącym wolumenie pokazują narastającą akumulację, a nie pojedynczy impuls. Taki przepływ zleceń zwykle trwa dłużej niż kilka świec.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.45, walidacja ok"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "rsivrec",
+  "name": "Szybki powrót RSI po korekcie",
+  "idea": "Gdy RSI w ciągu 3 świec przechodzi z wyprzedania (poniżej 40) do siły (powyżej 55) nad EMA200, korekta została gwałtownie odkupiona. Taki V-kształtny powrót świadczy o silnym popycie i wznowieniu trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SUI 4h, PF Infinity, za mało transakcji (1 z 30)"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "absorb",
+  "name": "Absorpcja podaży w trendzie",
+  "idea": "Spadkowa świeca z dużym wolumenem, którą następna świeca całkowicie odrabia, oznacza, że sprzedaż została wchłonięta przez kupujących. W trendzie wzrostowym zwykle prowadzi to do kontynuacji, bo sprzedający zostają uwięzieni.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ETH 4h, PF 1.76, za mało transakcji (22 z 30)"
+ },
+ {
+  "at": "2026-12-27",
+  "by": "Claude",
+  "id": "vwmacd",
+  "name": "Zwrot MACD w dniu trendowym",
+  "idea": "Rosnący VWAP dnia z ceną nad nim oznacza, że uczestnicy dnia są średnio na zysku po stronie kupna. Przejście histogramu MACD przez zero w tym kierunku wyznacza koniec śróddziennej korekty.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.26, losowe wykresy p=0.081"
  }
 ]
