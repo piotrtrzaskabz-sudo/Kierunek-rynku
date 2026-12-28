@@ -879,5 +879,77 @@
    "2h"
   ],
   "result": "odpada: najlepiej ZEC 2h, PF 1.26, losowe wykresy p=0.081"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "asweep",
+  "name": "Fałszywe wybicie zakresu Azji",
+  "idea": "Po 07:00 UTC Londyn często wybija granicę sesji azjatyckiej tylko po to, by zebrać zlecenia stop. Powrót zamknięcia do zakresu, zgodny z EMA200, zapowiada ruch w przeciwną stronę.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej AAVE 2h, PF 1.19, walidacja ok"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "rangevw",
+  "name": "Powrót od pasma VWAP w rynku bocznym",
+  "idea": "Przy niskim ADX brakuje trendu, więc wyjście poza VWAP ±2 odchylenia i zamknięcie z powrotem w paśmie oznacza wyczerpanie ruchu i powrót w stronę średniej dnia.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 1h, PF 0.92, brak przewagi (PF 0,92)"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "vwreclaim",
+  "name": "Odzyskanie VWAP z wolumenem w trendzie",
+  "idea": "W trendzie wyższego rzędu powrót ceny nad VWAP dnia przy ponadprzeciętnym wolumenie i rosnącym histogramie MACD pokazuje powrót instytucjonalnych kupujących po korekcie śróddziennej.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej SUI 2h, PF 1.17, losowe wykresy p=0.131"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "histtrough",
+  "name": "Dołek histogramu MACD pod zerem w hossie",
+  "idea": "Ujemny histogram w trendzie wzrostowym to korekta pędu; pierwsze jego odbicie przy cenie nadal nad EMA50 i świecy wzrostowej oznacza koniec korekty i powrót trendu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.35, losowe wykresy p=0.118"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "pullbrk",
+  "name": "Wybicie po krótkim cofnięciu z wolumenem",
+  "idea": "Jednoświecowe cofnięcie w ułożonym trendzie, po którym zamknięcie wybija maksima dwóch świec przy wolumenie, łapie wznowienie impulsu z ciasnym ryzykiem.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.46, losowe wykresy p=0.089"
+ },
+ {
+  "at": "2026-12-28",
+  "by": "Claude",
+  "id": "vwhold",
+  "name": "Utrzymany test VWAP i wybicie świecy",
+  "idea": "Świeca, która knotem testuje VWAP dnia i zamyka się po stronie trendu, pokazuje obronę poziomu; wybicie jej maksimum w trendzie Supertrend potwierdza kontynuację.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.31, walidacja ok"
  }
 ]
