@@ -1,5 +1,5 @@
 {
- "updated": 1798458475222,
+ "updated": 1798543052272,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -79,7 +79,7 @@
    "rr": 2,
    "since": "2026-12-20",
    "pass": [
-    "SOL 4h (PF 1.57, p=0.010, 6/6)"
+    "XAU 2h (PF 1.21, p=0.007, 5/6)"
    ]
   },
   {
@@ -159,87 +159,7 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.60, p=0.003, 6/6)"
-   ]
-  },
-  {
-   "id": "soldiers3",
-   "name": "Trzech żołnierzy nad EMA50",
-   "idea": "Trzy kolejne świece wzrostowe, z których każda zamyka się nad poprzednim szczytem, oznaczają trwały napływ zleceń. Instytucje rozkładają duże pozycje na kilka świec, więc po takiej sekwencji ruch zwykle trwa dalej, zwłaszcza zgodnie z EMA50.",
-   "by": "Claude",
-   "tfs": [
-    "2h",
-    "4h"
-   ],
-   "long": [
-    {
-     "a": "c",
-     "op": ">",
-     "b": "o"
-    },
-    {
-     "a": "c@1",
-     "op": ">",
-     "b": "o@1"
-    },
-    {
-     "a": "c@2",
-     "op": ">",
-     "b": "o@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@1"
-    },
-    {
-     "a": "c@1",
-     "op": ">",
-     "b": "h@2"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "e50"
-    }
-   ],
-   "short": [
-    {
-     "a": "c",
-     "op": "<",
-     "b": "o"
-    },
-    {
-     "a": "c@1",
-     "op": "<",
-     "b": "o@1"
-    },
-    {
-     "a": "c@2",
-     "op": "<",
-     "b": "o@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@1"
-    },
-    {
-     "a": "c@1",
-     "op": "<",
-     "b": "l@2"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "e50"
-    }
-   ],
-   "stopATR": 1.5,
-   "rr": 2,
-   "since": "2026-12-21",
-   "pass": [
-    "NEAR 2h (PF 1.36, p=0.010, 6/6)"
+    "ETH 2h (PF 1.56, p=0.005, 6/6)"
    ]
   }
  ]

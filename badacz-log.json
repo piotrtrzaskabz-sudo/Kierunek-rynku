@@ -951,5 +951,77 @@
    "2h"
   ],
   "result": "odpada: najlepiej ZEC 2h, PF 1.31, walidacja ok"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "rsi55macd",
+  "name": "RSI przez 55 z rosnącym MACD",
+  "idea": "Przejście RSI przez 55 przy rosnącym, dodatnim histogramie MACD i cenie po właściwej stronie EMA200 oznacza, że pęd wraca w kierunku głównego trendu. Filtr ADX odsiewa rynek boczny, w którym takie sygnały szybko gasną.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAU 4h, PF 1.72, za mało transakcji (25 z 30)"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "atrcmpbrk",
+  "name": "Kompresja ATR i wybicie z Supertrendem",
+  "idea": "Spadająca zmienność (ATR niższy niż 5 świec temu) oznacza ściśnięcie, a zamknięcie ponad dwoma poprzednimi maksimami z wolumenem w kierunku Supertrendu uwalnia zgromadzoną energię. Mały ATR daje też ciasny stop względem potencjalnego ruchu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SOL 4h, PF 1.57, losowe wykresy p=0.033"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "deeppbup",
+  "name": "Pierwsza siła po głębokiej korekcie",
+  "idea": "W trendzie długoterminowym (EMA50 nad EMA200) głęboka korekta pod EMA50, ale nad EMA200, to strefa wartości dla większych graczy; pierwsza świeca zamykająca się nad poprzednim maksimum z rosnącym pędem sygnalizuje koniec korekty.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 2h, PF 1.76, losowe wykresy p=0.092"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "rngrsirev",
+  "name": "Powrót RSI ze skrajności w rynku bocznym",
+  "idea": "Przy niskim ADX brak jest siły trendu, więc wyjście RSI ze strefy wyprzedania lub wykupienia z potwierdzającą świecą zwykle prowadzi do powrotu do środka zakresu. To klasyczny powrót do średniej ograniczony do reżimu bez trendu.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej CL 1h, PF 1.67, za mało transakcji (16 z 30)"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "adxpeakfade",
+  "name": "Wyczerpanie trendu na szczycie ADX",
+  "idea": "Gdy ADX powyżej 35 zaczyna spadać, a cena przebija EMA20 w przeciwną stronę, trend jest przegrzany i traci paliwo; realizacja zysków prowadzi zwykle do korekty w stronę EMA50.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 2h, PF 1.49, losowe wykresy p=0.072"
+ },
+ {
+  "at": "2026-12-29",
+  "by": "Claude",
+  "id": "sqzwtadx",
+  "name": "Pęd Squeeze przez zero z WaveTrend",
+  "idea": "Przejście pędu Squeeze przez zero oznacza wyjście z konsolidacji, a zgodny WaveTrend, ADX powyżej 20 i cena po właściwej stronie EMA50 filtrują słabe wybicia bez uczestnictwa rynku.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej LINK 2h, PF 1.45, losowe wykresy p=0.269"
  }
 ]
