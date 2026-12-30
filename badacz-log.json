@@ -1023,5 +1023,78 @@
    "2h"
   ],
   "result": "odpada: najlepiej LINK 2h, PF 1.45, losowe wykresy p=0.269"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "adxwake",
+  "name": "Przebudzenie ADX z ułożonym trendem",
+  "idea": "Wzrost ADX ponad 20 oznacza wyjście z konsolidacji w fazę trendu. Jeśli EMA, MACD i EMA200 wskazują ten sam kierunek, nowy ruch często trwa dłużej niż jedna czy dwie świece.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 2.41, za mało transakcji (16 z 30)"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "wtpull",
+  "name": "Zwrot WaveTrend z korekty w trendzie",
+  "idea": "W trendzie wzrostowym spadek WaveTrend poniżej zera to zwykła korekta, a przecięcie linii sygnałowej pokazuje powrót popytu. Wejście następuje w kierunku głównego trendu, przy lepszej cenie niż na wybiciu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej AAVE 4h, PF 3.86, za mało transakcji (14 z 30)"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "engulf20",
+  "name": "Objęcie świecy przy EMA20 w trendzie",
+  "idea": "Świeca zamykająca się nad maksimum poprzedniej, spadkowej świecy po teście EMA20 pokazuje, że kupujący przejęli kontrolę po korekcie. Strefa EMA20 jest naturalnym miejscem dokupowania w trendzie.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.62, losowe wykresy p=0.046"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "vwride",
+  "name": "Jazda na paśmie VWAP w dniu trendowym",
+  "idea": "Dwa kolejne zamknięcia poza pasmem 2 odchyleń od VWAP przy wysokim wolumenie i ADX świadczą o dniu trendowym z jednostronnym przepływem zleceń. Taki ruch częściej się rozciąga, niż wraca do średniej.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 2.30, za mało transakcji (17 z 30)"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "insidevw",
+  "name": "Wybicie świecy wewnętrznej nad VWAP",
+  "idea": "Świeca wewnętrzna to chwilowa równowaga i kompresja zmienności. Jej wybicie po stronie VWAP dnia i zgodnie z EMA200 wyznacza kierunek następnego impulsu przy ciasnym ryzyku.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej LINK 2h, PF 1.18, traci w okresie kontrolnym"
+ },
+ {
+  "at": "2026-12-30",
+  "by": "Claude",
+  "id": "vwwick",
+  "name": "Knot przez VWAP dnia w trendzie",
+  "idea": "Świeca otwarta nad VWAP, która wybija knotem pod VWAP i wraca nad niego, pokazuje obronę średniej ceny dnia przez instytucje. W ułożonym trendzie to sygnał kontynuacji po wyczyszczeniu stopów.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej LINK 4h, PF 1.45, losowe wykresy p=0.175"
  }
 ]
