@@ -1,87 +1,7 @@
 {
- "updated": 1798628209987,
+ "updated": 1798715696903,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
-  {
-   "id": "burst2",
-   "name": "Dwa kolejne wybicia z wolumenem",
-   "idea": "Dwie świece z rzędu zamykające się ponad szczytem poprzedniej przy wyższym wolumenie i rosnącym ADX sygnalizują impuls instytucjonalny, który zwykle ma kontynuację.",
-   "by": "Claude",
-   "tfs": [
-    "2h",
-    "4h"
-   ],
-   "long": [
-    {
-     "a": "c",
-     "op": ">",
-     "b": "h@1"
-    },
-    {
-     "a": "c@1",
-     "op": ">",
-     "b": "h@2"
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    },
-    {
-     "a": "c",
-     "op": ">",
-     "b": "e50"
-    },
-    {
-     "a": "adx",
-     "op": ">",
-     "b": 20
-    },
-    {
-     "a": "rsi",
-     "op": "<",
-     "b": 75
-    }
-   ],
-   "short": [
-    {
-     "a": "c",
-     "op": "<",
-     "b": "l@1"
-    },
-    {
-     "a": "c@1",
-     "op": "<",
-     "b": "l@2"
-    },
-    {
-     "a": "v",
-     "op": ">",
-     "b": "vma"
-    },
-    {
-     "a": "c",
-     "op": "<",
-     "b": "e50"
-    },
-    {
-     "a": "adx",
-     "op": ">",
-     "b": 20
-    },
-    {
-     "a": "rsi",
-     "op": ">",
-     "b": 25
-    }
-   ],
-   "stopATR": 1.5,
-   "rr": 2,
-   "since": "2026-12-20",
-   "pass": [
-    "XAU 2h (PF 1.21, p=0.010, 5/6)"
-   ]
-  },
   {
    "id": "don4brk",
    "name": "Wybicie 4-świecowego szczytu z wolumenem",
@@ -159,7 +79,149 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.58, p=0.005, 6/6)"
+    "ETH 2h (PF 1.61, p=0.004, 6/6)",
+    "XAU 4h (PF 1.63, p=0.007, 6/6)"
+   ]
+  },
+  {
+   "id": "burst2",
+   "name": "Dwa kolejne wybicia z wolumenem",
+   "idea": "Dwie świece z rzędu zamykające się ponad szczytem poprzedniej przy wyższym wolumenie i rosnącym ADX sygnalizują impuls instytucjonalny, który zwykle ma kontynuację.",
+   "by": "Claude",
+   "tfs": [
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "c",
+     "op": ">",
+     "b": "h@1"
+    },
+    {
+     "a": "c@1",
+     "op": ">",
+     "b": "h@2"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 20
+    },
+    {
+     "a": "rsi",
+     "op": "<",
+     "b": 75
+    }
+   ],
+   "short": [
+    {
+     "a": "c",
+     "op": "<",
+     "b": "l@1"
+    },
+    {
+     "a": "c@1",
+     "op": "<",
+     "b": "l@2"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 20
+    },
+    {
+     "a": "rsi",
+     "op": ">",
+     "b": 25
+    }
+   ],
+   "stopATR": 1.5,
+   "rr": 2,
+   "since": "2026-12-20",
+   "pass": [
+    "XAU 2h (PF 1.21, p=0.009, 5/6)"
+   ]
+  },
+  {
+   "id": "emax200",
+   "name": "Krzyż EMA20/50 zgodny z EMA200",
+   "idea": "Przecięcie EMA20 i EMA50 po stronie długoterminowego trendu oznacza koniec korekty i powrót pędu w głównym kierunku. Dodatni histogram MACD odsiewa przecięcia bez siły.",
+   "by": "Claude",
+   "tfs": [
+    "1h",
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "e20",
+     "op": "crossAbove",
+     "b": "e50"
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e200"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 15
+    },
+    {
+     "a": "hist",
+     "op": ">",
+     "b": 0
+    }
+   ],
+   "short": [
+    {
+     "a": "e20",
+     "op": "crossBelow",
+     "b": "e50"
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e200"
+    },
+    {
+     "a": "adx",
+     "op": ">",
+     "b": 15
+    },
+    {
+     "a": "hist",
+     "op": "<",
+     "b": 0
+    }
+   ],
+   "stopATR": 2,
+   "rr": 2.5,
+   "since": "2026-12-31",
+   "pass": [
+    "NEAR 1h (PF 1.60, p=0.009, 6/6)"
    ]
   }
  ]

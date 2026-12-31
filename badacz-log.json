@@ -1096,5 +1096,78 @@
    "4h"
   ],
   "result": "odpada: najlepiej LINK 4h, PF 1.45, losowe wykresy p=0.175"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "hl3brk",
+  "name": "Rosnące dołki z wybiciem świecy",
+  "idea": "Trzy kolejne wyższe dołki pokazują, że kupujący stale podnoszą poziom obrony. Wybicie maksimum poprzedniej świecy nad EMA50 przy obecnym trendzie (ADX) często uruchamia kontynuację.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej NEAR 2h, PF 1.31, losowe wykresy p=0.021"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "emax200",
+  "name": "Krzyż EMA20/50 zgodny z EMA200",
+  "idea": "Przecięcie EMA20 i EMA50 po stronie długoterminowego trendu oznacza koniec korekty i powrót pędu w głównym kierunku. Dodatni histogram MACD odsiewa przecięcia bez siły.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: NEAR 1h (PF 1.60, p=0.009, 6/6)"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "adxquiet",
+  "name": "Wybicie z ciszy przy niskim ADX",
+  "idea": "Niski ADX oznacza rynek bez trendu i nagromadzone zlecenia na granicach zakresu. Zamknięcie ponad trzema poprzednimi maksimami z ponadprzeciętnym wolumenem i dodatnim pędem często zaczyna nowy ruch.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 1.68, walidacja ok"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "machook",
+  "name": "Haczyk MACD nad zerem w trendzie",
+  "idea": "Chwilowe osłabnięcie histogramu MACD, który zostaje nad zerem, to tylko przerwa w trendzie. Ponowny wzrost przy ułożonych EMA i silnym ADX sygnalizuje wznowienie ruchu.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ZEC 4h, PF 1.75, za mało transakcji (25 z 30)"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "dryvol",
+  "name": "Korekta na suchym wolumenie",
+  "idea": "Cofnięcie w trendzie przy wolumenie poniżej średniej oznacza brak realnej podaży (logika Wyckoffa). Wybicie maksimum poprzedniej świecy pokazuje powrót popytu i kontynuację.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAG 4h, PF 1.21, za mało transakcji w okresie kontrolnym (6)"
+ },
+ {
+  "at": "2026-12-31",
+  "by": "Claude",
+  "id": "skrange",
+  "name": "Zwrot Stoch RSI w rynku bocznym",
+  "idea": "Przy niskim ADX cena krąży wokół średniej, a skrajności Stoch RSI wyznaczają granice zakresu. Przecięcie %K i %D ze strefy wyprzedania poniżej SMA20 daje ruch powrotny do środka.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 1.29, losowe wykresy p=0.035"
  }
 ]
