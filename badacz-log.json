@@ -1169,5 +1169,82 @@
    "2h"
   ],
   "result": "odpada: najlepiej CL 2h, PF 1.29, losowe wykresy p=0.035"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "sttest",
+  "name": "Test linii Supertrend z odrzuceniem",
+  "idea": "W utrwalonym trendzie cena często schodzi knotem do linii Supertrend, gdzie stoją stopy i zlecenia obronne; zamknięcie po właściwej stronie linii pokazuje, że trend się obronił i dalej ma paliwo.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ETH 4h, PF 3.64, za mało transakcji (7 z 30)"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "midx",
+  "name": "Powrót nad środek Bollingera w trendzie",
+  "idea": "Zamknięcie z powrotem nad SMA20 przy rosnącym histogramie MACD i silnym ADX kończy płytką korektę w trendzie wyższego rzędu, więc kupujemy wznowienie ruchu, a nie szczyt.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.39, za mało transakcji (27 z 30)"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "e50tst",
+  "name": "Test EMA50 w ułożonym trendzie",
+  "idea": "Głębsza korekta do EMA50 przy ułożonych średnich to miejsce, gdzie wracają kupujący instytucjonalni; świeca z knotem pod EMA50 i zamknięciem nad nią potwierdza obronę poziomu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej HYPE 4h, PF 1.76, losowe wykresy p=0.047"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "mostv",
+  "name": "Pęd Squeeze przez zero z Supertrendem",
+  "idea": "Przejście pędu Squeeze przez zero z wolumenem powyżej średniej, zgodne z Supertrendem i układem EMA50/200, oznacza realny napływ kapitału w kierunku trendu po okresie wyciszenia.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej SOL 2h, PF 1.77, losowe wykresy p=0.137"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "e20p3",
+  "name": "Koniec 3-świecowej korekty pod EMA20",
+  "idea": "Po co najmniej trzech zamknięciach pod EMA20, ale nad EMA50 w trendzie wzrostowym, pierwsze zamknięcie z powrotem nad EMA20 sygnalizuje wyczerpanie korekty i powrót dominującej strony.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 1.96, za mało transakcji (20 z 30)"
+ },
+ {
+  "at": "2027-01-01",
+  "by": "Claude",
+  "id": "assweep",
+  "name": "Zebranie płynności z Azji w trendzie",
+  "idea": "Sesja europejska często wybija minimum (maksimum) Azji, zbierając stopy, po czym wraca w kierunku głównego trendu; zamknięcie z powrotem w zakresie Azji przy trendzie EMA50/200 to sygnał pułapki.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej SUI 2h, PF 1.25, losowe wykresy p=0.193"
  }
 ]
