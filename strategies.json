@@ -1,5 +1,5 @@
 {
- "updated": 1798802501538,
+ "updated": 1798886084004,
  "note": "Strategie od badacza AI, które przeszły sito. Plik zapisuje scripts/badacz.mjs.",
  "list": [
   {
@@ -79,8 +79,8 @@
    "rr": 2.5,
    "since": "2026-12-18",
    "pass": [
-    "ETH 2h (PF 1.60, p=0.001, 6/6)",
-    "XAU 4h (PF 1.63, p=0.003, 6/6)"
+    "ETH 2h (PF 1.56, p=0.003, 6/6)",
+    "XAU 4h (PF 1.62, p=0.009, 6/6)"
    ]
   },
   {
@@ -160,7 +160,78 @@
    "rr": 2,
    "since": "2026-12-20",
    "pass": [
-    "XAU 2h (PF 1.21, p=0.009, 5/6)"
+    "XAU 2h (PF 1.21, p=0.008, 5/6)"
+   ]
+  },
+  {
+   "id": "wtzero",
+   "name": "WaveTrend przez zero z Supertrendem",
+   "idea": "Przejście WaveTrend przez linię zera oznacza przesunięcie średniej ceny względem jej kanału, czyli zmianę pędu średnioterminowego. Zgodność z Supertrendem i wolumenem odfiltrowuje szum rynku bocznego.",
+   "by": "Claude",
+   "tfs": [
+    "1h",
+    "2h",
+    "4h"
+   ],
+   "long": [
+    {
+     "a": "wt1",
+     "op": "crossAbove",
+     "b": 0
+    },
+    {
+     "a": "wt1",
+     "op": ">",
+     "b": "wt2"
+    },
+    {
+     "a": "stD",
+     "op": ">",
+     "b": 0
+    },
+    {
+     "a": "c",
+     "op": ">",
+     "b": "e50"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    }
+   ],
+   "short": [
+    {
+     "a": "wt1",
+     "op": "crossBelow",
+     "b": 0
+    },
+    {
+     "a": "wt1",
+     "op": "<",
+     "b": "wt2"
+    },
+    {
+     "a": "stD",
+     "op": "<",
+     "b": 0
+    },
+    {
+     "a": "c",
+     "op": "<",
+     "b": "e50"
+    },
+    {
+     "a": "v",
+     "op": ">",
+     "b": "vma"
+    }
+   ],
+   "stopATR": 2,
+   "rr": 2.5,
+   "since": "2027-01-02",
+   "pass": [
+    "ZEC 1h (PF 1.70, p=0.006, 6/6)"
    ]
   }
  ]

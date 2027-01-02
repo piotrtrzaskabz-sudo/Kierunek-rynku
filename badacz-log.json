@@ -1246,5 +1246,81 @@
    "2h"
   ],
   "result": "odpada: najlepiej SUI 2h, PF 1.25, losowe wykresy p=0.193"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "hdivrsi",
+  "name": "Ukryta dywergencja RSI w trendzie",
+  "idea": "W trendzie wzrostowym niższy dołek ceny przy wyższym RSI oznacza słabnącą presję korekty. Zamknięcie nad maksimum poprzedniej świecy potwierdza powrót kupujących, a wejście następuje zgodnie z dominującym przepływem.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej ETH 2h, PF 1.42, losowe wykresy p=0.293"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "e200rec",
+  "name": "Odzyskanie EMA200 z wolumenem i MACD",
+  "idea": "Przebicie długoterminowej średniej na ponadprzeciętnym wolumenie przy dodatnim pędzie często oznacza zmianę reżimu. Instytucje i algorytmy trendowe dołączają po takim sygnale, co napędza kontynuację.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej CL 4h, PF 2.07, za mało transakcji (15 z 30)"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "stflipvw",
+  "name": "Zwrot Supertrendu nad VWAP z wolumenem",
+  "idea": "Sam zwrot Supertrendu daje dużo fałszywych sygnałów. Filtr po właściwej stronie VWAP dnia, EMA50 i wolumenu zostawia zwroty wspierane przez realny przepływ zleceń w danej sesji.",
+  "tfs": [
+   "1h",
+   "2h"
+  ],
+  "result": "odpada: najlepiej CL 2h, PF 1.43, walidacja ok"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "rsithrust",
+  "name": "Pchnięcie RSI przez 65 z wolumenem",
+  "idea": "Wejście RSI w strefę siły przy rosnącym ADX i wolumenie to cecha początku impulsu, a nie wyczerpania. Momentum w kryptowalutach i surowcach ma tendencję do krótkoterminowej kontynuacji.",
+  "tfs": [
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej NEAR 2h, PF 1.65, traci w okresie kontrolnym"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "vcpe20",
+  "name": "Cicha korekta do EMA20 w trendzie",
+  "idea": "Korekta przy malejącej zmienności (ATR niższy niż 5 świec temu) świadczy o braku agresywnej podaży. Odrzucenie EMA20 w ułożonym trendzie daje wejście z ciasnym ryzykiem w kierunku trendu.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "odpada: najlepiej XAU 4h, PF 1.59, za mało transakcji (27 z 30)"
+ },
+ {
+  "at": "2027-01-02",
+  "by": "Claude",
+  "id": "wtzero",
+  "name": "WaveTrend przez zero z Supertrendem",
+  "idea": "Przejście WaveTrend przez linię zera oznacza przesunięcie średniej ceny względem jej kanału, czyli zmianę pędu średnioterminowego. Zgodność z Supertrendem i wolumenem odfiltrowuje szum rynku bocznego.",
+  "tfs": [
+   "1h",
+   "2h",
+   "4h"
+  ],
+  "result": "przechodzi: ZEC 1h (PF 1.70, p=0.006, 6/6)"
  }
 ]
